@@ -477,5 +477,10 @@ You have</string>
     <string name="you_are_in_first_line">You’re</string>
     <string name="you_are_in_second_line">in.</string>
     <string name="have_a_great_day">Have a great day</string>
+    <string name="rest_well_tonight">Rest well tonight</string>
+    <string name="Day">Day</string>
+    <string name="done">done.</string>
+    <string name="checked_out">Checked Out</string>
+    <string name="see_you_tomorrow">See you tomorrow</string>
 
 </resources>

@@ -12,7 +12,9 @@ import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
 
 @Composable
-fun YourStatusText() {
+fun YourStatusText(
+    attendanceStatus: String
+) {
 
     val colors = appColors()
 
@@ -20,14 +22,25 @@ fun YourStatusText() {
         text = buildAnnotatedString {
 
             withStyle(SpanStyle(color = colors.tertiaryColor)) {
-                append(stringResource(R.string.you_are_in_first_line))
+                append(
+                    when (attendanceStatus) {
+                        "checked_in" -> stringResource(R.string.you_are_in_first_line)
+                        "checked_out" -> stringResource(R.string.Day)
+                        else -> stringResource(R.string.loading)
+                    }
+                )
             }
             append("\n")
-            append(stringResource(R.string.you_are_in_second_line))
+            append(
+                when (attendanceStatus) {
+                    "checked_in" ->   stringResource(R.string.you_are_in_second_line)
+                    "checked_out" ->  stringResource(R.string.done)
+                    else -> " "
+                })
         },
         color = colors.onBackgroundColor,
-        fontSize = 120.sp,
-        lineHeight = 100.sp,
+        fontSize = if (attendanceStatus == "checked_in" || attendanceStatus == "checked_out") 120.sp else 90.sp,
+        lineHeight = if ( attendanceStatus == "checked_out" ) 110.sp else 100.sp,
         fontWeight = FontWeight.ExtraBold
     )
 }

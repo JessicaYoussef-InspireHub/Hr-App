@@ -480,5 +480,10 @@
     <string name="you_are_in_first_line">سجّلت</string>
     <string name="you_are_in_second_line">حضورك.</string>
     <string name="have_a_great_day">نتمنى لك يوماً سعيداً</string>
+    <string name="rest_well_tonight">نتمنى لك ليلة هادئة</string>
+    <string name="Day">اليوم</string>
+    <string name="done">انتهى.</string>
+    <string name="checked_out">تم تسجيل الانصراف</string>
+    <string name="see_you_tomorrow">نراك غداً</string>
 
 </resources>

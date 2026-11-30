@@ -482,5 +482,10 @@
     <string name="you_are_in_first_line">نوّرت</string>
     <string name="you_are_in_second_line">الدوام.</string>
     <string name="have_a_great_day">يومك سعيد إن شاء الله</string>
+    <string name="rest_well_tonight">ارتاح الليلة</string>
+    <string name="Day">اليوم</string>
+    <string name="done">خلص.</string>
+    <string name="checked_out">طلعت من الدوام</string>
+    <string name="see_you_tomorrow">نشوفك بكرة</string>
 
 </resources>

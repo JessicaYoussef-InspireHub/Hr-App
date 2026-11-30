@@ -69,7 +69,7 @@ import net.inspirehub.hr.check_in_out.data.refreshTrackingConfig
 import net.inspirehub.hr.sign_in.data.SignInApiService
 import net.inspirehub.hr.utils.convertToArabicDigits
 import com.google.firebase.messaging.FirebaseMessaging
-import net.inspirehub.hr.FullButton
+import net.inspirehub.hr.check_in_out.components.CheckInOutButton
 import net.inspirehub.hr.MyDialog
 import net.inspirehub.hr.MySnackBar
 import android.content.Intent
@@ -115,6 +115,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.platform.LocalResources
 import net.inspirehub.hr.check_in_out.WeeklyAttendance
 import net.inspirehub.hr.check_in_out.components.AttendanceStatusCard
+import net.inspirehub.hr.check_in_out.components.AttendanceSummaryCard
 import net.inspirehub.hr.check_in_out.components.WelcomeText
 import net.inspirehub.hr.check_in_out.components.YourStatusText
 
@@ -141,7 +142,8 @@ private fun checkInternetConnection(context: Context): Boolean {
 
 
 @RequiresApi(Build.VERSION_CODES.O)
-@SuppressLint("MissingPermission", "SuspiciousIndentation", "LocalContextGetResourceValueCall",
+@SuppressLint(
+    "MissingPermission", "SuspiciousIndentation", "LocalContextGetResourceValueCall",
     "UseKtx"
 )
 @OptIn(ExperimentalPermissionsApi::class)
@@ -193,13 +195,20 @@ fun CheckInOutScreen(
     var isErrorDialogLoading by remember { mutableStateOf(false) }
     var showFakeLocationDialog by remember { mutableStateOf(isFakeLocation) }
     val employeeFullName = sharedPref.getEmployeeName() ?: "User"
+    val isDarkMode = sharedPref.isDarkModeEnabled()
     val employeeFirstName = employeeFullName.split(" ").firstOrNull() ?: employeeFullName
     val scope = rememberCoroutineScope()
     val snackBarHostState = remember { SnackbarHostState() }
     var showBatteryDialog by remember { mutableStateOf(false) }
     var showBackgroundLocationDialog by remember { mutableStateOf(false) }
     var awaitingBatteryResult by remember { mutableStateOf(false) }
-    var isBatteryUnrestricted by remember { mutableStateOf(AttendanceReminderPowerSettings.isBatteryUnrestricted(context))}
+    var isBatteryUnrestricted by remember {
+        mutableStateOf(
+            AttendanceReminderPowerSettings.isBatteryUnrestricted(
+                context
+            )
+        )
+    }
     var showBatteryWarning by remember { mutableStateOf(false) }
 
     /*
@@ -219,7 +228,10 @@ fun CheckInOutScreen(
 
         if (!hasForegroundLocationPermission(context)) {
 
-            Log.d("CHECK IN_LOCATION_UPDATES", "❌ Foreground location missing → updates not started")
+            Log.d(
+                "CHECK IN_LOCATION_UPDATES",
+                "❌ Foreground location missing → updates not started"
+            )
 
             return
         }
@@ -281,7 +293,10 @@ fun CheckInOutScreen(
 
         if (!permissionsGranted) {
 
-            Log.d("CHECK IN_LOCATION_TRACKING", "❌ Cannot start tracking → location permissions missing")
+            Log.d(
+                "CHECK IN_LOCATION_TRACKING",
+                "❌ Cannot start tracking → location permissions missing"
+            )
 
             return
         }
@@ -308,7 +323,10 @@ fun CheckInOutScreen(
 
         val hasLocationPermission = hasAllLocationPermissions(context)
 
-        Log.d("CHECK IN_PERMISSION_FLOW", "continueAfterLocationGranted() → location=$hasLocationPermission")
+        Log.d(
+            "CHECK IN_PERMISSION_FLOW",
+            "continueAfterLocationGranted() → location=$hasLocationPermission"
+        )
 
         if (!hasLocationPermission) {
 
@@ -337,114 +355,120 @@ fun CheckInOutScreen(
     }
 
     val backgroundPermissionLauncher = rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestPermission()
-        ) { isGranted ->
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
 
-            Log.d("CHECK IN_LOCATION_PERMISSION", "Background permission result = $isGranted")
+        Log.d("CHECK IN_LOCATION_PERMISSION", "Background permission result = $isGranted")
 
-            if (isGranted) {
+        if (isGranted) {
 
-                Log.d("CHECK IN_LOCATION_PERMISSION", "✅ Background location GRANTED")
+            Log.d("CHECK IN_LOCATION_PERMISSION", "✅ Background location GRANTED")
 
-                showBackgroundLocationDialog = false
+            showBackgroundLocationDialog = false
 
-                continueAfterLocationGranted()
+            continueAfterLocationGranted()
 
-            } else {
+        } else {
 
-                Log.d("CHECK IN_LOCATION_PERMISSION", "❌ Background location DENIED")
+            Log.d("CHECK IN_LOCATION_PERMISSION", "❌ Background location DENIED")
 
-                showBackgroundLocationDialog = false
-
-                /*
-                 * Only tracking is lost here. The employee can still check in
-                 * and out, so the distance updates keep running.
-                 */
-                startForegroundLocationUpdatesIfNeeded()
-            }
-        }
-
-    val locationPermissionLauncher = rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestMultiplePermissions()
-        ) { permissions ->
-
-            val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
-
-            val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-
-            val locationGranted = fineGranted || coarseGranted
-
-            Log.d("CHECK IN_LOCATION_PERMISSION", "Foreground result = $permissions")
-
-            if (!locationGranted) {
-
-                Log.d("CHECK IN_LOCATION_PERMISSION", "❌ Foreground location DENIED")
-
-                showBackgroundLocationDialog = false
-
-                return@rememberLauncherForActivityResult
-            }
-
-            Log.d("CHECK IN_LOCATION_PERMISSION", "✅ Foreground location GRANTED")
+            showBackgroundLocationDialog = false
 
             /*
-             * Enough for the check button: start the distance updates before
-             * asking for background location, whatever the employee answers.
+             * Only tracking is lost here. The employee can still check in
+             * and out, so the distance updates keep running.
              */
             startForegroundLocationUpdatesIfNeeded()
+        }
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+
+        val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+
+        val locationGranted = fineGranted || coarseGranted
+
+        Log.d("CHECK IN_LOCATION_PERMISSION", "Foreground result = $permissions")
+
+        if (!locationGranted) {
+
+            Log.d("CHECK IN_LOCATION_PERMISSION", "❌ Foreground location DENIED")
+
+            showBackgroundLocationDialog = false
+
+            return@rememberLauncherForActivityResult
+        }
+
+        Log.d("CHECK IN_LOCATION_PERMISSION", "✅ Foreground location GRANTED")
+
+        /*
+         * Enough for the check button: start the distance updates before
+         * asking for background location, whatever the employee answers.
+         */
+        startForegroundLocationUpdatesIfNeeded()
+
+        /*
+         * Android 10:
+         * Background location can be requested directly.
+         */
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+
+            Log.d("CHECK IN_LOCATION_PERMISSION", "Android 10 → requesting background location")
+
+            backgroundPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
 
             /*
-             * Android 10:
-             * Background location can be requested directly.
+             * Android 11+:
+             * Background location must be enabled from Settings.
              */
-            if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
 
-                Log.d("CHECK IN_LOCATION_PERMISSION", "Android 10 → requesting background location")
+            Log.d(
+                "CHECK IN_LOCATION_PERMISSION",
+                "Android 11+ → showing background location dialog"
+            )
 
-                backgroundPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+            showBackgroundLocationDialog = sharedPref.getIsTracked()
 
-                /*
-                 * Android 11+:
-                 * Background location must be enabled from Settings.
-                 */
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        } else {
 
-                Log.d("CHECK IN_LOCATION_PERMISSION", "Android 11+ → showing background location dialog")
-
-                showBackgroundLocationDialog = sharedPref.getIsTracked()
-
-            } else {
-
-                continueAfterLocationGranted()
-            }
+            continueAfterLocationGranted()
         }
+    }
 
     val batteryExemptionLauncher = rememberLauncherForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) {
+        ActivityResultContracts.StartActivityForResult()
+    ) {
 
-            awaitingBatteryResult = false
+        awaitingBatteryResult = false
 
-            isBatteryUnrestricted = AttendanceReminderPowerSettings.isBatteryUnrestricted(context)
+        isBatteryUnrestricted = AttendanceReminderPowerSettings.isBatteryUnrestricted(context)
 
-            Log.d("CHECK IN_BATTERY", "Battery exemption result → unrestricted = $isBatteryUnrestricted")
+        Log.d(
+            "CHECK IN_BATTERY",
+            "Battery exemption result → unrestricted = $isBatteryUnrestricted"
+        )
 
-            if (isBatteryUnrestricted) {
+        if (isBatteryUnrestricted) {
 
-                Log.d("CHECK IN_BATTERY", "✅ Battery optimization disabled")
-                showBatteryWarning = false
-            } else {
+            Log.d("CHECK IN_BATTERY", "✅ Battery optimization disabled")
+            showBatteryWarning = false
+        } else {
 
-                Log.d("CHECK IN_BATTERY", "⚠️ Battery optimization still enabled")
-                showBatteryWarning = true
-            }
-
-            /*
-             * In both cases we continue.
-             * The user is not blocked from Check In / Check Out.
-             */
-            startLocationTrackingIfPossible()
+            Log.d("CHECK IN_BATTERY", "⚠️ Battery optimization still enabled")
+            showBatteryWarning = true
         }
+
+        /*
+         * In both cases we continue.
+         * The user is not blocked from Check In / Check Out.
+         */
+        startLocationTrackingIfPossible()
+    }
 
     fun launchBatteryExemption() {
 
@@ -458,7 +482,11 @@ fun CheckInOutScreen(
 
         }.onFailure {
 
-            Log.w("CHECK IN_BATTERY", "Direct battery exemption unavailable → opening battery settings", it)
+            Log.w(
+                "CHECK IN_BATTERY",
+                "Direct battery exemption unavailable → opening battery settings",
+                it
+            )
 
             runCatching {
 
@@ -484,23 +512,23 @@ fun CheckInOutScreen(
     LaunchedEffect(Unit) {
 
         val fineGranted = ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
 
         val coarseGranted = ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
 
         val backgroundGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.ACCESS_BACKGROUND_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED
-            } else {
-                true
-            }
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_BACKGROUND_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
 
         Log.d("CHECK IN_LOCATION_PERMISSION", "========== INITIAL PERMISSION CHECK ==========")
 
@@ -703,9 +731,13 @@ fun CheckInOutScreen(
                         true
                     }
 
-                isBatteryUnrestricted = AttendanceReminderPowerSettings.isBatteryUnrestricted(context)
+                isBatteryUnrestricted =
+                    AttendanceReminderPowerSettings.isBatteryUnrestricted(context)
 
-                Log.d("CHECK IN_PERMISSION_FLOW", "Fine=$fineGranted | Coarse=$coarseGranted | Background=$backgroundGranted")
+                Log.d(
+                    "CHECK IN_PERMISSION_FLOW",
+                    "Fine=$fineGranted | Coarse=$coarseGranted | Background=$backgroundGranted"
+                )
 
                 Log.d("CHECK IN_BATTERY", "Unrestricted=$isBatteryUnrestricted")
 
@@ -785,8 +817,8 @@ fun CheckInOutScreen(
                  * GPS status
                  */
                 val gpsStatus = locationManager.isProviderEnabled(
-                        LocationManager.GPS_PROVIDER
-                    )
+                    LocationManager.GPS_PROVIDER
+                )
 
                 isGpsEnabled = gpsStatus
 
@@ -941,6 +973,7 @@ fun CheckInOutScreen(
                         "Today"
                     }
                 }
+
                 today.minusDays(1) -> {
                     if (isArabic) {
                         "أمس"
@@ -948,6 +981,7 @@ fun CheckInOutScreen(
                         "Yesterday"
                     }
                 }
+
                 else -> {
                     val dateFormatter = DateTimeFormatter.ofPattern(
                         "d MMMM yyyy",
@@ -973,7 +1007,7 @@ fun CheckInOutScreen(
             Pair(finalDate, finalTime)
 
         } catch (_: Exception) {
-            Pair("--/--/----", "--:--")
+            Pair("--/--/----", "-- : --")
         }
     }
 
@@ -982,11 +1016,11 @@ fun CheckInOutScreen(
 
     val checkInDateTime = lastCheckIn?.let {
         formatAttendanceDateTime(it)
-    } ?: Pair("--/--/----", "--:--")
+    } ?: Pair("--/--/----", "-- : --")
 
     val checkOutDateTime = lastCheckOut?.let {
         formatAttendanceDateTime(it)
-    } ?: Pair("--/--/----", "--:--")
+    } ?: Pair("--/--/----", "-- : --")
 
 
 
@@ -1000,7 +1034,7 @@ fun CheckInOutScreen(
                     mobileToken = fcmToken
                 )
             }
-        }  .addOnFailureListener { e ->
+        }.addOnFailureListener { e ->
 
             Log.e(
                 "TEST_FCM_TOKEN",
@@ -1155,10 +1189,10 @@ fun CheckInOutScreen(
 
     LaunchedEffect(attendanceStatus, lastCheckIn, workedHours) {
         // First time logging in and no data coming from the server
-        if ( attendanceStatus == "Loading..." &&
+        if (attendanceStatus == "Loading..." &&
             lastCheckIn == null &&
-            workedHours == null)
-        {
+            workedHours == null
+        ) {
             isInitialLoading = false
             isButtonLoading = false
             return@LaunchedEffect
@@ -1212,7 +1246,7 @@ fun CheckInOutScreen(
                 }
             },
             bottomBar = {
-                    BottomBar(navController = navController)
+                BottomBar(navController = navController)
             }
         )
         { innerPadding ->
@@ -1224,9 +1258,9 @@ fun CheckInOutScreen(
                         drawRect(
                             brush = Brush.verticalGradient(
                                 colors = listOf(
-                                    Color(0xFF0B110B),
-                                    Color(0xFF060C06),
-                                    Color(0xFF030805)
+                                    colors.onSecondaryColor,
+                                    colors.onSecondaryColor,
+                                    colors.onSecondaryColor
                                 )
                             )
                         )
@@ -1235,10 +1269,15 @@ fun CheckInOutScreen(
                         val glowRadius = size.width * 0.62f
                         drawCircle(
                             brush = Brush.radialGradient(
-                                colorStops = arrayOf(
+                                colorStops = if (isDarkMode) arrayOf(
                                     0.0f to Color(0xFF2F5A12).copy(alpha = 0.95f),
                                     0.35f to Color(0xFF22420D).copy(alpha = 0.65f),
                                     0.7f to Color(0xFF122608).copy(alpha = 0.25f),
+                                    1.0f to Color.Transparent
+                                ) else arrayOf(
+                                    0.0f to Color(0xFFC5E3A0).copy(alpha = 0.90f),
+                                    0.35f to Color(0xFFD8ECBD).copy(alpha = 0.60f),
+                                    0.7f to Color(0xFFEAF5DC).copy(alpha = 0.25f),
                                     1.0f to Color.Transparent
                                 ),
                                 center = glowCenter,
@@ -1253,11 +1292,11 @@ fun CheckInOutScreen(
                     .verticalScroll(rememberScrollState())
             ) {
 
-                Row (
+                Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
-                ){
+                ) {
                     Box(modifier = Modifier.weight(1f)) {
                         TodayDateHeader()
                     }
@@ -1273,11 +1312,17 @@ fun CheckInOutScreen(
                     }
                 }
 
-                GreetingHeader( name = employeeFirstName )
+                GreetingHeader(name = employeeFirstName)
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                WelcomeText(stringResource(R.string.glad_to_see_you_today))
+                WelcomeText(
+                    when (attendanceStatus) {
+                        "checked_in" -> stringResource(R.string.glad_to_see_you_today)
+                        "checked_out" -> stringResource(R.string.rest_well_tonight)
+                        else -> "..."
+                    }
+                )
 
                 Spacer(modifier = Modifier.height(40.dp))
 
@@ -1285,290 +1330,35 @@ fun CheckInOutScreen(
 
                 Spacer(modifier = Modifier.height(25.dp))
 
-                YourStatusText()
+                YourStatusText( attendanceStatus = attendanceStatus )
 
                 AttendanceStatusCard(
                     attendanceStatus = attendanceStatus,
-                    checkInTime = checkInDateTime.second
+                    checkInTime = checkInDateTime.second,
+                    checkOutTime = checkOutDateTime.second
                 )
 
-                Spacer( modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
-                WelcomeText(stringResource(R.string.have_a_great_day))
-
-
-
-
-
-
-
-
-
-
-
-                Spacer(modifier = Modifier.height(100.dp))
-
+                WelcomeText(
+                    when (attendanceStatus) {
+                        "checked_in" -> stringResource(R.string.have_a_great_day)
+                        "checked_out" -> stringResource(R.string.see_you_tomorrow)
+                        else -> "..."
+                    }
+                )
 
                 Spacer(modifier = Modifier.height(50.dp))
-
-
-
-
-
-
-
-                if (isOffline) {
-
-                    Text(
-                        text = stringResource(
-                            R.string.you_are_currently_offline_your_action_will_be_saved_and_sent_once_the_internet_is_available
-                        ),
-                        color = colors.error,
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Medium
-                    )
-
-                } else {
-
-                    when (attendanceStatus) {
-
-                        "checked_in" -> {
-
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-
-                                // Main message
-                                Text(
-                                    text = stringResource(
-                                        R.string.you_have_successfully_checked_in_at
-                                    ),
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-
-                                // Date
-                                Text(
-                                    text = "${ checkInDateTime.first } - ${ checkInDateTime.second }",
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-
-                                // Footer message
-                                Text(
-                                    text = stringResource(
-                                        R.string.have_a_blessed_day
-                                    ),
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
-
-                        "checked_out" -> {
-
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-
-                                // Main message
-                                Text(
-                                    text = stringResource(
-                                        R.string.you_have_successfully_checked_out_on
-                                    ),
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-
-                                // Date + time
-                                Text(
-                                    text = "${checkOutDateTime.first} - ${checkOutDateTime.second}",
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-
-                                // Footer message
-                                Text(
-                                    text = stringResource(
-                                        R.string.great_job
-                                    ),
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
-
-                        else -> {
-
-                            Text(
-                                text = stringResource(R.string.loading),
-                                color = colors.onBackgroundColor,
-                                textAlign = TextAlign.Center,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                }
-
-                if (isLocationBlocked) {
-                    Text(
-                        text =
-                            if (!hasLocationPermission)
-                                stringResource(R.string.location_permission_warning)
-                            else
-                                stringResource(R.string.gps_off_warning),
-                        color = colors.error,
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                    )
-                }
-
-                if (isWithinDistance == false && !isLocationBlocked) {
-                    Text(
-                        text = stringResource(R.string.outside_company_range),
-                        color = colors.error,
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                    )
-                }
-
-                if (showBatteryWarning && !isBatteryUnrestricted) {
-
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                vertical = 8.dp
-                            )
-                            .clickable {
-                                launchBatteryExemption()
-                            },
-                        shape = RoundedCornerShape(16.dp),
-                        color = colors.transparent,
-                        border = BorderStroke(
-                            1.dp,
-                            colors.error.copy(alpha = 0.25f)
-                        )
-                    ) {
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    horizontal = 14.dp,
-                                    vertical = 12.dp
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-
-                            Surface(
-                                modifier = Modifier.size(40.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                color = colors.error.copy(alpha = 0.12f)
-                            ) {
-
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
-
-                                    Icon(
-                                        imageVector = Icons.Default.Warning,
-                                        contentDescription = null,
-                                        tint = colors.error,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                            }
-
-                            Spacer(
-                                modifier = Modifier.width(12.dp)
-                            )
-
-                            Column(
-                                modifier = Modifier.weight(1f)
-                            ) {
-
-                                Text(
-                                    text = stringResource(
-                                        R.string.battery_optimization_warning_title
-                                    ),
-                                    color = colors.error,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Spacer(
-                                    modifier = Modifier.height(3.dp)
-                                )
-
-                                Text(
-                                    text = stringResource(
-                                        R.string.battery_optimization_warning_message
-                                    ),
-                                    color = colors.onBackgroundColor.copy(alpha = 0.75f),
-                                    fontSize = 12.sp,
-                                    lineHeight = 17.sp
-                                )
-                            }
-
-                            Spacer(
-                                modifier = Modifier.width(8.dp)
-                            )
-
-                            Text(
-                                text = stringResource(
-                                    R.string.battery_optimization_allow
-                                ),
-                                color = colors.tertiaryColor,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-
 
                 Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
 
-                    FullButton(
-                        label = when (attendanceStatus) {
-                            "checked_in" -> stringResource(R.string.check_out)
-                            "checked_out" -> stringResource(R.string.check_in)
-                            else -> "..."
-                        },
+                    CheckInOutButton(
+                        attendanceStatus = attendanceStatus ,
                         enabled = isWithinDistance == true || isLocationBlocked,
-                        isLoading = isButtonLoading ||
-                                (isWithinDistance == null && !isLocationBlocked),
-                        containerColor =
-                            if (attendanceStatus == "checked_in")
-                                colors.tertiaryColor
-                            else
-                                colors.onSecondaryColor,
-                        contentColor =
-                            if (attendanceStatus == "checked_in")
-                                colors.onSecondaryColor
-                            else
-                                colors.tertiaryColor,
-                        border =
-                            if (isWithinDistance == true || isLocationBlocked)
-                                BorderStroke(2.dp, colors.tertiaryColor)
-                            else null,
+                        isLoading = isButtonLoading || (isWithinDistance == null && !isLocationBlocked),
                         onClick = {
 
                             // Re-read both blockers on the tap itself: they may have
@@ -1813,11 +1603,264 @@ fun CheckInOutScreen(
                     )
 
 
-
                     if (isErrorDialogLoading) {
                         FullLoading()
                     }
                 }
+
+                Spacer(modifier = Modifier.height(35.dp))
+
+                AttendanceSummaryCard(
+                    attendanceStatus = attendanceStatus ,
+                    checkInTime = checkInDateTime.second,
+                    checkOutTime = checkOutDateTime.second
+                )
+
+                Spacer(modifier = Modifier.height(15.dp))
+
+
+
+
+
+
+
+
+
+
+                Spacer(modifier = Modifier.height(100.dp))
+
+
+                Spacer(modifier = Modifier.height(50.dp))
+
+
+
+
+
+
+
+                if (isOffline) {
+
+                    Text(
+                        text = stringResource(
+                            R.string.you_are_currently_offline_your_action_will_be_saved_and_sent_once_the_internet_is_available
+                        ),
+                        color = colors.error,
+                        textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.Medium
+                    )
+
+                } else {
+
+                    when (attendanceStatus) {
+
+                        "checked_in" -> {
+
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+
+                                // Main message
+                                Text(
+                                    text = stringResource(
+                                        R.string.you_have_successfully_checked_in_at
+                                    ),
+                                    color = colors.onBackgroundColor,
+                                    textAlign = TextAlign.Center,
+                                    fontWeight = FontWeight.Medium
+                                )
+
+                                // Date
+                                Text(
+                                    text = "${checkInDateTime.first} - ${checkInDateTime.second}",
+                                    color = colors.onBackgroundColor,
+                                    textAlign = TextAlign.Center,
+                                    fontWeight = FontWeight.Medium
+                                )
+
+                                // Footer message
+                                Text(
+                                    text = stringResource(
+                                        R.string.have_a_blessed_day
+                                    ),
+                                    color = colors.onBackgroundColor,
+                                    textAlign = TextAlign.Center,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
+
+                        "checked_out" -> {
+
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+
+                                // Main message
+                                Text(
+                                    text = stringResource(
+                                        R.string.you_have_successfully_checked_out_on
+                                    ),
+                                    color = colors.onBackgroundColor,
+                                    textAlign = TextAlign.Center,
+                                    fontWeight = FontWeight.Medium
+                                )
+
+                                // Date + time
+                                Text(
+                                    text = "${checkOutDateTime.first} - ${checkOutDateTime.second}",
+                                    color = colors.onBackgroundColor,
+                                    textAlign = TextAlign.Center,
+                                    fontWeight = FontWeight.Medium
+                                )
+
+                                // Footer message
+                                Text(
+                                    text = stringResource(
+                                        R.string.great_job
+                                    ),
+                                    color = colors.onBackgroundColor,
+                                    textAlign = TextAlign.Center,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
+
+                        else -> {
+
+                            Text(
+                                text = stringResource(R.string.loading),
+                                color = colors.onBackgroundColor,
+                                textAlign = TextAlign.Center,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+
+                if (isLocationBlocked) {
+                    Text(
+                        text =
+                            if (!hasLocationPermission)
+                                stringResource(R.string.location_permission_warning)
+                            else
+                                stringResource(R.string.gps_off_warning),
+                        color = colors.error,
+                        textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp)
+                    )
+                }
+
+                if (isWithinDistance == false && !isLocationBlocked) {
+                    Text(
+                        text = stringResource(R.string.outside_company_range),
+                        color = colors.error,
+                        textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp)
+                    )
+                }
+
+                if (showBatteryWarning && !isBatteryUnrestricted) {
+
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                vertical = 8.dp
+                            )
+                            .clickable {
+                                launchBatteryExemption()
+                            },
+                        shape = RoundedCornerShape(16.dp),
+                        color = colors.transparent,
+                        border = BorderStroke(
+                            1.dp,
+                            colors.error.copy(alpha = 0.25f)
+                        )
+                    ) {
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    horizontal = 14.dp,
+                                    vertical = 12.dp
+                                ),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+
+                            Surface(
+                                modifier = Modifier.size(40.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                color = colors.error.copy(alpha = 0.12f)
+                            ) {
+
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+
+                                    Icon(
+                                        imageVector = Icons.Default.Warning,
+                                        contentDescription = null,
+                                        tint = colors.error,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
+
+                            Spacer(
+                                modifier = Modifier.width(12.dp)
+                            )
+
+                            Column(
+                                modifier = Modifier.weight(1f)
+                            ) {
+
+                                Text(
+                                    text = stringResource(
+                                        R.string.battery_optimization_warning_title
+                                    ),
+                                    color = colors.error,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+
+                                Spacer(
+                                    modifier = Modifier.height(3.dp)
+                                )
+
+                                Text(
+                                    text = stringResource(
+                                        R.string.battery_optimization_warning_message
+                                    ),
+                                    color = colors.onBackgroundColor.copy(alpha = 0.75f),
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp
+                                )
+                            }
+
+                            Spacer(
+                                modifier = Modifier.width(8.dp)
+                            )
+
+                            Text(
+                                text = stringResource(
+                                    R.string.battery_optimization_allow
+                                ),
+                                color = colors.tertiaryColor,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
             }
         }
 
@@ -1887,7 +1930,10 @@ fun CheckInOutScreen(
 
                 if (canAskInApp) {
 
-                    Log.d("CHECK IN_LOCATION_PERMISSION", "Re-requesting foreground permission in app")
+                    Log.d(
+                        "CHECK IN_LOCATION_PERMISSION",
+                        "Re-requesting foreground permission in app"
+                    )
 
                     locationPermissionLauncher.launch(
                         arrayOf(
@@ -1898,7 +1944,10 @@ fun CheckInOutScreen(
 
                 } else {
 
-                    Log.d("CHECK IN_LOCATION_PERMISSION", "Opening app settings for location permission")
+                    Log.d(
+                        "CHECK IN_LOCATION_PERMISSION",
+                        "Opening app settings for location permission"
+                    )
 
                     runCatching {
                         context.startActivity(
@@ -1908,7 +1957,11 @@ fun CheckInOutScreen(
                             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         )
                     }.onFailure { noSettings ->
-                        Log.e("CHECK IN_LOCATION_PERMISSION", "No app settings screen available", noSettings)
+                        Log.e(
+                            "CHECK IN_LOCATION_PERMISSION",
+                            "No app settings screen available",
+                            noSettings
+                        )
                         offlineMessage = context.getString(R.string.unable_open_settings)
                     }
                 }
@@ -2005,7 +2058,10 @@ fun CheckInOutScreen(
 
             onConfirm = {
 
-                Log.d("CHECK IN_LOCATION_PERMISSION", "========== BACKGROUND LOCATION OK ==========")
+                Log.d(
+                    "CHECK IN_LOCATION_PERMISSION",
+                    "========== BACKGROUND LOCATION OK =========="
+                )
 
                 Log.d("CHECK IN_LOCATION_PERMISSION", "SDK = ${Build.VERSION.SDK_INT}")
 
@@ -2047,7 +2103,10 @@ fun CheckInOutScreen(
                  */
                 if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
 
-                    Log.d("CHECK IN_LOCATION_PERMISSION", "Android 10 → requesting background permission")
+                    Log.d(
+                        "CHECK IN_LOCATION_PERMISSION",
+                        "Android 10 → requesting background permission"
+                    )
 
                     showBackgroundLocationDialog = false
 
@@ -2061,7 +2120,10 @@ fun CheckInOutScreen(
                  */
                 else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
 
-                    Log.d("CHECK IN_LOCATION_PERMISSION", "Android 11+ → opening application settings")
+                    Log.d(
+                        "CHECK IN_LOCATION_PERMISSION",
+                        "Android 11+ → opening application settings"
+                    )
 
                     showBackgroundLocationDialog = false
 
@@ -2172,9 +2234,12 @@ fun CheckInOutScreen(
                 showBatteryDialog = false
 
                 // Keep the warning visible because battery optimization is still enabled.
-                isBatteryUnrestricted = AttendanceReminderPowerSettings.isBatteryUnrestricted(context)
+                isBatteryUnrestricted =
+                    AttendanceReminderPowerSettings.isBatteryUnrestricted(context)
 
-                if (!isBatteryUnrestricted) { showBatteryWarning = true }
+                if (!isBatteryUnrestricted) {
+                    showBatteryWarning = true
+                }
                 /*
                  * Do NOT block the Check In / Check Out screen.
                  *

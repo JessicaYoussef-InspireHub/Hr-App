@@ -23,7 +23,8 @@ import net.inspirehub.hr.appColors
 @Composable
 fun AttendanceStatusCard(
     attendanceStatus: String,
-    checkInTime: String
+    checkInTime: String,
+    checkOutTime: String
 ) {
     val colors = appColors()
 
@@ -60,9 +61,9 @@ fun AttendanceStatusCard(
             text = when (attendanceStatus) {
                 "checked_in" -> stringResource(R.string.checked_in) + " - $checkInTime"
 
-                "checked_out" ->  stringResource(R.string.checked_in) + " - $checkInTime"
+                "checked_out" ->  stringResource(R.string.checked_out) + " - $checkOutTime"
 
-                else -> stringResource(R.string.loading)
+                else -> "..."
             },
             color = colors.tertiaryColor,
             fontSize = 18.sp
