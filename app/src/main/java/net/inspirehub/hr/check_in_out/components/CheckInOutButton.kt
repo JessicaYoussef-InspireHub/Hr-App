@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardTab
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -56,8 +56,8 @@ fun CheckInOutButton(
             shape = CircleShape,
             contentPadding = PaddingValues(0.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor =  colors.tertiaryColor,
-                contentColor =  colors.onSecondaryColor
+                containerColor = if (attendanceStatus == "checked_in") colors.tertiaryColor else colors.onSecondaryColor ,
+                contentColor =  if (attendanceStatus == "checked_in") colors.onSecondaryColor else colors.tertiaryColor
             )
         ) {
             Column(
@@ -68,7 +68,7 @@ fun CheckInOutButton(
                     imageVector = if (attendanceStatus == "checked_in")
                         Icons.AutoMirrored.Filled.Logout
                     else
-                        Icons.AutoMirrored.Filled.KeyboardTab,
+                        Icons.Default.Check,
                     contentDescription = attendanceStatus,
                     modifier = Modifier.size(30.dp)
                 )

@@ -130,7 +130,7 @@ Protection Method</string>
     <string name="are_you_sure_you_want_to_check_out_now_the_operation_will_be_saved_and_sent_when_the_internet_is_available">Are you sure you want to check out now?\nThe operation will be saved and sent when the internet is available.</string>
     <string name="check_not_allowed">Check Not Allowed</string>
     <string name="you_have_changed_the_time_while_offline_you_cannot_perform_a_check_operation_until_you_are_back_online">You have changed the time while offline.\nYou cannot perform a Check operation until you are back online.</string>
-    <string name="you_are_currently_offline_your_action_will_be_saved_and_sent_once_the_internet_is_available">You are currently offline.\nYour action will be saved and sent once the internet is available.</string>
+    <string name="you_are_currently_offline_your_action_will_be_saved_and_sent_once_the_internet_is_available">You are currently offline. Your action\nwill be saved and sent once the\ninternet is available.</string>
     <string name="scan_qr_code_again">Scan QR Code Again</string>
     <string name="confirmed">Confirmed</string>
     <string name="valid">Valid</string>
@@ -141,15 +141,15 @@ Protection Method</string>
     <string name="location_permission_required">Location Permission Required</string>
     <string name="location_permission_message">The app needs access to your location to record your attendance. Please allow the location permission to continue.</string>
     <string name="allow_permission">Allow Permission</string>
-    <string name="gps_off_warning">GPS is turned off. Tap the button to enable it.</string>
-    <string name="location_permission_warning">Location permission is denied. Tap the button to allow it.</string>
+    <string name="gps_off_warning">GPS is turned off.\n Tap the button to enable it.</string>
+    <string name="location_permission_warning">Location permission is denied.\n Tap the button to allow it.</string>
     <string name="lunch">Lunch</string>
     <string name="search_your_meal">Search your meal...</string>
     <string name="add">Add</string>
     <string name="note_to_restaurant">Note to restaurant</string>
     <string name="filter_by_suppliers">Filter by suppliers</string>
     <string name="filter_by_date">Filter by date</string>
-    <string name="outside_company_range">You are outside the company range</string>
+    <string name="outside_company_range">You are outside the company range\nGet closer to</string>
     <string name="my_order">My order</string>
     <string name="my_order_history">My order History</string>
     <string name="my_favorite">My Favorite</string>

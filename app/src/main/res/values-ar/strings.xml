@@ -148,7 +148,7 @@
     <string name="note_to_restaurant">ملاحظة للمطعم</string>
     <string name="filter_by_suppliers">تصفية حسب الموردين</string>
     <string name="filter_by_date">تصفية حسب التاريخ</string>
-    <string name="outside_company_range">أنت خارج نطاق الشركة</string>
+    <string name="outside_company_range">أنت خارج نطاق الشركة\nاقترب لتتمكن من</string>
     <string name="my_order">طلبي</string>
     <string name="my_order_history">طلباتي السابقة</string>
     <string name="my_favorite">مفضلتي</string>

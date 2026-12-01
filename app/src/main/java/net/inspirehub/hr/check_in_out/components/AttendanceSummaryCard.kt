@@ -29,7 +29,7 @@ fun AttendanceSummaryCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background( colors.surfaceVariant)
             .padding(vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically

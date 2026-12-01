@@ -46,7 +46,6 @@ import net.inspirehub.hr.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.*
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -83,12 +82,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -100,6 +97,9 @@ import net.inspirehub.hr.settings.data.AttendanceReminderPowerSettings
 import android.content.IntentFilter
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.LocationOff
+import androidx.compose.material.icons.filled.ShareLocation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -116,6 +116,8 @@ import androidx.compose.ui.platform.LocalResources
 import net.inspirehub.hr.check_in_out.WeeklyAttendance
 import net.inspirehub.hr.check_in_out.components.AttendanceStatusCard
 import net.inspirehub.hr.check_in_out.components.AttendanceSummaryCard
+import net.inspirehub.hr.check_in_out.components.BatteryWarningCard
+import net.inspirehub.hr.check_in_out.components.OutSideCompany
 import net.inspirehub.hr.check_in_out.components.WelcomeText
 import net.inspirehub.hr.check_in_out.components.YourStatusText
 
@@ -1330,25 +1332,75 @@ fun CheckInOutScreen(
 
                 Spacer(modifier = Modifier.height(25.dp))
 
-                YourStatusText( attendanceStatus = attendanceStatus )
+                if (isOffline) {
 
-                AttendanceStatusCard(
-                    attendanceStatus = attendanceStatus,
-                    checkInTime = checkInDateTime.second,
-                    checkOutTime = checkOutDateTime.second
-                )
+                    Spacer(modifier = Modifier.height(75.dp))
 
-                Spacer(modifier = Modifier.height(20.dp))
+                    Text(
+                        text = stringResource(R.string.you_are_currently_offline_your_action_will_be_saved_and_sent_once_the_internet_is_available),
+                        color = colors.onBackgroundColor,
+                        modifier = Modifier.fillMaxWidth(),
+                        fontSize = 23.sp,
+                        lineHeight = 30.sp,
+                        textAlign = TextAlign.Center
+                    )
 
-                WelcomeText(
-                    when (attendanceStatus) {
-                        "checked_in" -> stringResource(R.string.have_a_great_day)
-                        "checked_out" -> stringResource(R.string.see_you_tomorrow)
-                        else -> "..."
-                    }
-                )
+                    Spacer(modifier = Modifier.height(150.dp))
+                } else {
+
+                    YourStatusText(attendanceStatus = attendanceStatus)
+
+                    AttendanceStatusCard(
+                        attendanceStatus = attendanceStatus,
+                        checkInTime = checkInDateTime.second,
+                        checkOutTime = checkOutDateTime.second
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    WelcomeText(
+                        when (attendanceStatus) {
+                            "checked_in" -> stringResource(R.string.have_a_great_day)
+                            "checked_out" -> stringResource(R.string.see_you_tomorrow)
+                            else -> "..."
+                        }
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(50.dp))
+
+                if (isWithinDistance == false && !isLocationBlocked) {
+
+                    OutSideCompany( attendanceStatus  = attendanceStatus )
+                }
+
+                if (isLocationBlocked) {
+                    Column (
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            Icons.Default.LocationOff,
+                            contentDescription = attendanceStatus,
+                            modifier = Modifier.size(30.dp),
+                            tint = colors.error
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text =
+                                if (!hasLocationPermission)
+                                    stringResource(R.string.location_permission_warning)
+                                else
+                                    stringResource(R.string.gps_off_warning),
+                            color = colors.error,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                    }
+                }
 
                 Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -1356,7 +1408,7 @@ fun CheckInOutScreen(
                 ) {
 
                     CheckInOutButton(
-                        attendanceStatus = attendanceStatus ,
+                        attendanceStatus = attendanceStatus,
                         enabled = isWithinDistance == true || isLocationBlocked,
                         isLoading = isButtonLoading || (isWithinDistance == null && !isLocationBlocked),
                         onClick = {
@@ -1610,8 +1662,15 @@ fun CheckInOutScreen(
 
                 Spacer(modifier = Modifier.height(35.dp))
 
+                if (showBatteryWarning && !isBatteryUnrestricted) {
+                    BatteryWarningCard(onActionClick = { launchBatteryExemption() })
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                }
+
                 AttendanceSummaryCard(
-                    attendanceStatus = attendanceStatus ,
+                    attendanceStatus = attendanceStatus,
                     checkInTime = checkInDateTime.second,
                     checkOutTime = checkOutDateTime.second
                 )
@@ -1619,247 +1678,6 @@ fun CheckInOutScreen(
                 Spacer(modifier = Modifier.height(15.dp))
 
 
-
-
-
-
-
-
-
-
-                Spacer(modifier = Modifier.height(100.dp))
-
-
-                Spacer(modifier = Modifier.height(50.dp))
-
-
-
-
-
-
-
-                if (isOffline) {
-
-                    Text(
-                        text = stringResource(
-                            R.string.you_are_currently_offline_your_action_will_be_saved_and_sent_once_the_internet_is_available
-                        ),
-                        color = colors.error,
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Medium
-                    )
-
-                } else {
-
-                    when (attendanceStatus) {
-
-                        "checked_in" -> {
-
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-
-                                // Main message
-                                Text(
-                                    text = stringResource(
-                                        R.string.you_have_successfully_checked_in_at
-                                    ),
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-
-                                // Date
-                                Text(
-                                    text = "${checkInDateTime.first} - ${checkInDateTime.second}",
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-
-                                // Footer message
-                                Text(
-                                    text = stringResource(
-                                        R.string.have_a_blessed_day
-                                    ),
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
-
-                        "checked_out" -> {
-
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-
-                                // Main message
-                                Text(
-                                    text = stringResource(
-                                        R.string.you_have_successfully_checked_out_on
-                                    ),
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-
-                                // Date + time
-                                Text(
-                                    text = "${checkOutDateTime.first} - ${checkOutDateTime.second}",
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-
-                                // Footer message
-                                Text(
-                                    text = stringResource(
-                                        R.string.great_job
-                                    ),
-                                    color = colors.onBackgroundColor,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
-
-                        else -> {
-
-                            Text(
-                                text = stringResource(R.string.loading),
-                                color = colors.onBackgroundColor,
-                                textAlign = TextAlign.Center,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                }
-
-                if (isLocationBlocked) {
-                    Text(
-                        text =
-                            if (!hasLocationPermission)
-                                stringResource(R.string.location_permission_warning)
-                            else
-                                stringResource(R.string.gps_off_warning),
-                        color = colors.error,
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                    )
-                }
-
-                if (isWithinDistance == false && !isLocationBlocked) {
-                    Text(
-                        text = stringResource(R.string.outside_company_range),
-                        color = colors.error,
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                    )
-                }
-
-                if (showBatteryWarning && !isBatteryUnrestricted) {
-
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                vertical = 8.dp
-                            )
-                            .clickable {
-                                launchBatteryExemption()
-                            },
-                        shape = RoundedCornerShape(16.dp),
-                        color = colors.transparent,
-                        border = BorderStroke(
-                            1.dp,
-                            colors.error.copy(alpha = 0.25f)
-                        )
-                    ) {
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    horizontal = 14.dp,
-                                    vertical = 12.dp
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-
-                            Surface(
-                                modifier = Modifier.size(40.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                color = colors.error.copy(alpha = 0.12f)
-                            ) {
-
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
-
-                                    Icon(
-                                        imageVector = Icons.Default.Warning,
-                                        contentDescription = null,
-                                        tint = colors.error,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                            }
-
-                            Spacer(
-                                modifier = Modifier.width(12.dp)
-                            )
-
-                            Column(
-                                modifier = Modifier.weight(1f)
-                            ) {
-
-                                Text(
-                                    text = stringResource(
-                                        R.string.battery_optimization_warning_title
-                                    ),
-                                    color = colors.error,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Spacer(
-                                    modifier = Modifier.height(3.dp)
-                                )
-
-                                Text(
-                                    text = stringResource(
-                                        R.string.battery_optimization_warning_message
-                                    ),
-                                    color = colors.onBackgroundColor.copy(alpha = 0.75f),
-                                    fontSize = 12.sp,
-                                    lineHeight = 17.sp
-                                )
-                            }
-
-                            Spacer(
-                                modifier = Modifier.width(8.dp)
-                            )
-
-                            Text(
-                                text = stringResource(
-                                    R.string.battery_optimization_allow
-                                ),
-                                color = colors.tertiaryColor,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
 
             }
         }
