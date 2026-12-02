@@ -40,7 +40,7 @@
       const row = (icon, lbl, val) => `<div class="li"><span class="tile sm">${ic(icon, 18)}</span><span class="lbl"><small style="margin:0 0 2px">${lbl}</small>${val}</span></div>`;
       return `${C.appbar({ title: t('my_profile') })}<div class="scroll pad pb-nav">
         <div class="hero t-c" style="padding:26px 20px 22px">
-          <div class="avatar" style="width:84px;height:84px;font-size:28px;margin:0 auto;background:#fff;color:#3B5039;box-shadow:0 0 0 5px rgba(255,255,255,.18)">${userInitials()}</div>
+          <div class="avatar" style="width:84px;height:84px;font-size:28px;margin:0 auto;background:#fff;color:#3B5039;box-shadow:0 0 0 5px rgba(255,255,255,.22),0 0 0 11px rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.18)">${userInitials()}</div>
           <div class="h2 mt12" style="color:#fff">${esc(P.name)}</div><div class="t-sub mt4">${esc(P.jobTitle)}</div>
           <div class="row gap8 mt16" style="justify-content:center"><span class="pchip">${ic('building', 14)}${esc(P.department)}</span><span class="pchip">${ic('pin', 14)}${t('mo_location_count', P.locations.length)}</span></div>
         </div>
@@ -49,7 +49,7 @@
         <div class="eyebrow">${t('work_information')}</div>
         <div class="group">${row('building', t('department'), esc(P.department))}${row('briefcase', t('company'), esc(P.company))}</div>
         <div class="eyebrow">${t('work_locations')}</div>
-        ${S.sim.empty ? `<div class="card flat t-c t-sub">${t('no_work_locations')}</div>` : `<div class="group">${P.locations.map(l => `<div class="li"><span class="tile sm">${ic('pin', 18)}</span><span class="lbl">${esc(l.name)}<small>${esc(l.address)}</small></span><span class="badge neu num">${N(l.allowed)} m</span></div>`).join('')}</div>`}
+        ${S.sim.empty ? C.empty({ icon: 'building', badge: 'pin', compact: true, ghosts: ['row:pin', 'row:pin'], title: t('no_work_locations'), sub: t('es_loc_msg') }) : `<div class="group">${P.locations.map(l => `<div class="li"><span class="tile sm">${ic('pin', 18)}</span><span class="lbl">${esc(l.name)}<small>${esc(l.address)}</small></span><span class="badge neu num">${N(l.allowed)} m</span></div>`).join('')}</div>`}
       </div>`;
     },
   };
@@ -73,6 +73,27 @@
     }[n.k];
   }
   function dayLabel(ts) { const d = new Date(ts), td = new Date(T0); const a = iso(d), b = iso(td), y = iso(new Date(T0 - 24 * HR)); return a === b ? t('Today') : a === y ? t('Yesterday') : fmtDate(d, 'short'); }
+  /* "No notifications yet" — illustrated empty state (visual only; same meaning and actions as before) */
+  addStrings({
+    en: { mo_ne_msg: 'You’re all caught up. When HR sends you an update, it will show up here.', mo_ne_note: 'You’ll also get a phone notification when one arrives.' },
+    ar: { mo_ne_msg: 'لا جديد حاليًا. عندما ترسل لك الموارد البشرية أي تحديث سيظهر هنا.', mo_ne_note: 'ستصلك أيضًا إشعارات على هاتفك عند وصول أي تحديث.' },
+  });
+  const ghost = (cls) => `<span class="ne-ghost ${cls}"><i></i><span><b></b><b></b></span></span>`;
+  function notifEmpty() {
+    return `<div class="ne">
+      <div class="ne-card">
+        <div class="ne-art" aria-hidden="true">
+          <span class="ne-ring r1"></span><span class="ne-ring r2"></span>
+          ${ghost('g1')}${ghost('g2')}
+          <span class="ne-bell">${ic('bell', 42, '', 1.7)}<em>${ic('check', 12, '', 3.2)}</em></span>
+          <span class="ne-spark s1"></span><span class="ne-spark s2"></span><span class="ne-spark s3"></span>
+        </div>
+        <div class="ne-t">${t('no_notifications_yet')}</div>
+        <p class="ne-m">${t('mo_ne_msg')}</p>
+      </div>
+      <div class="ne-note">${ic('bellring', 17)}<span>${t('mo_ne_note')}</span></div>
+    </div>`;
+  }
   Screens.Notifications = {
     group: 'Main', label: 'Notifications', bnav: 'notif',
     render: (p) => {
@@ -80,7 +101,7 @@
       const lastOpen = p.lastOpen != null ? p.lastOpen : (p.lastOpen = n.lastOpen);
       let body = '';
       if (p.loading) body = `<div class="col gap12">${[1, 2, 3].map(() => '<div class="skel" style="height:86px;border-radius:18px"></div>').join('')}</div>`;
-      else if (!items.length) body = C.empty({ icon: 'belloff', title: t('no_notifications_yet') });
+      else if (!items.length) body = notifEmpty();
       else {
         let cur = '';
         items.forEach(it => {
@@ -119,24 +140,27 @@
     render: (p) => {
       let body;
       if (p.loading !== false) body = `<div class="col gap12">${[180, 140, 160].map(h => `<div class="skel" style="height:${h}px;border-radius:22px"></div>`).join('')}</div>`;
-      else if (S.sim.empty) body = C.empty({ icon: 'hourglass', title: t('no_deduction_found') });
+      else if (S.sim.empty) body = C.empty({ icon: 'wallet', badge: 'check', ghosts: ['bar', 'row:coins'], title: t('no_deduction_found'), sub: t('es_ded_msg') });
       else {
-        const c = '#2E7D32', c2 = '#E65100', used = 38, allowed = 60;
-        const tile = (icon, lbl, val, col) => `<div class="dtile" style="--c:${col}"><span>${ic(icon, 18)}</span><small>${lbl}</small><b class="num">${N(val)}</b></div>`;
+        /* design-system pass: semantic tokens (adapt to dark mode), one merged note, neutral stat tiles with coloured numbers, number-led previous month */
+        const c = 'var(--ok)', c2 = 'var(--warn)', used = 38, allowed = 60, pUsed = 72, pAllowed = 60;
+        const tile = (icon, lbl, val, tone) => `<div class="ds-st ${tone}"><span class="ds-st-i">${ic(icon, 16)}</span><b class="num">${N(val)}</b><small>${lbl}</small></div>`;
         body = `
-        <div class="card" style="padding:18px">
+        <div class="ds-ill" style="padding:18px">
           <div class="row gap16">
-            ${C.ring(used / allowed, 132, 13, c, 'var(--sunken)', `<div class="num"><b style="font-size:30px;color:${c}">${N(used)}</b><b style="font-size:18px"> / ${N(allowed)}</b></div><div class="t-xs">${t('minutes')}</div>`)}
-            <div class="f1"><div class="b" style="color:${c};font-size:16px;line-height:21px">${t('mo_d_l0')}</div><div class="t-sm mt8" style="line-height:20px">${hiNums(t('mo_d_l1'), c)}</div></div>
+            ${C.ring(used / allowed, 124, 12, c, 'var(--sunken)', `<div class="num"><b style="font-size:30px;color:${c}">${N(used)}</b><b style="font-size:18px"> / ${N(allowed)}</b></div><div class="t-xs">${t('minutes')}</div>`)}
+            <div class="f1"><div class="row gap6 b" style="color:${c};font-size:15px;line-height:20px;align-items:flex-start">${ic('checkc', 18, '', 2.2)}<span>${t('mo_d_l0')}</span></div><div class="t-sm mt8" style="line-height:20px">${hiNums(t('mo_d_l1'), c)}</div></div>
           </div>
-          <div class="dnote mt16" style="--c:${c}">${ic('info', 16)}<span>${t('mo_d_l2')}</span></div>
-          <div class="dnote mt8" style="--c:${c}">${ic('alertc', 16)}<span>${t('mo_d_l3')}</span></div>
+          <div class="ds-note mt16">${ic('info', 18)}<span><b>${t('mo_d_l2').replace(/[0-9]/g, d => N(d))}</b><br>${t('mo_d_l3')}</span></div>
         </div>
-        <div class="sec-h"><span class="h3">${t('this_month_summary')}</span><span class="t-xs">${fmtDate('2026-12-01', 'my')}</span></div>
-        <div class="grid4">${tile('clock', t('allowed'), 60, '#2E7D32')}${tile('timer', t('used'), 38, '#E65100')}${tile('refresh', t('remaining'), 22, '#1E6FB8')}${tile('alert', t('excess'), 0, '#7C4DCC')}</div>
+        <div class="sec-h"><span class="ds-sec">${t('this_month_summary')}</span><span class="t-xs">${fmtDate('2026-12-01', 'my')}</span></div>
+        <div class="ds-stats ded-stats">${tile('clock', t('allowed'), 60, '')}${tile('timer', t('used'), 38, 'warn')}${tile('refresh', t('remaining'), 22, 'ok')}${tile('alert', t('excess'), 0, '')}</div>
         <div class="card mt20" style="padding:18px">
-          <div class="row gap12"><span class="tile" style="border-radius:50%;width:52px;height:52px;background:color-mix(in srgb, ${c2} 15%, transparent);color:${c2}">${ic('calendar', 22)}</span><div><div class="h3">${t('previous_month_overview')}</div><div class="t-sm">${t('performance_summary')} · ${fmtDate('2026-11-01', 'my')}</div></div></div>
-          <div class="dbox mt16" style="--c:${c2}"><div class="b">${t('mo_p_l0')}</div><div class="mt8" style="line-height:21px">${hiNums(t('mo_p_l1'), c2)}</div><div class="t-sm mt8">${t('mo_p_l2')}</div><div class="t-sm mt4">${t('mo_p_l3')}</div></div>
+          <div class="row gap12"><span class="tile" style="background:var(--warn-bg);color:${c2}">${ic('calendar', 20)}</span><div class="f1"><div class="h3" style="font-size:16px">${t('previous_month_overview')}</div><div class="t-xs">${t('performance_summary')} · ${fmtDate('2026-11-01', 'my')}</div></div></div>
+          <div class="ded-prev mt16"><div class="num"><b style="color:${c2}">${N(pUsed)}</b><span> / ${N(pAllowed)} ${t('minutes')}</span></div><span class="badge warn num">+${N(pUsed - pAllowed)}</span></div>
+          <div class="bar mt8 ded-bar"><i style="width:100%;background:${c2}"></i><em style="inset-inline-start:${Math.round(pAllowed / pUsed * 100)}%"></em></div>
+          <div class="b mt16">${t('mo_p_l0')}</div><div class="t-sm mt4" style="line-height:20px">${hiNums(t('mo_p_l1'), c2)}</div>
+          <div class="ds-note mt12" style="--pri-line:color-mix(in srgb, var(--warn) 30%, transparent);background:color-mix(in srgb, var(--warn) 6%, var(--surface))">${ic('alertc', 18, 't-warn')}<span>${t('mo_p_l2').replace(/[0-9]/g, d => N(d))}<br>${t('mo_p_l3')}</span></div>
         </div>`;
       }
       return `${C.appbar({ title: t('deduction') })}<div class="scroll pad pb-nav">${body}</div>`;
@@ -222,10 +246,41 @@
   };
 
   injectCSS(`
+  .ne { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 8px 0 12px; }
+  .ne-card { position: relative; overflow: hidden; border-radius: 28px; padding: 30px 22px 28px; text-align: center; border: 1px solid var(--line); background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--pri) 13%, var(--surface)) 0%, var(--surface) 62%); box-shadow: var(--shadow-1); }
+  .ne-card::before, .ne-card::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+  .ne-card::before { width: 180px; height: 180px; inset-inline-start: -70px; bottom: -80px; background: color-mix(in srgb, var(--pri) 7%, transparent); }
+  .ne-card::after { width: 120px; height: 120px; inset-inline-end: -40px; top: -40px; border: 1px solid var(--pri-line); }
+  .ne-art { position: relative; width: 230px; height: 200px; margin: 0 auto 10px; }
+  .ne-ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); border: 1.5px solid var(--pri-line); }
+  .ne-ring.r1 { width: 176px; height: 176px; background: color-mix(in srgb, var(--pri) 5%, transparent); }
+  .ne-ring.r2 { width: 128px; height: 128px; border-style: dashed; }
+  .ne-ghost { position: absolute; display: flex; align-items: center; gap: 8px; width: 118px; padding: 9px 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); }
+  .ne-ghost i { width: 22px; height: 22px; border-radius: 8px; background: var(--pri-soft); flex: none; }
+  .ne-ghost > span { flex: 1; display: grid; gap: 5px; }
+  .ne-ghost b { display: block; height: 6px; border-radius: 3px; background: var(--sunken); }
+  .ne-ghost b:last-child { width: 60%; }
+  .ne-ghost.g1 { inset-inline-start: -6px; top: 18px; transform: rotate(-7deg); opacity: .9; }
+  .ne-ghost.g2 { inset-inline-end: -6px; bottom: 16px; transform: rotate(6deg); opacity: .75; }
+  .ne-bell { position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px; border-radius: 28px; background: var(--pri); color: var(--on-pri); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-pri); transform: rotate(-8deg); }
+  .ne-bell em { position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); color: var(--pri); border: 2px solid var(--pri); display: flex; align-items: center; justify-content: center; transform: rotate(8deg); }
+  .ne-spark { position: absolute; border-radius: 50%; background: var(--pri); opacity: .35; }
+  .ne-spark.s1 { width: 8px; height: 8px; left: 30px; bottom: 34px; } .ne-spark.s2 { width: 6px; height: 6px; right: 34px; top: 30px; } .ne-spark.s3 { width: 5px; height: 5px; right: 58px; bottom: 8px; opacity: .25; }
+  @media (prefers-reduced-motion: no-preference) { .ne-bell { animation: neSway 3.2s ease-in-out infinite; } }
+  @keyframes neSway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(-2deg); } }
+  .ne-t { position: relative; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -.3px; }
+  .ne-m { position: relative; margin: 8px auto 0; max-width: 270px; font-size: 14.5px; line-height: 21px; color: var(--tx-2); }
+  .ne-note { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--muted-bg); border: 1px solid var(--line-2); font-size: 13px; line-height: 18px; color: var(--tx-2); }
+  .ne-note .ic { color: var(--pri); }
   .pchip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.22); font-size: 12px; font-weight: 600; color: #fff; }
   .ncard { display: flex; gap: 12px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 10px; position: relative; align-items: flex-start; }
   .ncard.new { background: var(--pri-soft); border-color: var(--pri-line); }
   .ndot { position: absolute; top: 14px; inset-inline-end: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--pri); box-shadow: 0 0 0 3px var(--bg); }
+  /* design-system pass: unread = surface card with tertiary accent (keeps ok/err tile contrast), dot sits inside the card */
+  .ncard.new { background: color-mix(in srgb, var(--pri) 5%, var(--surface)); border-color: var(--pri-line); box-shadow: inset 3px 0 0 var(--pri); }
+  [dir="rtl"] .ncard.new { box-shadow: inset -3px 0 0 var(--pri); }
+  .ncard.new .row.sb { padding-inline-end: 14px; }
+  .ndot { top: 19px; inset-inline-end: 12px; width: 8px; height: 8px; box-shadow: none; }
   .dtile { border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); }
   .dtile small { font-size: 11px; color: var(--tx-2); font-weight: 600; }
   .dtile b { font-size: 21px; }

@@ -199,7 +199,7 @@ window.addEventListener('error', (e) => { document.body && document.body.setAttr
       let q = '', sel = o.multi ? new Set(o.value || []) : o.value;
       const list = () => {
         const items = o.items.filter(i => !q || (i.label + ' ' + (i.sub || '')).toLowerCase().includes(q.toLowerCase()));
-        if (!items.length) return `<div class="empty" style="padding:28px">${ic('search', 28, 't-pri')}<div class="t-sub mt8">${o.emptyText || t('no_results_found')}</div></div>`;
+        if (!items.length) return C.empty({ icon: 'search', badge: 'x', soft: true, compact: true, ghosts: ['chip', 'chip'], title: o.emptyText || t('no_results_found'), sub: t('es_sel_msg') });
         return `<div class="col gap6">${items.map(i => {
           const on = o.multi ? sel.has(i.value) : sel === i.value;
           return `<button class="li click" style="border:1px solid var(--line);border-radius:14px;min-height:56px" data-v="${esc(i.value)}">${i.flag ? C.flag(i.flag) : ''}${i.dot ? `<span class="dot" style="background:${i.dot};width:12px;height:12px"></span>` : ''}${i.icon ? `<span class="tile sm">${ic(i.icon, 18)}</span>` : ''}<span class="lbl">${esc(i.label)}${i.sub ? `<small>${esc(i.sub)}</small>` : ''}</span>${o.multi ? `<span class="cbx ${on ? 'on' : ''}">${on ? ic('check', 14, '', 3) : ''}</span>` : (on ? `<span class="t-pri">${ic('check', 20, '', 2.4)}</span>` : '')}</button>`;
@@ -301,9 +301,65 @@ window.addEventListener('error', (e) => { document.body && document.body.setAttr
     const menu = o.menu === false ? '' : `<button class="iconbtn" data-a="openDrawer" aria-label="menu">${ic('menu', 22, 'flip')}</button>`;
     return `<header class="appbar ${o.center ? 'center' : ''}">${backBtn}<div class="ttl">${o.title || ''}</div>${o.actions || ''}${menu}</header>`;
   };
-  C.empty = function (o) {
-    return `<div class="empty"><div class="art">${ic(o.icon || 'sparkles', 44, '', 1.5)}</div><div class="h3">${o.title || ''}</div>${o.sub ? `<div class="t-sub mt8" style="max-width:260px">${o.sub}</div>` : ''}${o.btn || ''}</div>`;
+  /* Empty state — illustrated card in the same design language as "No Notifications Yet".
+     o: { icon, title, sub, btn, badge, ghosts:['row:icon'|'cal'|'rcpt'|'bar'|'chip'|'plate'|'sig'], soft, compact, chip, chipIcon, note, noteIcon }
+     Visual only: buttons passed in `btn` keep their own data-a / data-go. */
+  const ES_G = {
+    row: (c, x) => `<span class="es-g es-row ${c}"><i>${x ? ic(x, 12, '', 2.2) : ''}</i><span><b></b><b></b></span></span>`,
+    cal: (c) => `<span class="es-g es-cal ${c}"><s></s><span>${Array.from({ length: 12 }, (_, i) => `<u${i === 6 ? ' class="on"' : ''}></u>`).join('')}</span></span>`,
+    rcpt: (c) => `<span class="es-g es-rcpt ${c}"><b></b><b></b><b></b><b class="t"></b></span>`,
+    bar: (c) => `<span class="es-g es-bar ${c}"><b></b><span><i></i></span></span>`,
+    chip: (c) => `<span class="es-g es-chip ${c}"><i></i><b></b></span>`,
+    plate: (c) => `<span class="es-g es-plate ${c}"><i></i></span>`,
+    sig: (c) => `<span class="es-g es-sig ${c}"><i></i><i></i><i></i><i></i></span>`,
   };
+  C.empty = function (o) {
+    const k = o.compact, gh = (o.ghosts || ['row', 'row']).map((g, i) => { const [n, x] = g.split(':'); return (ES_G[n] || ES_G.row)('g' + (i + 1), x); }).join('');
+    return `<div class="es${k ? ' es-c' : ''}${o.soft ? ' es-soft' : ''}">
+      <div class="es-card">
+        <div class="es-art" aria-hidden="true"><span class="es-ring r1"></span><span class="es-ring r2"></span>${gh}
+          <span class="es-ico">${ic(o.icon || 'sparkles', k ? 30 : 40, '', 1.7)}${o.badge ? `<em>${ic(o.badge, k ? 10 : 12, '', 3)}</em>` : ''}</span>
+          <span class="es-spark s1"></span><span class="es-spark s2"></span><span class="es-spark s3"></span></div>
+        <div class="es-t">${o.title || ''}</div>
+        ${o.chip ? `<div class="es-pill">${ic(o.chipIcon || 'calendar', 14)}<span>${o.chip}</span></div>` : ''}
+        ${o.sub ? `<p class="es-m">${o.sub}</p>` : ''}
+        ${o.btn ? `<div class="es-act">${o.btn}</div>` : ''}
+      </div>
+      ${o.note ? `<div class="es-note">${ic(o.noteIcon || 'info', 17)}<span>${o.note}</span></div>` : ''}
+    </div>`;
+  };
+  /* small inline empty row (inside forms / expanded cards) */
+  C.emptyMini = (icon, text) => `<div class="es-mini"><span class="es-mini-i">${ic(icon, 16, '', 2)}</span><span>${text}</span></div>`;
+  addStrings({
+    en: {
+      es_att_msg: 'No check-ins or check-outs were recorded in this period.',
+      es_ded_msg: 'There are no salary deductions on your record right now.',
+      es_exp_msg: 'Snap a receipt or upload a file to add your first expense.',
+      es_rep_msg: 'Group your expenses into a report to send them for approval.',
+      es_nomatch_msg: 'Try another filter, or clear them to see everything.',
+      es_rf_msg: 'Use “New expense” below to add one to this report.',
+      es_sup_msg: 'Restaurants will show up here once they are added for your company.',
+      es_fav_msg: 'Tap the star on any meal to keep it here for quick ordering.',
+      es_cart_msg: 'Add meals from today’s menu to start your order.',
+      es_hist_msg: 'Your past lunch orders will appear here.',
+      es_sel_msg: 'Try a different search term.',
+      es_loc_msg: 'The work locations HR assigns to you will appear here.',
+    },
+    ar: {
+      es_att_msg: 'لم يتم تسجيل أي حضور أو انصراف في هذه الفترة.',
+      es_ded_msg: 'لا توجد أي خصومات على راتبك حاليًا.',
+      es_exp_msg: 'التقط صورة للإيصال أو ارفع ملفًا لإضافة أول مصروف.',
+      es_rep_msg: 'اجمع مصروفاتك في تقرير لإرسالها للموافقة.',
+      es_nomatch_msg: 'جرّب تصفية أخرى أو امسح التصفية لعرض كل شيء.',
+      es_rf_msg: 'استخدم «مصروف جديد» بالأسفل لإضافة مصروف إلى هذا التقرير.',
+      es_sup_msg: 'ستظهر المطاعم هنا بعد إضافتها لشركتك.',
+      es_fav_msg: 'اضغط على النجمة في أي وجبة لحفظها هنا وطلبها بسرعة.',
+      es_cart_msg: 'أضف وجبات من قائمة اليوم لبدء طلبك.',
+      es_hist_msg: 'ستظهر طلبات الغداء السابقة هنا.',
+      es_sel_msg: 'جرّب كلمة بحث مختلفة.',
+      es_loc_msg: 'ستظهر هنا مواقع العمل التي تخصصها لك الموارد البشرية.',
+    },
+  });
   /* language flags — the app's own drawables (egypt / saudi / america) copied into assets/ */
   C.flag = (l) => `<img class="flag-img" src="assets/${{ ar: 'egypt', sa: 'saudi', en: 'america' }[l]}.png" alt="">`;
   C.sw = (on, a, p) => `<button class="sw ${on ? 'on' : ''}" role="switch" aria-checked="${!!on}" data-a="${a}" ${p != null ? `data-p="${esc(p)}"` : ''}></button>`;

@@ -15,7 +15,7 @@
       ex_clear_filters: 'Clear filters', ex_count: '%1$s expenses', ex_rep_count: '%1$s reports', ex_tax_amount: 'Tax amount',
       ex_converted: '≈ %1$s in company currency', ex_locked_pay: 'Payment type is set by the report you are adding to.',
       ex_swipe_hint: 'Swipe a card sideways to delete it', ex_sar: 'SAR', ex_add_tax: 'Add tax', ex_send_report: 'Send to manager',
-      ex_send_expense: 'Submit expense', ex_available: '%1$s available', ex_sel_empty: 'No expenses in this report yet',
+      ex_send_expense: 'Submit expense', ex_tax_short: 'tax', fs_details: 'Details', fs_amount: 'Amount', fs_payment: 'Payment', fs_more: 'Notes & attachments', ex_available: '%1$s available', ex_sel_empty: 'No expenses in this report yet',
       ex_cur_SAR: 'Saudi Riyal', ex_cur_USD: 'US Dollar', ex_cur_EUR: 'Euro', ex_report_total: 'Report total',
       ex_filters_on: 'Filters applied', ex_lines_total: 'Total %1$s%%', ex_receipt: 'Receipt', ex_new_report: 'New report',
     },
@@ -28,7 +28,7 @@
       ex_clear_filters: 'مسح التصفية', ex_count: '%1$s مصروفات', ex_rep_count: '%1$s تقارير', ex_tax_amount: 'قيمة الضريبة',
       ex_converted: '≈ %1$s بعملة الشركة', ex_locked_pay: 'نوع الدفع محدد حسب التقرير الذي تضيف إليه.',
       ex_swipe_hint: 'اسحب البطاقة جانبًا لحذفها', ex_sar: 'ر.س', ex_add_tax: 'إضافة ضريبة', ex_send_report: 'إرسال إلى المدير',
-      ex_send_expense: 'إرسال المصروف', ex_available: '%1$s متاح', ex_sel_empty: 'لا توجد مصروفات في هذا التقرير بعد',
+      ex_send_expense: 'إرسال المصروف', ex_tax_short: 'ضريبة', fs_details: 'التفاصيل', fs_amount: 'المبلغ', fs_payment: 'الدفع', fs_more: 'الملاحظات والمرفقات', ex_available: '%1$s متاح', ex_sel_empty: 'لا توجد مصروفات في هذا التقرير بعد',
       ex_cur_SAR: 'ريال سعودي', ex_cur_USD: 'دولار أمريكي', ex_cur_EUR: 'يورو', ex_report_total: 'إجمالي التقرير',
       ex_filters_on: 'تم تطبيق التصفية', ex_lines_total: 'الإجمالي %1$s%%', ex_receipt: 'إيصال', ex_new_report: 'تقرير جديد',
     },
@@ -100,15 +100,42 @@
 
   injectCSS(`
   .ex-card { padding: 14px 14px 12px; border-radius: var(--r-lg); display:flex; gap:12px; align-items:flex-start; cursor:pointer; }
-  .ex-card.dim .ex-name, .ex-card.dim .ex-amt { color: var(--tx-3); }
+  .ex-card { align-items: center; padding: 12px 10px 12px 12px; gap:10px; } .ex-card > .tile { width:40px; height:40px; border-radius:12px; }
+  .ex-l1 { display:flex; align-items:center; gap:6px; min-width:0; }
+  .ex-l1 .ex-name { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ex-clip { color: var(--tx-3); display:inline-flex; flex:none; }
+  .ex-l2 { display:flex; align-items:center; gap:6px; margin-top:6px; min-width:0; }
+  .ex-l2 .badge { height:22px; font-size:11px; padding:0 8px; }
+  .ex-date { display:inline-flex; align-items:center; gap:4px; font-size:12px; white-space:nowrap; }
+  .ex-date .ic { color: var(--tx-3); }
+  .ex-g { display:grid; grid-template-columns: minmax(0,1fr) auto; column-gap:10px; align-items:center; }
+  .ex-g .ex-l2 { grid-column: 1 / -1; margin-top:6px; } .ex-g .ex-tax { margin-inline-start:auto; font-size:11.5px; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .ex-tax { white-space:nowrap; color: var(--tx-3); }
+  .rp-foot { display:flex; align-items:center; gap:8px; width:100%; margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); }
+  .rp-foot .ex-coll { width:auto; padding:0; }
+  .rp-tot { font-size:16px; }
+  .rp-items { width:100%; margin-top:8px; }
+  .rp-it { display:flex; align-items:center; gap:10px; padding:9px 2px; border-top:1px solid var(--line-2); }
+  .rp-it-i { width:30px; height:30px; border-radius:10px; background: var(--pri-soft); color: var(--pri); display:flex; align-items:center; justify-content:center; flex:none; }
+  .rp-it-n { font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rp-it b { font-size:13px; }
   .ex-card.dim .tile { background: var(--muted-bg); color: var(--tx-3); }
   .ex-name { font-size: 15px; font-weight: 700; line-height: 20px; }
-  .ex-amt { font-size: 15.5px; font-weight: 800; white-space: nowrap; }
+  .ex-amt { font-size: 15px; font-weight: 800; white-space: nowrap; }
   .ex-meta { font-size: 12px; color: var(--tx-2); line-height: 17px; }
   .ex-grip { width: 22px; height: 34px; border-radius: 8px; display:flex; align-items:center; justify-content:center; color: var(--tx-3); margin-inline-end:-6px; flex:none; }
   .ex-grip:hover { background: var(--muted-bg); }
-  .ex-foot { position:absolute; left:0; right:0; bottom:104px; padding: 18px 20px 6px; display:flex; gap:10px; background: linear-gradient(to bottom, transparent, var(--bg) 38%); z-index: 20; }
+  .ex-foot .btn { height:48px; }
+  .ex-foot { position:absolute; left:0; right:0; bottom:100px; padding: 14px 20px 6px; display:flex; gap:10px; background: linear-gradient(to bottom, transparent, var(--bg) 16px); z-index: 20; }
   .ex-foot.nonav { bottom: 24px; padding-bottom: 10px; }
+  .fsec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 4px 14px 16px; margin-top: 12px; box-shadow: var(--shadow-1); }
+  .fsec:first-child { margin-top: 6px; }
+  .fsec-h { display:flex; align-items:center; gap:8px; margin: 12px 2px 0; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--pri); }
+  [dir="rtl"] .fsec-h { letter-spacing: 0; }
+  .fsec .field-l { margin-top: 14px; }
+  .fsec .field-l > .ic { display: none; }
+  .ro-chip { display:flex; align-items:center; gap:10px; min-height:50px; padding: 0 14px 0 8px; border-radius: var(--r-md); background: var(--muted-bg); border: 1px dashed var(--line); color: var(--tx-2); }
+  .ro-chip .val { flex:1; font-weight:600; color: var(--tx); }
   .ex-fdot { position:absolute; top:8px; inset-inline-end:8px; width:9px; height:9px; border-radius:50%; background: var(--pri); border:2px solid var(--bg); }
   .iconbtn.ex-act { background: var(--pri-soft); color: var(--pri); border-color: var(--pri-line); }
   .ex-sec { border:1px solid var(--line); border-radius: var(--r-md); padding: 14px; margin-top: 12px; }
@@ -122,7 +149,7 @@
   .ex-radio.on { border-color: var(--pri); background: var(--pri-soft); color: var(--pri); }
   .ex-radio.lock { opacity:.6; cursor:not-allowed; }
   .ex-thumb-img { width:100%; height:52px; border-radius:9px; background: linear-gradient(135deg, #cfe0cb, #8fb08c); display:flex; align-items:center; justify-content:center; color:#fff; }
-  :root[data-theme="dark"] .ex-thumb-img { background: linear-gradient(135deg, #2c4a2c, #44673f); }
+  :root[data-theme="dark"] .ex-thumb-img { background: linear-gradient(135deg, color-mix(in srgb, #B7F73E 12%, #161A16), color-mix(in srgb, #B7F73E 24%, #161A16)); }
   .ex-thumbs { display:flex; gap:12px; overflow-x:auto; padding: 8px 2px 4px; scrollbar-width:none; }
   .ex-thumbs::-webkit-scrollbar { display:none; }
   .ex-upload-sm { width:88px; height:88px; min-height:0; flex:none; padding:4px; text-align:center; font-size:11px; }
@@ -238,20 +265,19 @@
       <div class="swipe-bg" data-a="ex_swDel" data-p="${e.id}">${ic('trash', 18)}${t('delete')}</div>
       <div class="swipe-fg card ex-card ${dim ? 'dim' : ''}" data-a="ex_open" data-p="${e.id}">
         ${sel ? `<span class="ex-chk ${sel.includes(e.id) ? 'on' : ''}">${sel.includes(e.id) ? ic('check', 14, '', 3) : ''}</span>` : ''}
-        <span class="tile" style="margin-top:2px">${ic(catIcon(c.code), 20)}</span>
+        <span class="tile">${ic(catIcon(c.code), 20)}</span>
         <div class="f1">
-          <div class="row gap8" style="align-items:flex-start"><div class="ex-name f1">${esc(L(e))}${e.files.length ? ` <span style="display:inline-flex;vertical-align:-3px;color:var(--tx-3)">${ic('clip', 15)}</span>` : ''}</div><div class="ex-amt num">${amt(e.amount, e.cur)}</div></div>
-          ${tax ? `<div class="ex-meta" style="text-align:end">${t('and_taxes')} ${amt(tax, e.cur)}</div>` : ''}
-          <div class="row gap8 mt8" style="flex-wrap:wrap">${stBadge(EXP_ST, e.state)}<span class="ex-meta">${t('you_added_this_expense_on')} <b>${fmtDate(e.date, 'short')}</b></span></div>
+          <div class="ex-g"><div class="ex-l1"><div class="ex-name">${esc(L(e))}</div>${e.files.length ? `<span class="ex-clip" title="${t('attachments')}">${ic('clip', 14)}</span>` : ''}</div><div class="ex-amt num">${amt(e.amount, e.cur)}</div>
+          <div class="ex-l2">${stBadge(EXP_ST, e.state)}<span class="ex-meta ex-date" title="${t('you_added_this_expense_on')} ${fmtDate(e.date, 'short')}">${ic('calendar', 13)}${fmtDate(e.date, 'short')}</span>${tax ? `<span class="ex-meta ex-tax" title="${amt(tax, e.cur)}">+${N((+tax).toFixed(2))} ${t('ex_tax_short')}</span>` : ''}</div></div>
         </div>
         ${sendBtn}
         ${!sel ? `<button class="ex-grip" data-a="ex_grip" aria-label="${t('delete')}">${ic('more', 18)}</button>` : ''}
       </div></div>`;
   }
   function expList(p) {
-    if (!exps().length) return C.empty({ icon: 'receipt', title: t('no_expenses_yet'), sub: t('tap_to_upload_image_or_file').replace(/.*/, '') || '', btn: `<button class="btn p mt20" data-go="ExpenseForm" data-gp='{"mode":"add","source":"expenses"}'>${ic('plus', 18)}${t('new_expense')}</button>` });
+    if (!exps().length) return C.empty({ icon: 'receipt', badge: 'plus', ghosts: ['rcpt', 'row:camera'], title: t('no_expenses_yet'), sub: t('es_exp_msg'), btn: `<button class="btn p mt20" data-go="ExpenseForm" data-gp='{"mode":"add","source":"expenses"}'>${ic('plus', 18)}${t('new_expense')}</button>` });
     const list = filteredExp(p);
-    if (!list.length) return C.empty({ icon: 'search', title: t('ex_no_match'), btn: `<button class="btn s mt20" data-a="ex_clearF">${ic('refresh', 18)}${t('ex_clear_filters')}</button>` });
+    if (!list.length) return C.empty({ icon: 'filter', badge: 'x', soft: true, ghosts: ['chip', 'rcpt'], title: t('ex_no_match'), sub: t('es_nomatch_msg'), btn: `<button class="btn s mt20" data-a="ex_clearF">${ic('refresh', 18)}${t('ex_clear_filters')}</button>` });
     return `<div class="ex-sumrow"><span class="t-sm">${t('ex_count', list.length)}</span><span class="t-xs row gap6">${ic('more', 14)}${t('ex_swipe_hint')}</span></div>` + list.map(e => expCard(e, p)).join('');
   }
   const selBar = (p, n, total) => `<header class="appbar"><button class="iconbtn" data-a="ex_selCancel" aria-label="${t('cancel')}">${ic('x', 22)}</button><div class="ttl">${t('item_selected', n)}</div>
@@ -385,6 +411,7 @@
       const thumbs = f.files.map((x, i) => `<div class="thumb">${x.kind === 'img' ? `<div class="ex-thumb-img">${ic('image', 22)}</div>` : `<span class="tile sm err">${ic('file', 18)}</span>`}<span>${esc(x.name)}</span><button class="x" data-a="ex_rmFile" data-p="${i}" aria-label="${t('delete')}">${ic('x', 13, '', 2.6)}</button></div>`).join('');
       return `${C.appbar({ title: edit ? t('edit_expense') : t('add_expenses') })}
       <div class="scroll pad" style="padding-bottom:210px">
+        <section class="fsec"><div class="fsec-h">${ic('note', 15)}${t('fs_details')}</div>
         ${L2('note', t('description'), true)}
         <div class="field ${e.name ? 'err' : ''}"><input id="ex_name" value="${esc(f.name)}" placeholder="${t('add_a_description')}"></div>${errL(e.name)}
 
@@ -395,6 +422,7 @@
         ${L2('calendar', t('expense_date'))}
         <button class="field" data-a="ex_pickDate">${ic('calendar', 18)}<span class="val">${fmtDate(f.date, 'full')}</span>${ic('chevD', 18)}</button>
 
+        </section><section class="fsec"><div class="fsec-h">${ic('coins', 15)}${t('fs_amount')}</div>
         ${L2('coins', t('total'), true)}
         <div class="row gap8 ex-row-f">
           <div class="field ${e.amount ? 'err' : ''}" style="flex:1.35">${c && c.pos === 'before' ? `<b class="t-pri">${symOf(c)}</b>` : ''}<input id="ex_amt" inputmode="decimal" placeholder="${N('0.00')}" value="${esc(f.amount)}" class="num" style="font-weight:700">${c && c.pos === 'after' ? `<b class="t-pri">${symOf(c)}</b>` : ''}</div>
@@ -407,6 +435,7 @@
           <button class="chip" data-a="ex_pickTax">${ic('plus', 15, '', 2.2)}${f.taxes.length ? t('ex_add_tax') : t('included_taxes_small')}</button></div>
         <div class="kv mt8" style="padding:8px 4px"><span>${t('ex_tax_amount')}</span><span id="ex_tax" class="num ${f.taxes.length ? 't-pri' : ''}">${k.tax}</span></div>
 
+        </section><section class="fsec"><div class="fsec-h">${ic('wallet', 15)}${t('fs_payment')}</div>
         ${L2('pie', t('analytic_distribution'))}
         <button class="field" data-a="ex_analytic">${ic('layers', 18)}<span class="${accNames.length ? 'val' : 'ph'}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${accNames.length ? esc(accNames.join(' | ')) : t('analytic_distribution_small')}</span>${ic('chevR', 18, 'flip')}</button>
 
@@ -414,12 +443,14 @@
         <div class="row gap10">${[['own_account', 'user', t('employee')], ['company_account', 'building', t('company')]].map(([v, i, l]) => `<button class="ex-radio ${f.pay === v ? 'on' : ''} ${locked ? 'lock' : ''}" data-a="ex_pay" data-p="${v}"><span class="radio ${f.pay === v ? 'on' : ''}"></span>${ic(i, 18)}<span class="f1">${l}</span>${locked && f.pay === v ? ic('lock', 15) : ''}</button>`).join('')}</div>
         ${locked ? `<div class="t-xs row gap6" style="margin:8px 4px 0">${ic('info', 14)}${t('ex_locked_pay')}</div>` : ''}
 
+        </section><section class="fsec"><div class="fsec-h">${ic('clip', 15)}${t('fs_more')}</div>
         ${L2('note', t('notes'))}
         <div class="field ta"><textarea id="ex_notes" placeholder="${t('add_your_notes')}">${esc(f.notes)}</textarea></div>
 
         ${L2('clip', t('attachments'))}
         ${f.files.length ? `<div class="ex-thumbs"><button class="upload ex-upload-sm" data-a="ex_upload">${ic('upload', 22)}${t('upload_file')}</button>${thumbs}</div>`
           : `<button class="upload" style="width:100%" data-a="ex_upload"><span class="tile">${ic('image', 22)}</span>${t('tap_to_upload_image_or_file')}<span class="t-xs">${t('pdf_jbg_png_max_5mb')}</span></button>`}
+        </section>
       </div>
       <div class="ex-foot"><button class="btn o f1" data-a="ex_formDiscard">${t('discard')}</button><button class="btn p f1" data-a="ex_formSave">${edit ? t('update') : t('save')}</button></div>`;
     },
@@ -558,7 +589,7 @@
   }
   const repEditable = (r) => r.state === 'draft' || r.state === 'cancel';
   function repCard(r, p) {
-    const sel = p.sel, open = (p.open || {})[r.id] !== false, ed = repEditable(r);
+    const sel = p.sel, open = (p.open || {})[r.id] === true, ed = repEditable(r);
     const items = r.ids.map(id => byId(X().expenses, id)).filter(Boolean);
     return `<div class="swipe-wrap" style="margin-bottom:12px">
       <div class="swipe-bg" data-a="rp_swDel" data-p="${r.id}">${ic('trash', 18)}${t('delete')}</div>
@@ -566,20 +597,19 @@
         <div class="row gap12" style="width:100%;align-items:flex-start">
           ${sel ? `<span class="ex-chk ${sel.includes(r.id) ? 'on' : ''}" style="margin-top:10px">${sel.includes(r.id) ? ic('check', 14, '', 3) : ''}</span>` : ''}
           <span class="tile">${ic('report', 21)}</span>
-          <div class="f1"><div class="ex-name">${esc(L(r))}</div><div class="row gap8 mt4">${stBadge(REP_ST, r.state)}<span class="ex-meta">${t('ex_count', items.length)}</span></div></div>
+          <div class="f1"><div class="ex-name">${esc(L(r))}</div><div class="ex-l2">${stBadge(REP_ST, r.state)}<span class="ex-meta">${t('ex_count', items.length)}</span></div></div>
           ${sel ? '' : (ed ? `<button class="iconbtn boxed" style="width:38px;height:38px" data-a="rp_send" data-p="${r.id}" aria-label="${t('ex_send_report')}">${ic('send', 17, 'flip')}</button>`
             : `<span class="iconbtn" style="width:38px;height:38px;color:var(--ok)" title="${t('submitted')}">${ic('checkc', 21)}</span>`)}
           ${sel ? '' : `<button class="ex-grip" data-a="ex_grip" aria-label="${t('delete')}">${ic('more', 18)}</button>`}
         </div>
-        <div class="row sb mt12" style="width:100%;padding:10px 12px;border-radius:12px;background:var(--muted-bg)"><span class="t-sm">${t('ex_report_total')}</span><b class="num" style="font-size:16px">${amt(repTotal(r))}</b></div>
-        <button class="ex-coll ${open ? 'open' : ''}" data-a="rp_toggle" data-p="${r.id}">${lbl(t('expenses_report'))}<span class="f1"></span>${ic('chevD', 16, 'chv')}</button>
-        ${open ? `<div class="col gap6 mt8" style="width:100%">${items.map(e => `<div class="ex-mini"><span class="tile sm">${ic(catIcon((catOf(e.cat) || {}).code), 16)}</span><div class="f1"><div style="font-size:13.5px;font-weight:600">${esc(L(e))}</div><div class="t-xs">${t('you_added_this_expense_on')} ${fmtDate(e.date, 'short')}</div></div><b class="num" style="font-size:13px">${amt(e.amount, e.cur)}</b></div>`).join('') || `<div class="t-xs">${t('ex_sel_empty')}</div>`}</div>` : ''}
+        <div class="rp-foot"><button class="ex-coll ${open ? 'open' : ''}" data-a="rp_toggle" data-p="${r.id}">${lbl(t('expenses_report'))}${ic('chevD', 16, 'chv')}</button><span class="f1"></span><span class="t-xs">${t('ex_report_total')}</span><b class="num rp-tot">${amt(repTotal(r))}</b></div>
+        ${open ? `<div class="rp-items">${items.map(e => `<div class="rp-it"><span class="rp-it-i">${ic(catIcon((catOf(e.cat) || {}).code), 15)}</span><div class="f1"><div class="rp-it-n">${esc(L(e))}</div><div class="t-xs">${fmtDate(e.date, 'short')}</div></div><b class="num">${amt(e.amount, e.cur)}</b></div>`).join('') || C.emptyMini('receipt', t('ex_sel_empty'))}</div>` : ''}
       </div></div>`;
   }
   function repList(p) {
-    if (!reps().length) return C.empty({ icon: 'report', title: t('no_reports_yet'), btn: `<button class="btn p mt20" data-a="rp_create">${ic('plus', 18)}${t('create_report')}</button>` });
+    if (!reps().length) return C.empty({ icon: 'report', badge: 'plus', ghosts: ['row:receipt', 'row:send'], title: t('no_reports_yet'), sub: t('es_rep_msg'), btn: `<button class="btn p mt20" data-a="rp_create">${ic('plus', 18)}${t('create_report')}</button>` });
     const list = filteredRep(p);
-    if (!list.length) return C.empty({ icon: 'search', title: t('ex_no_match_rep'), btn: `<button class="btn s mt20" data-a="ex_clearF">${ic('refresh', 18)}${t('ex_clear_filters')}</button>` });
+    if (!list.length) return C.empty({ icon: 'filter', badge: 'x', soft: true, ghosts: ['chip', 'row:report'], title: t('ex_no_match_rep'), sub: t('es_nomatch_msg'), btn: `<button class="btn s mt20" data-a="ex_clearF">${ic('refresh', 18)}${t('ex_clear_filters')}</button>` });
     return `<div class="ex-sumrow"><span class="t-sm">${t('ex_rep_count', list.length)}</span><span class="t-xs row gap6">${ic('more', 14)}${t('ex_swipe_hint')}</span></div>` + list.map(r => repCard(r, p)).join('');
   }
   Screens.Reports = {
@@ -602,7 +632,7 @@
   };
   A.rp_filter = () => filterSheet(FP(), 'rep');
   A.rp_create = () => startCreateReport();
-  A.rp_toggle = (el, id) => { const p = FP(); p.open = p.open || {}; p.open[id] = (p.open[id] === false); refresh(); };
+  A.rp_toggle = (el, id) => { const p = FP(); p.open = p.open || {}; p.open[id] = p.open[id] !== true; refresh(); };
   A.rp_selAll = () => { const p = FP(); const ids = filteredRep(p).map(r => r.id); p.sel = p.sel.length === ids.length ? [] : ids; refresh(); };
   A.rp_open = (el, id) => {
     if (swipeGuard(el)) return;
@@ -675,23 +705,25 @@
       const avail = rfAvailable(p).length;
       return `${C.appbar({ title: edit ? t('edit_report') : t('create_report') })}
       <div class="scroll pad" style="padding-bottom:210px">
+        <section class="fsec"><div class="fsec-h">${ic('note', 15)}${t('fs_details')}</div>
         ${L2('note', t('expense_report_summary'), true)}
         <div class="field ta ${e.name ? 'err' : ''}"><textarea id="rf_name" placeholder="${t('add_report_summary')}" style="min-height:76px">${esc(f.name)}</textarea></div>${errL(e.name)}
 
         ${L2('wallet', t('paid_by'))}
-        <div class="field" style="background:var(--muted-bg)"><span class="tile sm">${ic(f.pay === 'company_account' ? 'building' : 'user', 17)}</span><span class="val">${payLbl}</span>${ic('lock', 16)}</div>
+        <div class="ro-chip"><span class="tile sm">${ic(f.pay === 'company_account' ? 'building' : 'user', 17)}</span><span class="val">${payLbl}</span>${ic('lock', 15)}</div></section>
+        <section class="fsec">
 
-        <button class="ex-coll ${f.open ? 'open' : ''}" style="margin-top:18px;font-size:15px;color:var(--tx)" data-a="rf_toggle">${ic('receipt', 18)}${t('your_expenses')}<span class="badge pri">${N(items.length)}</span><span class="f1"></span>${ic('chevD', 18, 'chv')}</button>
-        ${f.open ? `<div class="col gap8 mt8">${items.length ? items.map(x => `<div class="card flat" style="padding:12px 14px;display:flex;gap:12px;align-items:flex-start">
-            <span class="tile sm">${ic(catIcon((catOf(x.cat) || {}).code), 17)}</span>
-            <div class="f1"><div class="row gap8"><b class="f1" style="font-size:14px">${esc(L(x))}</b><b class="num" style="font-size:13.5px">${amt(x.amount, x.cur)}</b></div>
-            ${taxOn(x.amount, x.taxes) ? `<div class="ex-meta">${t('and_taxes')} ${amt(taxOn(x.amount, x.taxes), x.cur)}</div>` : ''}
-            <div class="ex-meta mt4">${t('you_added_this_expense_on')} ${fmtDate(x.date, 'short')} ${t('and_its_status_is')} <b>${stLbl(EXP_ST, x.state)}</b></div></div>
+        <button class="ex-coll ${f.open ? 'open' : ''}" style="padding:0;font-size:15px;color:var(--tx)" data-a="rf_toggle">${ic('receipt', 18)}${t('your_expenses')}<span class="badge pri">${N(items.length)}</span><span class="f1"></span>${ic('chevD', 18, 'chv')}</button>
+        ${f.open ? `<div class="rp-items mt8">${items.length ? items.map(x => `<div class="rp-it">
+            <span class="rp-it-i">${ic(catIcon((catOf(x.cat) || {}).code), 15)}</span>
+            <div class="f1"><div class="ex-l1"><div class="rp-it-n f1">${esc(L(x))}</div><b class="num" style="font-size:13.5px">${amt(x.amount, x.cur)}</b></div>
+            <div class="ex-l2" style="margin-top:4px">${stBadge(EXP_ST, x.state)}<span class="ex-meta ex-date">${ic('calendar', 13)}${fmtDate(x.date, 'short')}</span>${taxOn(x.amount, x.taxes) ? `<span class="ex-meta ex-tax">+ ${amt(taxOn(x.amount, x.taxes), x.cur)} ${t('ex_tax_short')}</span>` : ''}</div></div>
             <button class="iconbtn" style="width:30px;height:30px;color:var(--err)" data-a="rf_rm" data-p="${x.id}" aria-label="${t('delete')}">${ic('x', 16, '', 2.4)}</button></div>`).join('')
-            : `<div class="card muted t-c t-sm" style="padding:22px">${t('ex_sel_empty')}</div>`}</div>` : ''}
+            : C.emptyMini('receipt', t('ex_sel_empty'))}</div>` : ''}
         ${errL(e.sel)}
         <div class="row sb mt12" style="padding:12px 14px;border-radius:14px;background:var(--pri-soft)"><span class="t-sm b t-pri">${t('ex_report_total')}</span><b class="num t-pri" style="font-size:17px">${amt(tot)}</b></div>
         <button class="btn s full mt16" data-a="rf_addMore">${ic('plus', 18)}${t('add_more_expenses')}${avail ? `<span class="badge pri" style="background:var(--surface)">${t('ex_available', avail)}</span>` : ''}</button>
+        </section>
       </div>
       <div class="ex-foot"><button class="btn o f1" data-a="ex_formDiscard">${t('discard')}</button><button class="btn p f1" data-a="rf_save">${edit ? t('update') : t('save')}</button></div>`;
     },
@@ -713,7 +745,7 @@
           <span class="tile sm">${ic(catIcon((catOf(x.cat) || {}).code), 17)}</span>
           <div class="f1"><b style="font-size:14px">${esc(L(x))}</b><div class="ex-meta">${amt(x.amount, x.cur)} · ${fmtDate(x.date, 'short')}</div></div>
           <button class="btn p sm" data-a="rf_add" data-p="${x.id}">${ic('plus', 16)}${t('add')}</button></div>`).join('')}</div>`
-        : C.empty({ icon: 'receipt', title: t('no_expenses_yet') }),
+        : C.empty({ icon: 'receipt', compact: true, ghosts: ['rcpt', 'rcpt'], title: t('no_expenses_yet'), sub: t('es_rf_msg') }),
       foot: `<button class="btn o f1" data-a="closeTop">${t('discard')}</button><button class="btn s f1" data-a="rf_new">${ic('plus', 17)}${t('new_expense')}</button>`,
     });
   }

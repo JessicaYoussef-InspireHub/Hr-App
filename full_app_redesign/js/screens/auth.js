@@ -44,7 +44,7 @@
   /* ---------- Splash ---------- */
   Screens.Splash = {
     group: 'Start', label: 'Splash',
-    render: () => `<div class="splash">${C.logo(96)}<div class="h2 mt20">${t('app_name')}</div><div class="t-sub mt4">InspireHub</div><div class="splash-bar"><i></i></div></div>`,
+    render: () => `<div class="splash"><div class="sp-glow" aria-hidden="true"></div><div class="sp-emb"><i class="r1"></i><i class="r2"></i><i class="r3"></i>${C.logo(96)}</div><div class="h2 mt20">${t('app_name')}</div><div class="t-sub mt4">InspireHub</div><div class="splash-bar"><i></i></div></div>`,
     mount() {
       setTimeout(() => {
         if (curRoute() !== 'Splash') return;
@@ -56,6 +56,7 @@
   };
 
   /* ---------- Scan QR ---------- */
+  addStrings({ en: { qr_s1: 'Get the QR code from HR', qr_s2: 'Scan it with your camera', qr_s3: 'Sign in to your account', qr_c1: 'Get the code from HR', qr_c2: 'Paste or type it here' }, ar: { qr_s1: 'احصل على رمز QR من الموارد البشرية', qr_s2: 'امسحه بالكاميرا', qr_s3: 'سجّل الدخول إلى حسابك', qr_c1: 'احصل على الرمز من الموارد البشرية', qr_c2: 'الصقه أو اكتبه هنا' } });
   Screens.ScanQr = {
     group: 'Start', label: 'Scan QR Code',
     render: (p) => {
@@ -64,14 +65,18 @@
       const tab = (m, icon, label) => `<button class="m3-tab ${mode === m ? 'on' : ''}" id="tab-${m}" role="tab" aria-selected="${mode === m}" aria-controls="lkpane" data-a="au_linkMode" data-p="${m}">${ic(icon, 20)}<span>${label}</span></button>`;
       const from = p.tabFrom || mode; // indicator starts at the previous tab, then slides (see mount)
       const tabs = `<div class="m3-tabs" role="tablist">${tab('scan', 'scan', t('lk_scan'))}${tab('code', 'key', t('lk_code'))}<i class="m3-ind ${from === 'code' ? 'right' : ''}"></i></div>`;
-      const scanPane = `<div class="card lk-pane" style="display:flex;flex-direction:column;align-items:center;padding:22px 18px 18px">
-          <div class="vf"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i>${ic('qr', 96, 't-pri', 1.4)}<div class="vf-line"></div></div>
-          <div class="t-sm t-c mt16">${t('point_camera')}</div>
-          <div class="t-xs row gap6 mt8"><span class="dot" style="background:var(--pri)"></span>${t('camera_hint')}</div>
-          <button class="btn p full mt16" data-a="au_scan">${ic('scan', 20)}${t('lk_open_camera')}</button>
+      /* visual redesign: same card language as Fingerprint / PIN / Protection. Same tabs, buttons and actions. */
+      const scanPane = `<div class="qr-card lk-pane">
+          <span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span>
+          <div class="qr-stage" aria-hidden="true"><i class="r1"></i><i class="r2"></i>
+            <div class="vf qr-vf"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><span class="qr-core">${ic('qr', 64, '', 1.5)}</span><div class="vf-line"></div></div></div>
+          <div class="qr-pill">${ic('camera', 15)}${t('point_camera')}</div>
+          <div class="t-xs row gap6 mt8" style="justify-content:center;position:relative"><span class="dot" style="background:var(--pri)"></span>${t('camera_hint')}</div>
+          <button class="btn p full mt16" style="position:relative" data-a="au_scan">${ic('scan', 20)}${t('lk_open_camera')}</button>
         </div>`;
-      const codePane = `<div class="card lk-pane" style="padding:20px 18px 18px">
-          <div class="row gap12"><span class="tile">${ic('key', 21)}</span><div class="f1"><div class="b" style="font-size:15.5px">${t('enter_your_company_information')}</div><div class="t-xs mt4" style="line-height:16px">${t('lk_code_hint')}</div></div></div>
+      const codePane = `<div class="qr-card qr-code lk-pane">
+          <span class="fx-spark s1"></span><span class="fx-spark s2"></span>
+          <div class="row gap12" style="position:relative;text-align:start"><div class="pn-emb qr-emb" aria-hidden="true"><i class="r1"></i><i class="r2"></i><span class="core">${ic('key', 22, '', 2)}</span></div><div class="f1"><div class="b" style="font-size:16px;line-height:21px">${t('enter_your_company_information')}</div><div class="t-xs mt4" style="line-height:16px">${t('lk_code_hint')}</div></div></div>
           <div class="field-l">${t('lk_code_label')}</div>
           <div class="field">${ic('building', 20)}<input id="cinfo" autocomplete="off" spellcheck="false" placeholder="${t('company_info_ph')}" value="${esc(p.code || '')}"><button class="t-pri" data-a="au_paste" aria-label="paste">${ic('paste', 20)}</button></div>
           <div class="t-xs mt8" style="margin-inline-start:4px">${t('lk_code_example')}</div>
@@ -79,10 +84,12 @@
         </div>`;
       return `<div class="glowbg"></div><div class="scroll pad pb" style="display:flex;flex-direction:column">
       <div class="row gap12" style="height:60px">${C.flowSteps(1)}<button class="iconbtn boxed" data-a="au_lang">${ic('globe', 20)}</button></div>
-      <div class="mt16"><div class="h1">${t('scan_title')}</div><div class="t-sub mt8">${t('scan_sub')}</div></div>
-      <div class="mt20">${tabs}</div>
+      <div class="mt8 t-c"><div class="pr-title" style="margin-top:0">${t('scan_title')}</div><div class="t-sub mt6">${t('scan_sub')}</div></div>
+      <div class="mt12">${tabs}</div>
       <div class="mt16" id="lkpane" role="tabpanel" aria-labelledby="tab-${mode}">${mode === 'scan' ? scanPane : codePane}</div>
-      <div class="t-sm t-c" style="margin-top:auto;padding-top:18px">${t('no_code_help')}</div>
+      <div class="fx-steps"><div class="fx-steps-h">${t('fx_how')}</div><div class="fx-row">${(mode === 'scan' ? [['users', 'qr_s1'], ['scan', 'qr_s2'], ['login', 'qr_s3']] : [['users', 'qr_c1'], ['paste', 'qr_c2'], ['login', 'qr_s3']]).map(([i, k], n) => `<div class="fx-st ${n === 0 ? 'cur' : ''}"><span class="n">${ic(i, 15, i === 'login' ? 'flip' : '', 2)}</span><span class="l">${t(k)}</span></div>`).join('')}</div></div>
+      <div style="flex:1;min-height:12px"></div><div class="fx-note" style="margin-top:0">${ic('help', 18)}<span>${t('no_code_help')}</span></div>
+      <div style="height:12px;flex:none"></div>
     </div>`;
     },
     mount(el, p) {
@@ -159,15 +166,18 @@
       const valid = p.email.trim() && p.pw.trim();
       return `<div class="glowbg"></div><div class="scroll pad pb" style="display:flex;flex-direction:column">
       <div class="row gap12" style="height:60px"><button class="iconbtn boxed" data-a="au_toScan">${ic('back', 20, 'flip')}</button>${C.flowSteps(2)}</div>
-      <div class="tile lg solid mt20" style="border-radius:22px">${ic('user', 32, '', 2)}</div>
-      <div class="h1 mt20">${t('welcome_back')}</div><div class="t-sub mt8">${t('sign_in_sub')}</div>
-      <span class="badge pri mt16" style="align-self:flex-start;height:30px;border-radius:15px;padding:0 12px">${ic('checkc', 15, '', 2.2)}${t('workspace_connected')}</span>
-      <div class="field-l mt24">${t('email')}</div>
-      <div class="field ${p.err === 'cred' ? 'err' : ''}">${ic('mail', 20)}<input id="em" type="email" placeholder="${t('email_ph')}" value="${esc(p.email)}"></div>
-      <div class="field-l">${t('password')}</div>
-      <div class="field ${p.err === 'cred' ? 'err' : ''}">${ic('lock', 20)}<input id="pw" type="${p.show ? 'text' : 'password'}" placeholder="${t('password_ph')}" value="${esc(p.pw)}"><button data-a="au_eye" class="t-sm">${ic(p.show ? 'eyeoff' : 'eye', 20)}</button></div>
-      ${p.err ? `<div class="help-err">${ic('alertc', 15)}${p.err === 'cred' ? t('email_or_password_is_incorrect') : t('device_limit_reached')}</div>` : ''}
-      <div class="note mt16">${ic('info', 16, 't-pri')}<span>${t('credentials_note')}</span></div>
+      <div class="mt8 t-c"><div class="pr-title" style="margin-top:0">${t('welcome_back')}</div><div class="t-sub mt6">${t('sign_in_sub')}</div></div>
+      <div class="qr-card qr-code si-card mt16">
+        <span class="fx-spark s1"></span><span class="fx-spark s2"></span>
+        <div class="row gap12" style="position:relative;text-align:start"><div class="pn-emb qr-emb" aria-hidden="true"><i class="r1"></i><i class="r2"></i><span class="core">${ic('user', 22, '', 2)}</span></div>
+          <div class="f1"><span class="badge pri" style="height:26px;border-radius:13px;padding:0 10px">${ic('checkc', 14, '', 2.2)}${t('workspace_connected')}</span></div></div>
+        <div class="field-l">${t('email')}</div>
+        <div class="field ${p.err === 'cred' ? 'err' : ''}">${ic('mail', 20)}<input id="em" type="email" placeholder="${t('email_ph')}" value="${esc(p.email)}"></div>
+        <div class="field-l">${t('password')}</div>
+        <div class="field ${p.err === 'cred' ? 'err' : ''}">${ic('lock', 20)}<input id="pw" type="${p.show ? 'text' : 'password'}" placeholder="${t('password_ph')}" value="${esc(p.pw)}"><button data-a="au_eye" class="t-sm">${ic(p.show ? 'eyeoff' : 'eye', 20)}</button></div>
+        ${p.err ? `<div class="help-err">${ic('alertc', 15)}${p.err === 'cred' ? t('email_or_password_is_incorrect') : t('device_limit_reached')}</div>` : ''}
+      </div>
+      <div class="fx-note">${ic('info', 18)}<span>${t('credentials_note')}</span></div>
       <div style="flex:1;min-height:24px"></div>
       <button class="btn p full ${valid ? '' : 'dis'}" id="sib" data-a="au_signin">${t('sign_in')}${ic('fwd', 18, 'flip')}</button>
       <div class="t-sm t-c mt16">${t('wrong_workspace')} <button class="t-pri b" data-a="au_toScan">${t('scan_qr_code_again')}</button></div>
@@ -197,24 +207,48 @@
     else go('Protection', { back: 0 }, { clear: true });
   };
 
-  /* ---------- Protection ---------- */
+  /* ---------- Protection ----------
+     Redesign v2: green hero whose emblem mirrors the selected method, selectable cards,
+     and one primary "Continue" action that runs the same au_pickFp / au_pickPin / au_skip as before. */
+  addStrings({
+    en: { pr_or: 'or', pr_none_desc: 'Open the app without a lock', pr_warn: 'Anyone holding this phone could open your HR account.',
+      pr_go_fp: 'Continue with fingerprint', pr_go_pin: 'Continue with PIN code', pr_go_none: 'Continue without protection',
+      pr_st_fp: 'Fingerprint selected', pr_st_pin: 'PIN code selected', pr_st_none: 'Not protected' },
+    ar: { pr_or: 'أو', pr_none_desc: 'افتح التطبيق بدون قفل', pr_warn: 'أي شخص يحمل هذا الهاتف يمكنه فتح حسابك.',
+      pr_go_fp: 'المتابعة باستخدام البصمة', pr_go_pin: 'المتابعة باستخدام الرقم السري', pr_go_none: 'المتابعة بدون حماية',
+      pr_st_fp: 'تم اختيار البصمة', pr_st_pin: 'تم اختيار الرقم السري', pr_st_none: 'غير محمي' },
+  });
+  const prSel = (p) => { const fpOk = S.sim.fpHardware !== 'no_sensor'; return (!p.sel || (p.sel === 'fp' && !fpOk)) ? (fpOk ? 'fp' : 'pin') : p.sel; };
   Screens.Protection = {
     group: 'Protection', label: 'Choose protection',
     render: (p) => {
       const fpOk = S.sim.fpHardware !== 'no_sensor';
-      return `<div class="scroll pad pb" style="display:flex;flex-direction:column">
-      ${p.back == 1 ? `<div class="row sb" style="height:52px"><button class="iconbtn boxed" data-back>${ic('back', 20, 'flip')}</button><span class="chip" style="height:30px">${ic('shield', 14, 't-pri', 2.2)}${t('app_security')}</span></div>`
-        : `<div class="row" style="height:60px">${C.flowSteps(3)}</div>`}
-      <div class="hero-shield mt12"><div class="ring1"></div><div class="tile solid" style="width:76px;height:76px;border-radius:24px">${ic('shieldchk', 38, '', 2)}</div></div>
-      <div class="t-c mt16"><div class="h1">${t('choose_your_protection_method').replace(/\s*\n\s*/g, ' ')}</div><div class="t-sub mt8">${t('protection_sub')}</div></div>
-      <div class="col gap12 mt24">
-        ${fpOk ? `<button class="optcard" data-a="au_pickFp"><span class="tile lg">${ic('fp', 28, '', 1.7)}</span><span class="f1"><span class="row gap8 b" style="font-size:16.5px">${t('use_fingerprint')}<span class="badge pri" style="background:var(--pri);color:var(--on-pri)">${t('fast')}</span></span><span class="t-sm mt4" style="display:block">${t('fp_desc')}</span></span><span class="chevbox">${ic('chevR', 16, 'flip')}</span></button>` : ''}
-        <button class="optcard" data-a="au_pickPin"><span class="tile lg">${ic('pinlock', 28)}</span><span class="f1"><span class="b" style="font-size:16.5px">${t('use_pin_code')}</span><span class="t-sm mt4" style="display:block">${t('pin_desc')}</span></span><span class="chevbox">${ic('chevR', 16, 'flip')}</span></button>
+      const sel = prSel(p);
+      const opt = (k, icon, name, desc, tag = '') => `<button class="pr-opt${k === 'none' ? ' skip' : ''}" role="radio" aria-checked="${sel === k}" data-a="au_prSel" data-p="${k}">
+        <span class="pr-ti">${icon}</span><span class="f1"><span class="pr-name">${name}${tag}</span><span class="pr-desc">${desc}</span></span><span class="pr-radio">${ic('check', 13, '', 3.2)}</span></button>`;
+      /* redesign v3: same card language as the Fingerprint / PIN screens (header row, title, illustrated card) */
+      const none = sel === 'none';
+      return `<div class="pr-wrap3"><div class="scroll pad pb">
+        ${p.back == 1 ? `<div class="row sb" style="height:52px"><button class="iconbtn boxed" data-back>${ic('back', 20, 'flip')}</button><span class="chip" style="height:30px">${ic('shield', 14, 't-pri', 2.2)}${t('app_security')}</span></div>` : `<div class="row" style="height:60px;justify-content:center">${C.flowSteps(3)}</div>`}
+        <div class="t-c mt12"><div class="pr-title" style="margin-top:0">${t('choose_your_protection_method').replace(/\s*\n\s*/g, ' ')}</div><div class="t-sub mt6">${t('protection_sub')}</div></div>
+        <div class="pr3-card${none ? ' none' : ''}">
+          <span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span>
+          <div class="pr3-emb" aria-hidden="true"><i class="r1"></i><i class="r2"></i><b class="fx-arc"></b><span class="fx-tick t1"></span><span class="fx-tick t2"></span><span class="fx-tick t3"></span><span class="fx-tick t4"></span>
+            <span class="core">${ic(sel === 'fp' ? 'fp' : sel === 'pin' ? 'pinlock' : 'unlock', 38, '', 1.8)}<em>${ic(none ? 'alert' : 'check', 11, '', 3.2)}</em></span></div>
+          <div class="pr3-state${none ? ' none' : ''}"><i></i>${t('pr_st_' + sel)}</div>
+        </div>
+        <div>
+          <div class="col gap12 mt16" role="radiogroup">
+            ${fpOk ? opt('fp', ic('fp', 26, '', 1.7), t('use_fingerprint'), t('fp_desc'), `<span class="pr-tag">${t('fast')}</span>`) : ''}
+            ${opt('pin', ic('pinlock', 26), t('use_pin_code'), t('pin_desc'))}
+          </div>
+          <div class="pr-or">${t('pr_or')}</div>
+          ${opt('none', ic('unlock', 24), t('no_protection'), t('pr_none_desc'))}
+          ${sel === 'none' ? `<div class="pr-warn">${ic('alert', 18)}<div class="f1">${t('pr_warn')}
+            <button class="row gap10 mt12 pr-dsa" data-a="au_dontShow"><span class="cbx ${p.dont ? 'on' : ''}">${p.dont ? ic('check', 14, '', 3) : ''}</span>${t('do_not_show_this_again')}</button></div></div>` : ''}
+        </div>
       </div>
-      <div style="flex:1;min-height:24px"></div>
-      <button class="btn o full" data-a="au_skip">${t('no_protection')}</button>
-      <button class="row gap10 t-sm mt16" style="align-self:center" data-a="au_dontShow"><span class="cbx ${p.dont ? 'on' : ''}">${p.dont ? ic('check', 14, '', 3) : ''}</span>${t('do_not_show_this_again')}</button>
-    </div>`;
+      <div class="pr-foot"><button class="btn ${sel === 'none' ? 'o' : 'p'} full pr-cta" data-a="au_prGo">${t('pr_go_' + sel)}${ic('fwd', 18, 'flip', 2.2)}</button></div></div>`;
     },
     onBack(p) { if (p.back == 1) return false; UI.snack(t('proto_exit')); return true; },
   };
@@ -224,26 +258,61 @@
   A.au_pickPin = () => { go('PinCreate', { ob: isOb() }); };
   A.au_dontShow = () => { const p = S.stack[S.stack.length - 1].p; p.dont = !p.dont; refresh(); };
   A.au_skip = () => { const p = S.stack[S.stack.length - 1].p; if (p.dont) S.session.skipNever = true; S.session.protection = 'skip'; save(); goHome(); };
+  A.au_prSel = (el, k) => { const p = S.stack[S.stack.length - 1].p; p.sel = k; refresh(); if (k === 'none') setTimeout(() => { const w = document.querySelectorAll('.pr-warn'); if (w.length) { const el = w[w.length - 1], sc = el.closest('.scroll'); sc.scrollTop = sc.scrollHeight; } }, 60); };
+  A.au_prGo = () => { const s = prSel(S.stack[S.stack.length - 1].p); (s === 'fp' ? A.au_pickFp : s === 'pin' ? A.au_pickPin : A.au_skip)(); };
 
   /* ---------- Fingerprint ---------- */
+  addStrings({
+    en: { fp_use_button: 'Use the button below to begin',
+      fx_how: 'How it works', fx_s1: 'Tap the button below', fx_s2: 'Touch the sensor when asked',
+      fx_s3_register: 'Unlock the app with a touch', fx_s3_change: 'Pick your new method', fx_s3_unlock: 'Continue to the app',
+      fx_n1: 'Open Settings', fx_n2: 'Add a fingerprint', fx_n3: 'Come back here',
+      fx_priv: 'Your fingerprint stays on this device. The app only receives a confirmation from Android.',
+      fx_alt: 'Use “Choose another method” below to pick one.', fx_other: 'Other ways to protect the app' },
+    ar: { fp_use_button: 'استخدم الزر بالأسفل للبدء',
+      fx_how: 'كيف يعمل', fx_s1: 'اضغط الزر بالأسفل', fx_s2: 'المس المستشعر عند الطلب',
+      fx_s3_register: 'افتح التطبيق بلمسة', fx_s3_change: 'اختر طريقتك الجديدة', fx_s3_unlock: 'تابع إلى التطبيق',
+      fx_n1: 'افتح الإعدادات', fx_n2: 'أضف بصمة', fx_n3: 'عد إلى هنا',
+      fx_priv: 'تبقى بصمتك على هذا الجهاز، ويتلقى التطبيق تأكيدًا فقط من نظام أندرويد.',
+      fx_alt: 'استخدم «اختر طريقة أخرى» بالأسفل لاختيار إحداها.', fx_other: 'طرق أخرى لحماية التطبيق' },
+  });
   Screens.Fingerprint = {
     group: 'Protection', label: 'Fingerprint',
     render: (p) => {
       const hw = S.sim.fpHardware;
       const title = p.mode === 'change' ? t('confirm_fingerprint_to_change_protection') : p.mode === 'unlock' ? t('fingerprint_authentication') : t('fingerprint_authentication');
       const sub = p.mode === 'register' ? t('click_to_register_the_fingerprint') : p.mode === 'unlock' ? t('please_confirm_your_identity_with_fingerprint_or_pin_code') : '';
-      let ringCls = '', core = ic('fp', 62, '', 1.5), badge = '', status = `<span class="status nt">${ic('info', 15)}${t('tap_sensor')}</span>`, btn = `<button class="btn p full" data-a="au_fpPrompt">${ic('fp', 20, '', 2)}${p.mode === 'register' ? t('register_fingerprint') : t('fingerprint_authentication')}</button>`;
+      let ringCls = '', core = ic('fp', 62, '', 1.5), badge = '', status = `<span class="status nt">${ic('info', 15)}${t('fp_use_button')}</span>`, btn = `<button class="btn p full" data-a="au_fpPrompt">${ic('fp', 20, '', 2)}${p.mode === 'register' ? t('register_fingerprint') : t('fingerprint_authentication')}</button>`;
       if (hw === 'none_enrolled') { ringCls = 'na'; badge = `<span class="fp-badge" style="background:var(--warn)">!</span>`; status = `<p class="t-sub t-c">${t('click_here_to_go_to_settings')}</p>`; btn = `<button class="btn p full" data-a="au_fpSettings">${ic('settings', 19)}${t('open_settings')}</button>`; }
       else if (hw === 'no_sensor' || hw === 'unavailable') { ringCls = 'na'; core += '<span class="fp-strike"></span>'; status = `<p class="t-sub t-c">${hw === 'no_sensor' ? t('your_device_does_not_have_a_fingerprint_sensor') : t('fingerprint_is_currently_unavailable_try_again_later')}</p>`; btn = `<button class="btn o full" data-a="au_fpOther">${t('choose_another_method')}</button>`; }
       else if (p.st === 'ok') { ringCls = 'ok'; badge = `<span class="fp-badge" style="background:var(--ok)">${ic('check', 15, '', 3)}</span>`; status = `<span class="status ok">${ic('check', 15, '', 3)}${t('auth_success')}</span>`; btn = ''; }
       else if (p.st === 'fail') { ringCls = 'er'; badge = `<span class="fp-badge" style="background:var(--err)">${ic('x', 13, '', 3)}</span>`; status = `<span class="status er">${ic('alertc', 15)}${t('auth_failed')}</span>`; btn = `<button class="btn p full" data-a="au_fpPrompt">${ic('fp', 20, '', 2)}${t('try_again')}</button>`; }
       const showBack = p.mode !== 'unlock';
+      /* the ring is a status visual only; the button below is the single action */
+      const ringLbl = hw === 'none_enrolled' ? t('click_here_to_go_to_settings') : (hw === 'no_sensor' || hw === 'unavailable') ? (hw === 'no_sensor' ? t('your_device_does_not_have_a_fingerprint_sensor') : t('fingerprint_is_currently_unavailable_try_again_later')) : p.st === 'ok' ? t('auth_success') : p.st === 'fail' ? t('auth_failed') : t('fingerprint_authentication');
+      /* visual redesign: scanner card + "how it works" strip + note. Same states, same single action button. */
+      const na = hw === 'no_sensor' || hw === 'unavailable', ne = hw === 'none_enrolled';
+      if (ne) status = `<span class="status wn">${ic('alert', 15)}${t('click_here_to_go_to_settings')}</span>`;
+      else if (na) status = `<span class="status nt fx-wrap">${ic('info', 15)}${hw === 'no_sensor' ? t('your_device_does_not_have_a_fingerprint_sensor') : t('fingerprint_is_currently_unavailable_try_again_later')}</span>`;
+      const stepSt = p.st === 'ok' ? ['done', 'done', 'done'] : p.st === 'fail' ? ['done', 'err', ''] : ['cur', '', ''];
+      const stepLbl = ne ? [t('fx_n1'), t('fx_n2'), t('fx_n3')] : [t('fx_s1'), t('fx_s2'), t('fx_s3_' + (p.mode === 'change' ? 'change' : p.mode === 'unlock' ? 'unlock' : 'register'))];
+      const stepIc = ne ? ['settings', 'fp', 'back'] : ['fp', 'smartphone', p.mode === 'change' ? 'swap' : 'unlock'];
+      const steps = na ? '' : `<div class="fx-steps"><div class="fx-steps-h">${t('fx_how')}</div><div class="fx-row">${stepLbl.map((l, i) => {
+        const s = ne ? (i === 0 ? 'cur' : '') : stepSt[i];
+        return `<div class="fx-st ${s}"><span class="n">${s === 'done' ? ic('check', 14, '', 3) : s === 'err' ? ic('x', 13, '', 3) : ic(stepIc[i], 15, i === 2 && ne ? 'flip' : '', 2)}</span><span class="l">${l}</span></div>`;
+      }).join('')}</div></div>`;
+      const alt = (i, ti, d) => `<div class="fx-alt-r"><span class="fx-alt-i">${ic(i, 18)}</span><span class="f1"><b>${ti}</b><small>${d}</small></span></div>`;
+      const note = na ? `<div class="fx-steps"><div class="fx-steps-h">${t('fx_other')}</div>${alt('pinlock', t('use_pin_code'), t('pin_desc'))}${alt('unlock', t('no_protection'), t('pr_none_desc'))}</div><div class="fx-note">${ic('info', 18)}<span>${t('fx_alt')}</span></div>` :`<div class="fx-note">${ic('shieldchk', 18)}<span>${t('fx_priv')}</span></div>`;
       return `<div class="scroll pad pb" style="display:flex;flex-direction:column">
         ${p.ob ? `<div class="row gap12" style="height:60px"><button class="iconbtn boxed" data-back>${ic('back', 20, 'flip')}</button>${C.flowSteps(3)}</div>` : `<div class="row sb" style="height:52px">${showBack ? `<button class="iconbtn boxed" data-back>${ic('back', 20, 'flip')}</button>` : '<span></span>'}<span class="chip" style="height:30px">${ic(p.mode === 'unlock' ? 'lock' : 'shield', 14, 't-pri', 2.2)}${p.mode === 'unlock' ? t('app_locked') : p.mode === 'change' ? t('change_protection') : t('app_security')}</span></div>`}
-        <div class="t-c mt24"><div class="h2">${title}</div>${sub ? `<div class="t-sub mt8">${sub}</div>` : ''}</div>
-        <button class="fp-rings ${ringCls}" data-a="${hw === 'enrolled' && p.st !== 'ok' ? 'au_fpPrompt' : 'noop'}"><i class="r1"></i><i class="r2"></i><i class="r3"></i><span class="core">${core}${badge}</span></button>
-        <div class="t-c mt16" style="min-height:44px">${status}</div>
-        <div style="flex:1"></div>${btn}
+        <div class="t-c mt16"><div class="h2">${title}</div>${sub ? `<div class="t-sub mt6">${sub}</div>` : ''}</div>
+        <div class="fx-card ${ringCls}">
+          <span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span>
+          <div class="fp-rings fx ${ringCls}" role="img" aria-label="${esc(ringLbl)}"><i class="r1"></i><i class="r2"></i><i class="r3"></i><b class="fx-arc"></b><span class="fx-tick t1"></span><span class="fx-tick t2"></span><span class="fx-tick t3"></span><span class="fx-tick t4"></span><span class="core">${core}${badge}</span></div>
+          <div class="fx-status">${status}</div>
+        </div>
+        ${steps}${note}
+        <div style="flex:1;min-height:16px"></div>${btn}
       </div>`;
     },
     onBack(p) { if (p.mode === 'unlock') { UI.snack(t('proto_exit')); return true; } return false; },
@@ -266,17 +335,28 @@
   };
 
   /* ---------- PIN (create / confirm / enter) ---------- */
+  addStrings({ en: { pn_choose: 'Choose PIN', pn_confirm: 'Confirm PIN', pn_tip1: 'Avoid easy combinations like 1234 or your birth year.', pn_tip2: 'You will use this PIN to unlock the app.' }, ar: { pn_choose: 'اختر الرمز', pn_confirm: 'أكّد الرمز', pn_tip1: 'تجنّب الأرقام السهلة مثل 1234 أو سنة ميلادك.', pn_tip2: 'ستستخدم هذا الرمز لفتح التطبيق.' } });
   function pinScreen(o) {
     return (p) => {
       p.v = p.v || '';
       const head = o.head(p);
-      return `<div class="pinwrap">
+      /* visual redesign: header card (emblem + 4 PIN boxes + status) and a polished keypad. Same keys, same actions. */
+      const tone = p.err ? 'er' : p.ok ? 'ok' : '';
+      const slots = `<div class="pn-slots ${tone}" role="img" aria-label="${N(p.v.length)} / ${N(4)}">${[0, 1, 2, 3].map(i => `<span class="${i < p.v.length ? 'on' : ''}${!tone && i === p.v.length ? ' cur' : ''}"><i></i></span>`).join('')}</div>`;
+      const msg = p.err ? `<span class="status er">${ic('alertc', 15)}${p.err}</span>` : p.ok ? `<span class="status ok">${ic('check', 15, '', 3)}${t('pins_match')}</span>` : '';
+      const strip = head.step ? `<div class="pn-strip">${[t('pn_choose'), t('pn_confirm')].map((l, i) => `<span class="${i + 1 < head.step ? 'done' : i + 1 === head.step ? 'cur' : ''}"><b>${i + 1 < head.step ? ic('check', 11, '', 3.2) : N(i + 1)}</b>${l}</span>`).join('<i></i>')}</div>` : '';
+      return `<div class="pinwrap pn">
         <div class="row ${p.ob ? 'gap12' : 'sb'} pad" style="height:${p.ob ? 60 : 52}px">${head.back ? `<button class="iconbtn boxed" data-back>${ic('back', 20, 'flip')}</button>` : '<span></span>'}${head.chip}</div>
-        <div class="t-c pad"><div class="tile lg" style="margin:6px auto 0;border-radius:19px">${ic(head.icon || 'pinlock', 28)}</div><div class="h2 mt12">${head.title}</div><div class="t-sub mt4">${head.sub}</div></div>
-        <div class="mt20">${C.pinDots(p.v.length, p.err ? 'err' : p.ok ? 'ok' : '')}</div>
-        <div class="pin-msg">${p.err ? `<span class="t-err">${ic('alertc', 15)}${p.err}</span>` : p.ok ? `<span class="t-ok">${ic('check', 15, '', 3)}${t('pins_match')}</span>` : ''}</div>
-        ${C.keypad(o.key)}
-        <div class="pad" style="margin-top:auto;padding-bottom:30px">
+        <div class="pad"><div class="pn-card ${tone}">
+          <div class="pn-top">
+            <div class="pn-emb" aria-hidden="true"><i class="r1"></i><i class="r2"></i><span class="core">${ic(head.icon || 'pinlock', 26, '', 1.9)}${tone ? `<em>${ic(tone === 'ok' ? 'check' : 'x', 11, '', 3.2)}</em>` : ''}</span></div>
+            <div class="pn-tx"><div class="pn-t">${head.title}</div><div class="pn-s">${head.sub}</div></div>
+          </div>
+          ${strip}${slots}
+          <div class="pin-msg pn-msg">${msg}</div>
+        </div></div>
+        ${C.keypad(o.key)}${head.note ? `<div class="pad"><div class="fx-note pn-note">${ic(head.noteIcon || 'info', 18)}<span>${head.note}</span></div></div>` : ''}
+        <div class="pad" style="margin-top:auto;padding-bottom:24px">
           <button class="btn p full ${p.v.length === 4 ? '' : 'dis'}" data-a="${o.submit}">${head.btn}</button>
           ${head.extra || ''}
         </div></div>`;
@@ -297,14 +377,14 @@
   }
   Screens.PinCreate = {
     group: 'Protection', label: 'Choose a PIN',
-    render: pinScreen({ key: 'au_kCreate', submit: 'au_pinNext', head: (p) => ({ back: true, chip: p.ob ? C.flowSteps(3) : C.stepChip(1, 2), title: t('choose_a_pin'), sub: t('use_4_digits_to_secure_your_account'), btn: t('next') }) }),
+    render: pinScreen({ key: 'au_kCreate', submit: 'au_pinNext', head: (p) => ({ back: true, chip: p.ob ? C.flowSteps(3) : C.stepChip(1, 2), step: 1, note: t('pn_tip1'), noteIcon: 'shieldchk', title: t('choose_a_pin'), sub: t('use_4_digits_to_secure_your_account'), btn: t('next') }) }),
     mount: physicalKeys('au_kCreate'),
   };
   A.au_kCreate = keyHandler();
   A.au_pinNext = () => { const p = S.stack[S.stack.length - 1].p; if (p.v.length === 4) go('PinConfirm', { pin: p.v, ob: !!p.ob }); };
   Screens.PinConfirm = {
     group: 'Protection', label: 'Confirm PIN',
-    render: pinScreen({ key: 'au_kConfirm', submit: 'au_pinConfirm', head: (p) => ({ back: true, chip: p.ob ? C.flowSteps(3) : C.stepChip(2, 2), title: t('confirm_your_pin'), sub: t('re_enter_your_4_digit_pin'), btn: t('confirm') }) }),
+    render: pinScreen({ key: 'au_kConfirm', submit: 'au_pinConfirm', head: (p) => ({ back: true, chip: p.ob ? C.flowSteps(3) : C.stepChip(2, 2), step: 2, note: t('pn_tip2'), noteIcon: 'lock', title: t('confirm_your_pin'), sub: t('re_enter_your_4_digit_pin'), btn: t('confirm') }) }),
     mount: physicalKeys('au_kConfirm'),
     jump: () => go('PinConfirm', { pin: '1234' }),
   };
@@ -343,17 +423,22 @@
   function wizard(o) {
     return {
       group: 'What’s new', label: o.label,
-      render: () => `<div class="scroll pad pb">
-        <div class="t-c mt12"><span class="badge pri" style="height:30px;border-radius:15px;padding:0 14px;border:1.5px solid var(--pri-line)">${ic('sparkles', 14)}${t('new_feature')}</span></div>
-        <div class="wz-ic">${ic(o.icon, 54, '', 1.5)}</div>
-        <div class="h1 t-c">${o.title()}</div>
+      /* design-system pass: illustrated hero card with emblem (same language as Protection / PIN / Scan QR), compact title, pinned actions */
+      render: () => `<div class="wz-wrap"><div class="scroll pad" style="padding-bottom:16px">
+        <div class="wz-hero">
+          <span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span>
+          <span class="badge pri wz-new">${ic('sparkles', 14)}${t('new_feature')}</span>
+          <div class="pr3-emb wz-emb" aria-hidden="true"><i class="r1"></i><i class="r2"></i><span class="core">${ic(o.icon, 34, '', 1.8)}<em>${ic('sparkles', 11, '', 2.6)}</em></span></div>
+        </div>
+        <div class="wz-t t-c mt16">${o.title()}</div>
         <div class="t-sub t-c mt8">${o.sub()}</div>
-        ${o.extra ? o.extra() : ''}
-        <div class="group mt20">${o.items ? o.items().map(([icn, ti, de]) => `<div class="li"><span class="tile">${ic(icn, 21)}</span><span class="lbl">${ti}<small>${de}</small></span></div>`).join('') : o.card()}</div>
-        <div class="t-c t-pri b mt16" style="font-size:14px">${o.summary()}</div>
-        <button class="btn p full mt20" data-a="au_wz" data-p="${o.key}|explore">${o.btn()}</button>
+        <div class="group wz-list mt16">${o.items ? o.items().map(([icn, ti, de]) => `<div class="li"><span class="tile">${ic(icn, 20)}</span><span class="lbl">${ti}<small>${de}</small></span></div>`).join('') : o.card()}</div>
+        ${o.note ? o.note() : `<div class="t-c t-pri b mt16" style="font-size:14px">${o.summary()}</div>`}
+      </div>
+      <div class="wz-foot">
+        <button class="btn p full" data-a="au_wz" data-p="${o.key}|explore">${o.btn()}</button>
         <div class="wz-skip"><i></i><button class="t-sm b" data-a="au_wz" data-p="${o.key}|skip">${t('skip')}</button><i></i></div>
-      </div>`,
+      </div></div>`,
       onBack() { A.au_wz(null, o.key + '|skip'); return true; },
     };
   }
@@ -382,7 +467,8 @@
     key: 'saudi', label: 'Wizard · Saudi Arabic', icon: 'globe',
     title: () => `${t('introducing')}<br><span class="t-pri">${t('saudi_arabic')}</span>`,
     sub: () => t('we_have_added_a_new_language_to_make_your_experience_more_familiar_and_comfortable_you_can_now_use_the_app_in_saudi_arabic'),
-    extra: () => `<div class="t-c t-pri b mt20" style="font-size:16px">${t('find_your_new_language_in_settings_screen')}</div>`,
+    /* the two helper lines are merged into one note under the mock */
+    note: () => `<div class="fx-note">${ic('settings', 18)}<span><b>${t('find_your_new_language_in_settings_screen')}</b><br>${t('go_to_settings_language_and_select')}</span></div>`,
     card: () => `<div class="li"><span class="tile sm">${ic('globe', 18)}</span><span class="lbl">${t('language')}</span>${ic('chevU', 18, 't-sm')}</div>
       <div class="li">${C.flag('ar')}<span class="lbl">${t('language_option_arabic')}</span></div>
       <div class="li">${C.flag('sa')}<span class="lbl">${t('language_option_saudi')}</span>${C.badge(t('is_new'), 'pri')}</div>

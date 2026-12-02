@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Design Audit</title>
+<style>
+  :root {
+    --bg: #F4F6F3; --surface: #FFFFFF; --sunken: #EDF0EB; --line: #DDE3DA; --tx: #141A14; --tx-2: #4C5A4B; --tx-3: #7C8A7B;
+    --pri: #4B644A; --pri-soft: #E3EBE1; --on-pri: #FFFFFF;
+    --a: #B4530A; --a-bg: #FDEFD9; --b: #B42318; --b-bg: #FCE4E1; --c: #1D5FA8; --c-bg: #E2ECF8; --d: #2F7A3A; --d-bg: #E1F1E3;
+    --hi: #B42318; --med: #B4530A; --low: #4C5A4B;
+    --shadow: 0 1px 2px rgba(20,30,20,.06), 0 6px 18px rgba(20,30,20,.06);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #0E110E; --surface: #161A16; --sunken: #1E241E; --line: #2A322A; --tx: #EEF2EC; --tx-2: #B5C0B3; --tx-3: #869283;
+    --pri: #B7F73E; --pri-soft: rgba(183,247,62,.14); --on-pri: #0E1A0D;
+    --a: #F5B661; --a-bg: rgba(245,182,97,.14); --b: #F58A80; --b-bg: rgba(245,138,128,.14); --c: #8DB8EE; --c-bg: rgba(141,184,238,.14); --d: #8ED69A; --d-bg: rgba(142,214,154,.14);
+    --hi: #F58A80; --med: #F5B661; --low: #B5C0B3; --shadow: none; } }
+  :root[data-theme="dark"] {
+    --bg: #0E110E; --surface: #161A16; --sunken: #1E241E; --line: #2A322A; --tx: #EEF2EC; --tx-2: #B5C0B3; --tx-3: #869283;
+    --pri: #B7F73E; --pri-soft: rgba(183,247,62,.14); --on-pri: #0E1A0D;
+    --a: #F5B661; --a-bg: rgba(245,182,97,.14); --b: #F58A80; --b-bg: rgba(245,138,128,.14); --c: #8DB8EE; --c-bg: rgba(141,184,238,.14); --d: #8ED69A; --d-bg: rgba(142,214,154,.14);
+    --hi: #F58A80; --med: #F5B661; --low: #B5C0B3; --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--tx); font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0; letter-spacing: -.4px; }
+  h2 { font-size: 19px; margin: 36px 0 12px; letter-spacing: -.2px; }
+  .lead { color: var(--tx-2); max-width: 760px; margin: 8px 0 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .meta span { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--tx-2); }
+  nav.toc { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0; margin-top: 18px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  nav.toc a { font-size: 13px; font-weight: 600; color: var(--tx-2); text-decoration: none; padding: 6px 12px; border-radius: 10px; }
+  nav.toc a:hover { background: var(--surface); color: var(--tx); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; margin-top: 20px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); cursor: pointer; text-align: start; font: inherit; color: inherit; }
+  .kpi:hover { border-color: var(--k); }
+  .kpi .n { font-size: 34px; font-weight: 800; line-height: 1; color: var(--k); }
+  .kpi .l { font-weight: 700; margin-top: 8px; } .kpi .s { font-size: 12.5px; color: var(--tx-3); margin-top: 2px; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .tA { color: var(--a); background: var(--a-bg); } .tB { color: var(--b); background: var(--b-bg); } .tC { color: var(--c); background: var(--c-bg); } .tD { color: var(--d); background: var(--d-bg); }
+  .pr { font-size: 12px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; }
+  .pH { color: var(--hi); } .pM { color: var(--med); } .pL { color: var(--low); }
+  .next { display: grid; gap: 8px; counter-reset: n; }
+  .next li { list-style: none; display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  .next li::before { counter-increment: n; content: counter(n); width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; background: var(--pri); color: var(--on-pri); }
+  .next b { display: block; } .next small { color: var(--tx-2); }
+  ol.next { padding: 0; margin: 0; }
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 12px; }
+  .col { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; border-top: 4px solid var(--k); }
+  .col h3 { margin: 0 0 4px; font-size: 15px; } .col p { margin: 0 0 10px; font-size: 12.5px; color: var(--tx-3); }
+  .col a { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; color: var(--tx); text-decoration: none; font-weight: 600; font-size: 13.5px; }
+  .col a:hover { background: var(--sunken); }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .filters button { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--tx-2); cursor: pointer; }
+  .filters button.on { background: var(--pri); color: var(--on-pri); border-color: var(--pri); }
+  .tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  th, td { text-align: start; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--tx-3); background: var(--sunken); position: sticky; top: 0; }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+  td a { color: inherit; }
+  tr:last-child td { border-bottom: 0; }
+  .cards { display: grid; gap: 14px; }
+  .sc { display: grid; grid-template-columns: 170px 1fr; gap: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); scroll-margin-top: 64px; }
+  .sc img { width: 170px; border-radius: 16px; border: 1px solid var(--line); display: block; background: var(--sunken); }
+  .sc .thumbs { display: grid; gap: 8px; align-content: start; }
+  .sc h3 { margin: 0; font-size: 17px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sc .cond { color: var(--tx-2); margin: 6px 0 10px; }
+  .sc h4 { margin: 12px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--tx-3); }
+  .sc ul { margin: 0; padding-inline-start: 18px; } .sc li { margin: 4px 0; }
+  .sc .fix li::marker { color: var(--pri); }
+  .note { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--pri-soft); color: var(--tx); font-size: 13px; }
+  @media (max-width: 640px) { .sc { grid-template-columns: 1fr; } .sc img { width: 140px; } .next li { grid-template-columns: 34px 1fr; } .next li .pr { grid-column: 2; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Visual Design Audit</h1>
+  <p class="lead">Every screen in the prototype sidebar was opened, screenshotted at the top and scrolled to the bottom, and measured (content height against the visible area, number of interactive elements). Findings below are based on those captures, not on assumptions. This is an analysis only: no screen was changed by this audit.</p>
+  <div class="meta"><span>24 screens reviewed</span><span>Phone frame 412 × 850</span><span>Light mode captures · dark mode spot-checked</span><span>Sample data, default device scenarios</span><span>Audit date: 2 Dec 2026</span></div>
+
+  <nav class="toc"><a href="#overview">Overview</a><a href="#next">Redesign next</a><a href="#board">Categories</a><a href="#table">Comparison table</a><a href="#details">Screen-by-screen</a></nav>
+
+  <section id="overview">
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section id="next">
+    <h2>Recommended redesign order</h2>
+    <ol class="next">
+      <li><span><b>Expenses</b><small>Biggest density problem: 3 cards per screen, verbose card text, double floating bar.</small></span><span class="pr pH">High</span></li>
+      <li><span><b>My Reports</b><small>Card-inside-card-inside-card; only about 1½ reports fit on screen.</small></span><span class="pr pH">High</span></li>
+      <li><span><b>Attendance History</b><small>More than half the screen is blank with the current data; key number hidden in a grey caption.</small></span><span class="pr pH">High</span></li>
+      <li><span><b>Time Off</b><small>Legend with 9 colour keys and tiny 11 px calendar marks.</small></span><span class="pr pM">Medium</span></li>
+      <li><span><b>Sign In</b><small>Gap above the button; only onboarding step still in the old layout.</small></span><span class="pr pM">Medium</span></li>
+      <li><span><b>Home</b><small>Battery warning pushes the check-in summary below the fold.</small></span><span class="pr pM">Medium</span></li>
+      <li><span><b>Deduction</b><small>Four unrelated tile colours and duplicated notes.</small></span><span class="pr pM">Medium</span></li>
+      <li><span><b>Add Expense / Create Report</b><small>Long single-column forms; floating footer covers fields.</small></span><span class="pr pM">Medium</span></li>
+      <li><span><b>What’s new wizards</b><small>One shared template: Saudi overflows, Profile and Deduction leave space unused.</small></span><span class="pr pM">Medium</span></li>
+    </ol>
+  </section>
+
+  <section id="board">
+    <h2>Screens by category</h2>
+    <div class="board" id="boardEl"></div>
+  </section>
+
+  <section id="table">
+    <h2>Comparison table</h2>
+    <div class="filters" id="filt"></div>
+    <div class="tbl"><table><thead><tr><th>Screen</th><th>Current visual condition</th><th>Classification</th><th>What is wrong</th><th>What should be improved</th><th>Priority</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+
+  <section id="details">
+    <h2>Screen-by-screen recommendations</h2>
+    <div class="cards" id="cardsEl"></div>
+    <div class="note"><b>Not part of the ranking:</b> all empty states (18 states across Attendance, Time Off, Deduction, Profile, Expenses, Reports, Lunch and pickers) and the "No Notifications Yet" state were already redesigned in the same card language and are consistent. Recommendations never add features; where a suggestion re-uses data, that data is already shown somewhere in the same screen or flow.</div>
+  </section>
+</div>
+
+<script>
+const CAT = {
+  A: { k: 'var(--a)', name: 'Too empty', sub: 'Needs more visual content' },
+  B: { k: 'var(--b)', name: 'Too crowded', sub: 'Needs simplification' },
+  C: { k: 'var(--c)', name: 'Needs refinement', sub: 'Spacing, hierarchy, styling' },
+  D: { k: 'var(--d)', name: 'Looks good', sub: 'No major changes needed' },
+};
+const P = { H: ['High', 'pH'], M: ['Medium', 'pM'], L: ['Low', 'pL'] };
+/* id, name, group, cat, prio, condition, wrong[], fix[], short wrong, short fix, images */
+const S = [
+  ['Expenses', 'Expenses', 'Expenses', 'B', 'H',
+    'Long list of tall cards; 8 expenses need about 2.1 screens of scrolling (1485 px content in a 700 px viewport).',
+    ['Each card is about 150 px tall: the title wraps beside the amount, the status chip takes its own row, and the sentence “You added this expense on 30 Nov 2026” adds two more lines. Only 3 cards are visible.',
+     'Reported, approved, refused and paid cards are greyed out, so they look disabled rather than simply finished.',
+     'The floating “New Expense / Reports” bar plus the bottom navigation cover about 170 px of the list.',
+     'The “Swipe a card sideways to delete it” hint row sits permanently above the list.'],
+    ['Make the card two lines: title on one line (ellipsis) with the amount right-aligned; second line “30 Nov · Draft” with the status chip inline. Target about 84 px per card, which shows 6 instead of 3.',
+     'Replace the grey-out with the status chip colour alone; keep text at full contrast.',
+     'Keep “You added this expense on …” for the details view; on the card, the date is enough.',
+     'Dock the New Expense / Reports bar as a single slim row (48 px) above the bottom navigation and add matching bottom padding so the last card is never hidden.',
+     'Show the swipe hint once (first visit) instead of permanently.'],
+    'Tall verbose cards, greyed finished items, floating bar covers list', 'Two-line compact cards, inline status chip, slimmer docked bar', ['Expenses', 'Expenses_b']],
+  ['Reports', 'My Reports', 'Expenses', 'B', 'H',
+    'Nested layout: each report card contains a total box and an expanded list of expense cards (1137 px content in a 700 px viewport).',
+    ['Three levels of containers (report card › total box › expense card) make each report about 250–300 px; only about 1½ reports fit on screen.',
+     'Every expense row repeats “You added this expense on …”.',
+     'Approved reports are greyed out; the send icon, check icon and ⋮ menu compete in the card header.'],
+    ['Show the expense list collapsed by default (the chevron already exists), with a summary line “2 expenses · 1,471.00 SAR”.',
+     'Flatten expense rows: no inner card background, just a divider list with title, date and amount on one line.',
+     'Put the status chip and report total on the same row as the title; keep the send action as the only header icon besides ⋮.',
+     'Remove the grey-out; rely on the status chip.'],
+    'Card in card in card, repeated sentences, greyed items', 'Collapse lists, flatten rows, one header row', ['Reports']],
+  ['Attendance', 'Attendance History', 'Main', 'A', 'H',
+    'Tabs, month switcher and a single day card; with the current month’s data the bottom 55 % of the screen is blank.',
+    ['Large empty area below the list (about 330 px).',
+     'The screen’s key number, “1 Day · 0h 39m worked”, is a small grey caption, while the list/grid/card view switcher next to it is more prominent.',
+     'The purple “In Progress” badge and the green 8 % bar use colours outside the app’s green identity.'],
+    ['Turn the existing summary into a stat card in the illustrated-card style: days recorded, hours worked, average per day (all computed from the same days already listed).',
+     'Show the check-in and check-out times on each day card; the Timeline tab already displays them for the same day.',
+     'Recolour the progress badge and bar with the tertiary green (in progress) and warning amber (short day) so they match the rest of the app.',
+     'Move the view switcher into the section header so the summary leads.'],
+    'Over half the screen blank; key number is a grey caption', 'Summary stat card, richer day card, on-brand colours', ['Attendance']],
+  ['TimeOff', 'Time Off', 'Main', 'B', 'M',
+    'Balance carousel, full calendar and a two-part legend card (892 px content in a 752 px viewport).',
+    ['The legend card holds 3 status keys plus 9 leave-type colour keys; it is heavier than the calendar it explains.',
+     'Calendar marks are 11 px icons in up to six colours with “+1” counters; hard to read at arm’s length.',
+     'Balance cards are cut at the right edge with no scroll hint.',
+     'Red, orange, purple and blue balance and type colours compete with the green brand.'],
+    ['Collapse the legend into a single “Legend” row under the calendar that expands on tap, or show only the types present this month.',
+     'Use coloured dots under each day (max 2, plus a count) instead of icons; show status inside the day sheet, which already lists it.',
+     'Add a fade edge and pager dots to the balance carousel.',
+     'Keep type colours but use them as tinted backgrounds and small accents, with numbers in the main text colour.'],
+    'Heavy legend, tiny multi-colour marks, clipped carousel', 'Collapsible legend, dot marks, carousel hint', ['TimeOff', 'TimeOff_b']],
+  ['SignIn', 'Sign In', 'Start', 'A', 'M',
+    'Left-aligned header, two fields and an info note; about 110 px of empty space above the Sign In button.',
+    ['Gap between the helper note and the button.',
+     'Header (square avatar tile and left-aligned “Welcome back”) is now the only onboarding step not using the centred title + illustrated card of Scan QR, Protection, Fingerprint and PIN.',
+     'The “Wrong workspace?” link and the two-line demo hint are crammed together at the bottom.'],
+    ['Centre the title, and place the “Workspace connected” pill, email and password fields inside an illustrated card (green radial tint, corner circles, small emblem with rings).',
+     'Show the HR helper text as a note card under the fields, matching the other onboarding screens.',
+     'Turn “Wrong workspace? Scan QR Code Again” into a note row with a scan icon; this naturally fills the gap.'],
+    'Gap above button; old header style', 'Illustrated card with fields, note rows', ['SignIn']],
+  ['Home', 'Home · Check in/out', 'Main', 'C', 'M',
+    'Strong hero (“You’re in.”), range banner and big check-out button; battery warning and day summary below.',
+    ['The red-bordered battery warning (4 text lines + Allow) sits between the button and the Check In / Check Out / Status summary, pushing the summary below the fold.',
+     'The 80 px headline, week strip, range banner and button stack leave the warning crammed at the bottom edge.',
+     'In dark mode the red border on dark green looks harsh next to the lime accent.'],
+    ['Move the Check In / Check Out / Status strip directly under the button; it is the key information.',
+     'Turn the battery warning into a compact one-line banner (icon, “Reminders may not work”, Allow) with a soft warning background instead of a red border.',
+     'Reduce the headline to about 64 px to gain about 40 px of vertical space.'],
+    'Warning pushes summary below fold; harsh border', 'Summary first, compact warning banner', ['Home']],
+  ['Deduction', 'Deduction', 'Main', 'B', 'M',
+    'Information-rich: ring card with two notes, four stat tiles and a previous-month card.',
+    ['The four tiles use four unrelated colours (green, orange, blue, purple), which breaks the single-green identity.',
+     'The two stacked notes under the ring repeat what the ring already says.',
+     'The previous-month card nests a peach box with four lines of text inside a white card.'],
+    ['Use one neutral tile style; colour only the number (green for allowed and remaining, amber for used, red for excess).',
+     'Merge the two notes into one line under the ring.',
+     'Previous month: a headline number row “72 / 60 · +12 min” and one sentence; keep the same data.'],
+    'Rainbow tiles, duplicated notes, nested text box', 'Neutral tiles, one note, number-led summary', ['Deduction']],
+  ['ExpenseForm', 'Add Expense', 'Expenses', 'B', 'M',
+    'Single long form, 9 fields (1158 px content in a 752 px viewport).',
+    ['Every field repeats an icon + label + field pattern, which makes the column feel endless.',
+     'The Discard / Save bar floats over the bottom navigation and covers fields while scrolling.',
+     'The “Included taxes?” chip and the Tax amount row are visually disconnected from Total.'],
+    ['Group the form into three section cards: Details (description, category, date), Amount (total, currency, taxes, tax amount), Payment and notes (analytic, paid by, notes, attachment).',
+     'Keep the icon inside the field only, not also beside the label.',
+     'Give the footer a solid background and shadow, and add bottom padding so the last field scrolls clear of it.'],
+    'Endless single column; footer covers fields', 'Three section cards; solid footer', ['ExpenseForm']],
+  ['WizardSaudi', 'Wizard · Saudi Arabic', 'What’s new', 'B', 'M',
+    'Overflows the screen: content is 852 px in an 810 px viewport, so “Skip” sits under the gesture bar.',
+    ['Too many stacked blocks: hero, two-line title, three-line paragraph, green heading, four-row language mock, green instruction, button, Skip.',
+     'The two green helper sentences say the same thing.'],
+    ['Merge “Find your new language in Settings Screen” and “Go to Settings → Language …” into one note under the mock.',
+     'Drop the “Language” header row from the mock and keep only the three options (saves about 60 px).',
+     'Shrink the hero circle from 130 to about 96 px so Skip is fully visible.'],
+    'Overflows; duplicated helper text', 'One note, smaller hero, shorter mock', ['WizardSaudi']],
+  ['ReportForm', 'Create Report', 'Expenses', 'C', 'M',
+    'Summary field, locked Paid By, expense rows, total and a floating footer.',
+    ['Expense rows use long sentences: “You added this expense on 30 Nov 2026 and its status is Draft”.',
+     'The floating Discard / Save bar hides the “Add more expenses” button.',
+     'The locked Paid By value is styled like an editable input.'],
+    ['Rows: title and amount on line one; date and a status chip on line two.',
+     'Solid footer with bottom padding so “Add more expenses” is reachable without overlap.',
+     'Show Paid By as a read-only chip with the lock icon.'],
+    'Verbose rows; footer hides a button', 'Two-line rows; solid footer; read-only chip', ['ReportForm']],
+  ['WizardProfile', 'Wizard · Profile', 'What’s new', 'A', 'L',
+    'Clean template, but content clusters at the top and about 110 px stays empty below Skip.',
+    ['The plain 130 px pale circle with a thin outline icon looks unfinished next to the new emblems.',
+     'Unused space at the bottom while the content is tight at the top.'],
+    ['Replace the circle with the emblem treatment (rings, tilted solid tile, small sparkle badge) inside a gradient hero card.',
+     'Pin the button and Skip to the bottom so spacing distributes evenly.',
+     'Show the tagline as a pill instead of a green sentence.'],
+    'Plain hero circle; space unused below', 'Emblem hero card; pinned actions', ['WizardProfile']],
+  ['WizardDeduction', 'Wizard · Deduction', 'What’s new', 'A', 'L',
+    'Same template; about 130 px empty below Skip.',
+    ['Same plain hero circle as the other wizards.', 'Largest unused bottom area of the four wizards.'],
+    ['Same template fix as Wizard · Profile (emblem hero card, pinned actions).', 'Use a timer or chart emblem badge to tie the hero to the feature list.'],
+    'Plain hero; most unused space', 'Shared wizard template fix', ['WizardDeduction']],
+  ['WizardSound', 'Wizard · Sound feedback', 'What’s new', 'C', 'L',
+    'Title wraps to three lines; content is 824 px in 810 px, so Skip touches the gesture bar.',
+    ['Three-line headline dominates the screen.', 'Feature descriptions are two lines each, making the list tall.'],
+    ['Set the headline at about 26 px so it fits in two lines.', 'Apply the shared wizard template (smaller emblem hero, pinned actions).'],
+    'Three-line title; near overflow', 'Smaller title, shared template', ['WizardSound']],
+  ['Lunch', 'Lunch', 'Features', 'C', 'L',
+    'Consistent and attractive menu; long scroll (1723 px content).',
+    ['Product cards are 100 px each with similar placeholder art, so the menu is long.',
+     'The floating “My order” pill covers the star of the card beneath it.',
+     'The Favorite / History quick links wrap unevenly (“My order History” on two lines).',
+     'The category chip row is cut at the edge with no fade.'],
+    ['Tighten cards to about 84 px.', 'Add bottom padding equal to the pill height so it never covers content.', 'Use single-line labels for the quick links.', 'Add a fade edge to the chip row.'],
+    'Long list; pill overlaps cards; uneven quick links', 'Tighter cards, padding, single-line labels', ['Lunch']],
+  ['Splash', 'Splash', 'Start', 'C', 'L',
+    'Minimal: logo, app name and progress bar on flat white.',
+    ['Large flat field with nothing tying the logo and the bar together; it looks plainer than the redesigned onboarding that follows.'],
+    ['Keep it minimal, but add the soft radial glow and two faint rings behind the logo (same as the Protection emblem) and a rounded track for the progress bar.'],
+    'Flat and plain compared with onboarding', 'Glow and rings behind logo', ['Splash']],
+  ['ScanQr', 'Scan QR Code', 'Start', 'D', 'L',
+    'Redesigned: illustrated scanner card, how-it-works strip, help note; fits on one screen.',
+    ['Nothing major. The underline tab row is the one element still in the older style.'],
+    ['Optional: a pill-style segmented control for the two tabs to match the card language.'],
+    'Balanced; fits one screen', 'Optional pill tabs', ['ScanQr']],
+  ['Protection', 'Choose protection', 'Protection', 'D', 'L',
+    'Redesigned: illustrated card mirrors the selected method; options fit above the button.',
+    ['Nothing visual. The old hero CSS is still in screens.css but unused.'],
+    ['Remove the unused .pr-hero rules during cleanup.'],
+    'Balanced and consistent', 'CSS cleanup only', ['Protection']],
+  ['Fingerprint', 'Fingerprint', 'Protection', 'D', 'L',
+    'Redesigned: scanner card with state colours, how-it-works strip and privacy note.',
+    ['None.'], ['None needed.'], 'Rich, clear states', '—', ['Fingerprint']],
+  ['PinCreate', 'Choose a PIN', 'Protection', 'D', 'L',
+    'Redesigned: header card with emblem, PIN boxes and step strip; keypad and tip.',
+    ['None.'], ['None needed.'], 'Balanced', '—', ['PinCreate']],
+  ['PinConfirm', 'Confirm PIN', 'Protection', 'D', 'L',
+    'Same design as Choose a PIN with match / mismatch states.',
+    ['None.'], ['None needed.'], 'Balanced', '—', ['PinConfirm']],
+  ['PinEnter', 'Enter PIN (unlock)', 'Protection', 'D', 'L',
+    'Same design; forgot link and demo hint at the bottom.',
+    ['The demo PIN hint is prototype-only text and competes slightly with the “Forget your password?” link.'],
+    ['Optional: move the demo hint into the sidebar.'],
+    'Balanced', 'Optional: move demo hint', ['PinEnter']],
+  ['Profile', 'My Profile', 'Account', 'D', 'L',
+    'Strong green hero, grouped information cards, work locations with distances.',
+    ['“Human Resources” appears twice (hero chip and Department row).', 'The hero avatar is a plain white disc.'],
+    ['Optional: give the avatar the ring treatment used by the emblems.', 'Optional: show the job title chip instead of the department in the hero.'],
+    'Well organised', 'Minor polish only', ['Profile']],
+  ['Notifications', 'Notifications', 'Main', 'D', 'L',
+    'Clear day-grouped list with unread highlighting.',
+    ['In unread cards the icon tile uses the same soft green as the card, so the icon loses its container.', 'The unread dot sits on the card edge.'],
+    ['Give the icon tile a surface background inside unread cards.', 'Move the unread dot inside the card next to the time.'],
+    'Clear and readable', 'Minor icon-tile contrast', ['Notifications']],
+  ['Settings', 'Settings', 'Account', 'D', 'L',
+    'Well grouped sections with consistent rows, switches and chevrons.',
+    ['The version caption floats at the bottom with little separation.'],
+    ['Optional: separate Logout as its own row group with more spacing above the version.'],
+    'Clean and consistent', 'Optional spacing', ['Settings']],
+];
+
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const tag = c => `<span class="tag t${c}">${CAT[c].name}</span>`;
+const pr = p => `<span class="pr ${P[p][1]}">${P[p][0]}</span>`;
+const order = { H: 0, M: 1, L: 2 };
+
+document.getElementById('kpis').innerHTML = Object.keys(CAT).map(c => `<button class="kpi" style="--k:${CAT[c].k}" data-f="${c}"><div class="n">${S.filter(s => s[3] === c).length}</div><div class="l">${CAT[c].name}</div><div class="s">${CAT[c].sub}</div></button>`).join('');
+document.getElementById('boardEl').innerHTML = Object.keys(CAT).map(c => `<div class="col" style="--k:${CAT[c].k}"><h3>${tag(c)}</h3><p>${CAT[c].sub}</p>${S.filter(s => s[3] === c).sort((a, b) => order[a[4]] - order[b[4]]).map(s => `<a href="#s-${s[0]}"><span>${s[1]}</span>${pr(s[4])}</a>`).join('')}</div>`).join('');
+
+let F = 'all';
+function table() {
+  const rows = S.filter(s => F === 'all' || s[3] === F).sort((a, b) => 'BACD'.indexOf(a[3]) - 'BACD'.indexOf(b[3]) || order[a[4]] - order[b[4]]);
+  document.getElementById('tb').innerHTML = rows.map(s => `<tr><td><a href="#s-${s[0]}">${s[1]}</a></td><td>${esc(s[5])}</td><td>${tag(s[3])}</td><td>${esc(s[8])}</td><td>${esc(s[9])}</td><td>${pr(s[4])}</td></tr>`).join('');
+  document.getElementById('filt').innerHTML = [['all', 'All 24']].concat(Object.keys(CAT).map(c => [c, CAT[c].name])).map(([k, l]) => `<button data-f="${k}" class="${F === k ? 'on' : ''}">${l}</button>`).join('');
+}
+table();
+document.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; F = b.dataset.f; table(); if (b.classList.contains('kpi')) document.getElementById('table').scrollIntoView({ behavior: 'smooth' }); });
+
+document.getElementById('cardsEl').innerHTML = S.slice().sort((a, b) => 'BACD'.indexOf(a[3]) - 'BACD'.indexOf(b[3]) || order[a[4]] - order[b[4]]).map(s => `<article class="sc" id="s-${s[0]}">
+  <div class="thumbs">${s[10].map(i => `<img src="audit/${i}.png" alt="${esc(s[1])} screenshot" loading="lazy">`).join('')}</div>
+  <div><h3>${s[1]} ${tag(s[3])} ${pr(s[4])}</h3><div class="cond">${esc(s[5])}</div>
+  <h4>What is wrong</h4><ul>${s[6].map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  <h4>What should be improved</h4><ul class="fix">${s[7].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></article>`).join('');
+
+try { const th = new URLSearchParams(location.search).get('theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}
+</script>
+</body>
+</html>

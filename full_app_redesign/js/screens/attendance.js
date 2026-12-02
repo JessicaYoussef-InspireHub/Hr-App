@@ -8,13 +8,13 @@
       att_day: 'Day', att_all: 'All', att_t_Attendance: 'Attendance', att_t_Permissions: 'Permissions', att_t_Early: 'Early Leave', att_t_Overtime: 'Overtime',
       att_days_count: '%1$s days', att_worked_total: '%1$s worked', att_view_list: 'List view', att_view_grid: 'Grid view', att_view_card: 'Card view',
       att_filter_active: 'Filter applied', att_no_sessions: 'No entries recorded for this day', att_absent_note: 'No attendance was recorded on this day.',
-      att_of_expected: '%1$s of expected', att_entries: 'entries', att_tap_day: 'Tap a day to see its details', att_filter: 'Filter',
+      att_of_expected: '%1$s of expected', att_entries: 'entries', att_tap_day: 'Tap a day to see its details', att_filter: 'Filter', att_avg_day: 'Avg / day', att_worked_lbl: 'Worked', att_daily_log: 'Daily log', att_in_out: 'In · Out',
     },
     ar: {
       att_day: 'يوم', att_all: 'الكل', att_t_Attendance: 'الحضور', att_t_Permissions: 'الأذونات', att_t_Early: 'انصراف مبكر', att_t_Overtime: 'عمل إضافي',
       att_days_count: '%1$s أيام', att_worked_total: '%1$s عمل', att_view_list: 'عرض القائمة', att_view_grid: 'عرض الشبكة', att_view_card: 'عرض البطاقات',
       att_filter_active: 'تم تطبيق الفلتر', att_no_sessions: 'لا توجد سجلات لهذا اليوم', att_absent_note: 'لم يتم تسجيل حضور في هذا اليوم.',
-      att_of_expected: '%1$s من المتوقع', att_entries: 'سجلات', att_tap_day: 'اضغط على يوم لعرض تفاصيله', att_filter: 'تصفية',
+      att_of_expected: '%1$s من المتوقع', att_entries: 'سجلات', att_tap_day: 'اضغط على يوم لعرض تفاصيله', att_filter: 'تصفية', att_avg_day: 'المتوسط اليومي', att_worked_lbl: 'ساعات العمل', att_daily_log: 'السجل اليومي', att_in_out: 'دخول · خروج',
     },
   });
 
@@ -129,16 +129,34 @@
     return `<div class="row gap10 mt12"><div class="att-prog f1">${segs}</div><span class="b num" style="font-size:12px;color:${TYPES[1].color}">${N(pct)}%</span></div>`;
   }
   const dateHead = (d, big) => `<div class="row gap8"><span class="att-dt ${big ? 'big' : ''}"><b>${N(toD(d.date).getDate())}</b><small>${fmtDate(d.date, 'wds')}</small></span><div class="f1" style="min-width:0"><div class="b" style="font-size:${big ? 16 : 14.5}px">${fmtDate(d.date, 'wd')}</div><div class="t-xs">${fmtDate(d.date, 'long')}</div></div></div>`;
-  const worked = (h, open) => `<span class="row gap4 t-sm num" style="white-space:nowrap">${ic('clock', 15)}${fmtHM(h)}${open ? `<span class="dot" style="background:var(--violet);margin-inline-start:4px"></span>` : ''}</span>`;
+  const worked = (h, open) => `<span class="row gap4 t-sm num" style="white-space:nowrap">${ic('clock', 15)}${fmtHM(h)}${open ? `<span class="dot att-live" style="margin-inline-start:4px"></span>` : ''}</span>`;
   const absentBadge = () => `<span class="badge err">${ic('user', 13, '', 2.2)}${t('absent')}</span>`;
-  const openBadge = () => `<span class="badge violet">${ic('timer', 13, '', 2.2)}${t('in_progress')}</span>`;
+  const openBadge = () => `<span class="badge warn">${ic('timer', 13, '', 2.2)}${t('in_progress')}</span>`;
+  /* first check-in / last check-out of the day (same data the Timeline tab shows) */
+  function inOut(d) {
+    const ins = d.entries.filter(e => e.type === 1).sort((a, b) => toMin(a.from) - toMin(b.from));
+    if (!ins.length) return '';
+    const first = ins[0], last = ins[ins.length - 1];
+    return `<span class="att-io2 num">${ic('login', 14)}${tm(first.from)}<i></i>${ic('logout', 14)}${last.to ? tm(last.to) : `<em>${t('till_now')}</em>`}</span>`;
+  }
 
   function listCard(d) {
     const ab = !d.entries.length;
     return `<button class="card click att-card" data-a="att_day" data-p="${d.date}">
       <div class="row sb gap8">${dateHead(d)}${ab ? '' : worked(dayHours(d), isOpen(d))}</div>
-      <div class="row wrap gap6 mt12">${ab ? absentBadge() : typesOf(d).map(badge).join('') + (isOpen(d) ? openBadge() : '')}</div>
+      <div class="row wrap gap6 mt12" style="align-items:center">${ab ? absentBadge() : typesOf(d).map(badge).join('') + (isOpen(d) ? openBadge() : '')}${ab ? '' : `<span class="f1"></span>${inOut(d)}`}</div>
       ${ab ? '' : progress(d)}</button>`;
+  }
+  /* period summary — design-system stat card (real data only: days, worked hours, average, expected) */
+  function statCard(days) {
+    const wk = days.reduce((a, d) => a + dayHours(d), 0), on = days.filter(d => d.entries.length).length;
+    const exp = expectedHours(), pct = exp ? Math.min(100, Math.round(wk / exp * 100)) : 0;
+    const tile = (icn, v, l) => `<div class="ds-st"><span class="ds-st-i">${ic(icn, 16)}</span><b class="num">${v}</b><small>${l}</small></div>`;
+    return `<div class="ds-statcard">
+      <div class="ds-stats">${tile('calendar', N(days.length), days.length === 1 ? t('att_day') : t('days'))}${tile('clock', fmtHM(wk), t('att_worked_lbl'))}${tile('timer', fmtHM(on ? wk / on : 0), t('att_avg_day'))}</div>
+      <div class="row sb mt12 t-xs"><span>${t('att_of_expected', N(pct) + '%')}</span><span class="num">${fmtHM(wk)} / ${fmtHM(exp)}</span></div>
+      <div class="bar mt6"><i style="width:${pct}%"></i></div>
+    </div>`;
   }
   function gridCard(d) {
     const ab = !d.entries.length;
@@ -242,12 +260,12 @@
       const filterOn = st.applied && (st.status != null || st.period !== 'month' || st.ref.slice(0, 7) !== DEF_REF.slice(0, 7));
       let body;
       if (st.loading) body = skeleton();
-      else if (!days.length) body = C.empty({ icon: 'calendar', title: t('no_attendance_found'), sub: periodText(), btn: filterOn ? `<button class="btn s sm mt16" data-a="att_reset">${ic('refresh', 16)}${t('reset')}</button>` : '' });
+      else if (!days.length) body = C.empty({ icon: 'calendar', badge: 'clock', ghosts: ['cal', 'row:clock'], title: t('no_attendance_found'), chip: periodText(), sub: t('es_att_msg'), btn: filterOn ? `<button class="btn s sm mt16" data-a="att_reset">${ic('refresh', 16)}${t('reset')}</button>` : '' });
       else if (st.tab === 'timeline') body = `<div class="col gap12">${days.map(timelineRow).join('')}</div>`;
       else if (st.tab === 'calendar') body = calendarTab(days);
       else {
         const views = [['list', 'list', 'att_view_list'], ['grid', 'grid', 'att_view_grid'], ['card', 'rows', 'att_view_card']];
-        const head = `<div class="row sb" style="margin:2px 2px 10px"><span class="t-sm">${days.length === 1 ? N(1) + ' ' + t('att_day') : t('att_days_count', N(days.length))} · ${t('att_worked_total', fmtHM(days.reduce((a, d) => a + dayHours(d), 0)))}</span>
+        const head = `${statCard(days)}<div class="row sb" style="margin:18px 2px 10px"><span class="ds-sec">${t('att_daily_log')}</span>
           <div class="att-views">${views.map(([v, icn, lbl]) => `<button class="${st.view === v ? 'on' : ''}" data-a="att_view" data-p="${v}" aria-label="${t(lbl)}">${ic(icn, 18)}</button>`).join('')}</div></div>`;
         const cards = st.view === 'grid' ? `<div class="grid2">${days.map(gridCard).join('')}</div>` : `<div class="col gap12">${days.map(st.view === 'card' ? largeCard : listCard).join('')}</div>`;
         body = head + cards;

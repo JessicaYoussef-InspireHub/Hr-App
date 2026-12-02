@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fingerprint Screen Buttons</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a code review note for the team
+   IDEA an annotated spec sheet: the screen on the left, numbered callouts traced to code
+   PICTURE two phone screens side by side (mockup vs Android app) with numbered buttons
+   COLOUR the prototype's own green #4B644A on white, amber for "mockup only", red for mismatches
+   TYPE Inter
+   LAYOUT laptop: verdict, then the two screens beside their explanation; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0E110E);--sf:light-dark(#F5F7F4,#161A16);--line:light-dark(#E2E6DF,#2A302A);--tx:light-dark(#151714,#ECF1EA);--tx2:light-dark(#5F655C,#A6AEA3);--pri:light-dark(#4B644A,#9DCB97);--soft:light-dark(#E8EFE6,#20301F);--onpri:light-dark(#fff,#0E1A0D);--amb:light-dark(#9A5B00,#F2B65A);--ambg:light-dark(#FFF3DC,#33270F);--red:light-dark(#B42318,#FF8A80);--redg:light-dark(#FDECEC,#3A1716)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 Inter,'Segoe UI',Roboto,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.02em;font-weight:800;max-width:20ch}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.015em;margin-bottom:14px}
+p{max-width:70ch}
+.lead{font-size:18px;color:var(--tx2);margin-top:14px}
+.verdict{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15em,100%),1fr));gap:12px}
+.vc{padding:16px;border-radius:16px;background:var(--sf);border:1px solid var(--line)}
+.vc b{display:block;font-size:15px;margin-bottom:4px}
+.vc span{font-size:14.5px;color:var(--tx2)}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pri);color:var(--onpri);font-size:13px;font-weight:800;flex:none}
+.num.amb{background:var(--amb);color:light-dark(#fff,#1a1206)}
+/* screens */
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px;margin-top:8px}
+.col h3{font-size:17px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--pri)}
+.tag.amb{background:var(--ambg);color:var(--amb)}
+.phone{position:relative;width:min(100%,330px);margin:0 auto;aspect-ratio:9/17.5;border-radius:34px;border:9px solid #1b1d1b;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:22px 18px 18px;overflow:hidden}
+.ph-top{width:100%;display:flex;justify-content:space-between;align-items:center}
+.ib{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--sf);display:grid;place-items:center}
+.chip{font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--tx2)}
+.ph-t{font-weight:800;font-size:17px;margin-top:16px;text-align:center}
+.ph-s{font-size:12.5px;color:var(--tx2);margin-top:4px;text-align:center}
+.rings{position:relative;width:170px;height:170px;margin-top:22px;border-radius:50%;display:grid;place-items:center}
+.rings i{position:absolute;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--pri) 25%,transparent)}
+.rings .a{inset:0;background:color-mix(in srgb,var(--pri) 5%,transparent)}.rings .b{inset:20px}.rings .c{inset:40px;border-color:color-mix(in srgb,var(--pri) 40%,transparent)}
+.rings .core{position:relative;width:78px;height:78px;border-radius:50%;background:var(--pri);color:var(--onpri);display:grid;place-items:center;box-shadow:0 10px 22px color-mix(in srgb,var(--pri) 35%,transparent)}
+.status{margin-top:12px;font-size:11.5px;padding:5px 10px;border-radius:99px;background:var(--sf);color:var(--tx2)}
+.cta{margin-top:auto;width:100%;height:46px;border-radius:14px;background:var(--pri);color:var(--onpri);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.callout{position:absolute;display:flex;align-items:center;gap:6px}
+.c1{top:41%;right:8px}.c2{bottom:28px;right:8px}
+.appfp{margin-top:auto;margin-bottom:auto;color:var(--pri)}
+.apptitle{color:var(--pri);font-weight:800;font-size:15px;text-align:center;line-height:1.25}
+.c3{top:46%;right:8px}
+.notes{margin-top:14px;display:grid;gap:10px}
+.note{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:14.5px;align-items:start}
+.note p{color:var(--tx2)}.note b{color:var(--tx)}
+/* tables */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--sf);font-size:13px;color:var(--tx2);font-weight:700}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+.y{color:var(--pri);font-weight:700}.n{color:var(--red);font-weight:700}.m{color:var(--amb);font-weight:700}
+code{font:13px ui-monospace,Consolas,monospace;background:var(--sf);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+/* flow */
+.flows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:24px}
+.flow{list-style:none;display:grid;gap:0}
+.flow li{position:relative;padding:0 0 16px 30px;font-size:14.5px}
+.flow li::before{content:"";position:absolute;left:8px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--pri)}
+.flow li::after{content:"";position:absolute;left:12px;top:18px;bottom:0;width:2px;background:var(--line)}
+.flow li:last-child::after{display:none}
+.flow small{display:block;color:var(--tx2);font-size:13px}
+.flow.amb li::before{background:var(--amb)}
+.mis{display:grid;gap:10px}
+.mi{padding:12px 14px;border-radius:14px;background:var(--redg);font-size:14.5px}
+.mi b{color:var(--red)}
+.rec{padding:18px;border-radius:18px;border:1.5px solid var(--pri);background:var(--soft)}
+.rec ol{padding-inline-start:20px;display:grid;gap:6px;margin-top:8px}
+footer{font-size:13px;color:var(--tx2)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 7px}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>Fingerprint screen: the round button and the rectangular button</h1>
+  <p class="lead">Traced in the Kotlin code (<code>FingerPrintScreen.kt</code>, <code>Icons.kt</code>, <code>FingerprintViewModel.kt</code>) and in the HTML mockup (<code>js/screens/auth.js</code>). Nothing was changed in either.</p>
+  <p class="lead" style="font-size:15px;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--tx)"><b>Update:</b> the round ring in the mockup is now a status visual only (not tappable). The rectangular button is the single action; the hint under the ring reads “Use the button below to begin”. The analysis below describes the screen before that change.</p>
+  <div class="verdict">
+    <div class="vc"><b>The Android app has one button, not two</b><span>The only tappable control is the big round fingerprint icon. There is no rectangular button in the Compose screen.</span></div>
+    <div class="vc"><b>The rectangular button exists only in the mockup</b><span>It was added by the redesign as a labelled bottom action, the same pattern every other mockup screen uses.</span></div>
+    <div class="vc"><b>In the normal and failed states both do the same thing</b><span>Both open the fingerprint prompt. There, the pair is redundant by design: one big target, one labelled button.</span></div>
+    <div class="vc"><b>In the other states they differ</b><span>The round one stops responding and the rectangular one changes job: Open settings, or Choose another method.</span></div>
+  </div>
+</div></header>
+
+<section class="band" style="background:var(--sf)"><div class="wrap">
+  <h2>The two screens side by side</h2>
+  <div class="screens">
+    <div class="col">
+      <h3>HTML mockup <span class="tag amb">2 buttons</span></h3>
+      <div class="phone" aria-label="Mockup fingerprint screen">
+        <div class="ph-top"><span class="ib"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span><span class="chip">App security</span></div>
+        <div class="ph-t">Fingerprint authentication</div>
+        <div class="ph-s">Click to register the fingerprint</div>
+        <div class="rings"><i class="a"></i><i class="b"></i><i class="c"></i><span class="core"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11c0 3.5-.6 6.4-1.8 8.6"/><path d="M8.6 7.6A4 4 0 0 1 16 10c0 1.3 0 2.6-.2 3.8"/><path d="M15.4 17.2c-.3 1.1-.7 2.1-1.2 3"/><path d="M5.3 15.5C5.8 14 6 12.4 6 10a6 6 0 0 1 9.8-4.6"/><path d="M18 10c0 2 0 4-.4 6"/><path d="M8 11c0 2.4-.3 4.6-1 6.4"/></svg></span></div>
+        <div class="status">Tap the sensor icon to begin</div>
+        <div class="cta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 11c0 3.5-.6 6.4-1.8 8.6"/><path d="M5.3 15.5C5.8 14 6 12.4 6 10a6 6 0 0 1 9.8-4.6"/><path d="M18 10c0 2 0 4-.4 6"/></svg>Register fingerprint</div>
+        <span class="callout c1"><span class="num amb">1</span></span>
+        <span class="callout c2"><span class="num amb">2</span></span>
+      </div>
+      <div class="notes">
+        <div class="note"><span class="num amb">1</span><p><b>Round button, the sensor ring.</b> A large, sensor-shaped target that echoes the app’s 200dp fingerprint icon. Opens the prompt only when a fingerprint is enrolled and not yet accepted; otherwise it does nothing (<code>data-a="noop"</code>).</p></div>
+        <div class="note"><span class="num amb">2</span><p><b>Rectangular button, the labelled action.</b> Sits in the thumb zone and says what will happen. Its label and action follow the state: Register fingerprint, Try again, Open settings, or Choose another method.</p></div>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Android app (Compose) <span class="tag">1 button</span></h3>
+      <div class="phone" aria-label="Android fingerprint screen">
+        <div class="ph-top"><span class="ib" style="border:0;background:none;color:var(--pri)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span><span class="apptitle">Click to register the<br>fingerprint</span><span style="width:36px"></span></div>
+        <div class="appfp"><svg width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 11c0 3.5-.6 6.4-1.8 8.6"/><path d="M8.6 7.6A4 4 0 0 1 16 10c0 1.3 0 2.6-.2 3.8"/><path d="M15.4 17.2c-.3 1.1-.7 2.1-1.2 3"/><path d="M5.3 15.5C5.8 14 6 12.4 6 10a6 6 0 0 1 9.8-4.6"/><path d="M18 10c0 2 0 4-.4 6"/><path d="M8 11c0 2.4-.3 4.6-1 6.4"/></svg>
+          <div style="text-align:center;font-weight:600;font-size:14px;margin-top:6px">(status text)</div></div>
+        <span class="callout c3"><span class="num">1</span></span>
+      </div>
+      <div class="notes">
+        <div class="note"><span class="num">1</span><p><b>FingerprintIcon, the only button.</b> A 200dp <code>Icons.Default.Fingerprint</code> with <code>Modifier.clickable</code> (<code>Icons.kt:318-333</code>). Tapping it calls <code>startBiometricAuth()</code>, the same function that already ran automatically when the screen opened.</p></div>
+        <div class="note"><span class="num" style="background:var(--tx2)">–</span><p><b>No rectangular button.</b> Below the icon there is only a status text (“Authentication completed successfully” or “Authentication failed”). In the error states the icon is replaced by text (<code>FingerPrintScreen.kt:177-251</code>).</p></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What each button does, state by state</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>State</th><th>① Round button (mockup)</th><th>② Rectangular button (mockup)</th><th>Android app</th></tr></thead>
+    <tbody>
+      <tr><td>Ready</td><td>Opens the prompt</td><td>“Register fingerprint” → opens the prompt <span class="m">(same)</span></td><td>Prompt opens automatically on entry; icon tap opens it again</td></tr>
+      <tr><td>Failed</td><td>Opens the prompt</td><td>“Try again” → opens the prompt <span class="m">(same)</span></td><td>Status “Authentication failed”; icon tap retries</td></tr>
+      <tr><td>Succeeded</td><td>Does nothing</td><td>Hidden</td><td>Saves method 1, navigates away straight after</td></tr>
+      <tr><td>No fingerprint enrolled</td><td>Does nothing (amber “!”)</td><td>“Open settings” → simulates enrolment</td><td>No icon; tappable text opens <code>ACTION_BIOMETRIC_ENROLL</code></td></tr>
+      <tr><td>No sensor / unavailable</td><td>Does nothing (struck through)</td><td>“Choose another method” → back to Choose protection</td><td>No icon, plain text only; just the back arrow</td></tr>
+      <tr><td>Change method / unlock</td><td>Opens the prompt</td><td>“Fingerprint authentication” → opens the prompt <span class="m">(same)</span></td><td>Same single icon; title changes only when changing method</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" style="background:var(--sf)"><div class="wrap">
+  <h2>The code paths</h2>
+  <div class="flows">
+    <div>
+      <h3 style="font-size:17px;margin-bottom:12px">Android app: real BiometricPrompt</h3>
+      <ol class="flow">
+        <li><b>Screen opens</b> → <code>LaunchedEffect(Unit)</code> calls <code>startBiometricAuth()</code><small>FingerPrintScreen.kt:61-76. No tap needed.</small></li>
+        <li><b>Or the icon is tapped</b> → <code>FingerprintIcon(onClick)</code> calls the same <code>startBiometricAuth()</code><small>FingerPrintScreen.kt:184-206</small></li>
+        <li><code>startBiometricAuth()</code> checks <code>canAuthenticate(BIOMETRIC_STRONG)</code>; if not ready, it reports failure and stops<small>FingerPrintScreen.kt:258-274</small></li>
+        <li>Builds <code>BiometricPrompt</code> with title “Fingerprint authentication”, allowing <code>BIOMETRIC_STRONG or DEVICE_CREDENTIAL</code> (fingerprint, or the phone’s PIN/pattern)<small>FingerPrintScreen.kt:283-298</small></li>
+        <li><code>createAuthCallback</code>: succeeded → <code>true</code>; failed or error → <code>false</code><small>FingerPrintScreen.kt:305-322</small></li>
+        <li><code>FingerprintViewModel.onAuthenticationResult()</code> sets <code>authStatus</code> and <code>authSuccess</code><small>FingerprintViewModel.kt</small></li>
+        <li><code>LaunchedEffect(authSuccess)</code>: saves method 1 and navigates to <code>CheckInOutScreen</code>, or <code>ProtectionScreen/0</code> when changing method<small>FingerPrintScreen.kt:79-94</small></li>
+      </ol>
+    </div>
+    <div>
+      <h3 style="font-size:17px;margin-bottom:12px">HTML mockup: simulated prompt</h3>
+      <ol class="flow amb">
+        <li><b>Round button</b> <code>.fp-rings</code> → <code>data-a="au_fpPrompt"</code> when enrolled and not yet successful, else <code>noop</code><small>auth.js, Screens.Fingerprint.render</small></li>
+        <li><b>Rectangular button</b> <code>.btn.p.full</code> → <code>au_fpPrompt</code> (ready / failed), <code>au_fpSettings</code> (not enrolled) or <code>au_fpOther</code> (no sensor / unavailable)</li>
+        <li><code>au_fpPrompt</code> opens a bottom sheet that looks like the system prompt, with <b>Simulate success</b> / <b>Simulate failure</b> / Cancel. It is a demo of BiometricPrompt, not a real one.</li>
+        <li>Simulate success → success state, then Home (or Choose protection when changing method)</li>
+        <li>Simulate failure → “Authentication failed” state with Try again</li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Comparison</h2>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Button shape</th><th>Purpose</th><th>Click action</th><th>Connected functionality</th><th>Demo or real</th><th>Necessary?</th></tr></thead>
+    <tbody>
+      <tr><td>① Round (mockup)</td><td>Circle with pulse rings</td><td>Sensor-shaped tap target; shows state (ready, success ✓, failed ✕, not enrolled !, unavailable)</td><td><code>au_fpPrompt</code> when usable, else nothing</td><td>Simulated prompt sheet</td><td class="m">Demo</td><td>Yes, as the state visual. As a button it duplicates ②</td></tr>
+      <tr><td>② Rectangular (mockup)</td><td>Full-width filled button</td><td>Labelled main action of the current state</td><td><code>au_fpPrompt</code> / <code>au_fpSettings</code> / <code>au_fpOther</code></td><td>Simulated prompt, simulated settings, back to Choose protection</td><td class="m">Demo</td><td>Yes: it’s the only way to act in the error states</td></tr>
+      <tr><td>Fingerprint icon (app)</td><td>200dp icon, no container</td><td>Retry the prompt</td><td><code>startBiometricAuth()</code></td><td><span class="y">Android BiometricPrompt</span>, then save method 1 and navigate</td><td class="y">Real</td><td>Yes, it’s the only control</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lead" style="font-size:16px">Neither mockup button is connected to Android: the mockup is HTML, so both only call the simulated prompt. In the app, only the round icon exists, and it is wired to the real <code>BiometricPrompt</code>.</p>
+</div></section>
+
+<section class="band" style="background:var(--sf)"><div class="wrap">
+  <h2>Is having both redundant?</h2>
+  <p>In the ready and failed states, yes in function: both open the same prompt. That is deliberate in the redesign. The round button gives a big, recognisable target like the app’s icon, and the rectangular one gives a clear label in the thumb zone, matching the bottom button on every other mockup screen. In the error states they are not redundant: the round button only shows the problem and the rectangular one is the way out.</p>
+  <div class="rec" style="margin-top:16px">
+    <b>If you implement this in Compose, two clean options</b>
+    <ol>
+      <li><b>Keep both, one job each:</b> make the round element a status visual only (not clickable) and keep the rectangular button as the single action. No duplicate tap targets.</li>
+      <li><b>Keep the app’s pattern:</b> drop the rectangular button in ready/failed states and keep only the tappable round icon, but show the rectangular button for Open settings / Choose another method, where the app today has only text.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Differences between the mockup and the app found while tracing</h2>
+  <div class="mis">
+    <div class="mi"><b>Auto-start.</b> The app opens the BiometricPrompt automatically when the screen opens. The mockup waits for a tap.</div>
+    <div class="mi"><b>“Register fingerprint” is misleading in both.</b> Nothing is registered. The app authenticates against fingerprints already enrolled in Android, and also accepts the phone’s PIN or pattern (<code>DEVICE_CREDENTIAL</code>). The app’s title “Click to register the fingerprint” has the same problem, and it shows even when unlocking at app start.</div>
+    <div class="mi"><b>“Choose another method” has no app equivalent.</b> In the app, the no-sensor and unavailable states show only text; the back arrow is the only way out.</div>
+    <div class="mi"><b>After changing method,</b> the app goes to <code>ProtectionScreen/0</code> (no back arrow); the mockup opens Choose protection with a back arrow.</div>
+    <div class="mi"><b>Back arrow on unlock.</b> The app always shows the back arrow, even when unlocking at app start, where <code>popBackStack()</code> has nothing to go back to. The mockup hides it there.</div>
+    <div class="mi"><b>Early “failed”.</b> In the app, <code>onAuthenticationFailed</code> fires for each unrecognised finger while the system prompt is still open, so “Authentication failed” can appear behind the prompt while the user can still retry.</div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Sources: <code>app/src/main/java/net/inspirehub/hr/protection/presentation/FingerPrintScreen.kt</code>, <code>…/hr/Icons.kt:318-333</code>, <code>…/hr/protection/data/FingerprintViewModel.kt</code>, <code>…/hr/NavGraph.kt:76, 326-335</code>, and the mockup’s <code>js/screens/auth.js</code> (Screens.Fingerprint, au_fpPrompt, au_fpSettings, au_fpOther). To try the mockup buttons, open <code>../index.html</code> and pick Fingerprint in the sidebar; its Components list has every state.</div></footer>
+</body>
+</html>

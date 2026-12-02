@@ -65,7 +65,6 @@
           </button>
           <div class="t-xs mt12">${isIn ? t('tap_to_check_out') : t('tap_to_check_in')}</div>
         </div>
-        ${h.batteryCard && S.sim.battery === 'restricted' ? `<button class="batt" data-a="ho_battery"><span class="tile err sm">${ic('alert', 19)}</span><span class="f1" style="text-align:start"><b class="t-err" style="font-size:13.5px">${t('battery_optimization_warning_title')}</b><span class="t-xs" style="display:block;margin-top:3px;line-height:16px">${t('battery_optimization_warning_message')}</span></span><b class="t-pri" style="font-size:13px">${t('battery_optimization_allow')}</b></button>` : ''}
         <div class="sumcard">
           <div><span class="t-xs">${t('check_in')}</span><b class="num">${fmtTime(new Date(h.inTime))}</b></div>
           <i></i>
@@ -73,6 +72,7 @@
           <i></i>
           <div><span class="t-xs">${t('status').replace(':', '')}</span><b class="t-pri">${isIn ? t('check_in') : t('check_out')}</b></div>
         </div>
+        ${h.batteryCard && S.sim.battery === 'restricted' ? `<button class="batt" data-a="ho_battery"><span class="tile err sm">${ic('alert', 19)}</span><span class="f1" style="text-align:start"><b class="t-err" style="font-size:13.5px">${t('battery_optimization_warning_title')}</b><span class="t-xs" style="display:block;margin-top:3px;line-height:16px">${t('battery_optimization_warning_message')}</span></span><b class="t-pri" style="font-size:13px">${t('battery_optimization_allow')}</b></button>` : ''}
       </div></div>`;
     },
     mount(el, p) {
@@ -163,5 +163,15 @@
   .sumcard b { font-size: 16px; }
   .sumcard > i { width: 1px; height: 38px; background: var(--line); }
   .perm-shot { display: flex; gap: 12px; margin-top: 14px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--muted-bg); font-size: 13px; text-align: start; }
+  /* design-system pass: calmer headline, compact location pill, summary strip as a stat card right under the button */
+  .hs-big { font-size: 60px; line-height: 60px; letter-spacing: -2.4px; }
+  [dir="rtl"] .hs-big { font-size: 54px; line-height: 66px; }
+  .hw { display: inline-flex; margin-top: 16px; padding: 7px 12px 7px 10px; border-radius: 999px; font-size: 12.5px; line-height: 16px; gap: 8px; }
+  .hw.err { display: flex; border-radius: var(--r-sm); padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--err) 25%, transparent); }
+  .hw .ic { flex: none; }
+  .cbtn-wrap { margin-top: 20px; }
+  .sumcard { margin-top: 20px; background: var(--surface); box-shadow: var(--shadow-1); border-radius: var(--r-lg); padding: 14px 8px; }
+  .sumcard .t-xs { font-weight: 600; }
+  .batt { margin-top: 12px; border-radius: var(--r-md); padding: 10px 12px; background: color-mix(in srgb, var(--err) 5%, var(--surface)); }
   `);
 })();

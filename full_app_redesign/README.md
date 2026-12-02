@@ -60,3 +60,16 @@ INVENTORY.md          the screen & feature inventory the redesign is based on
 - **System**: 8/12/16/20/28 px radii, Inter + IBM Plex Sans Arabic, line icons, tinted icon tiles, grouped lists, bottom sheets for pickers/forms, centred dialogs for confirmations, snackbars for results.
 - **Chosen options from the earlier comparison boards**: Fingerprint = *Pulse rings* (A), PIN = *Dots + round keypad* (A), Settings = *Grouped list with current method*. These can be swapped.
 - **Improvements over the current app** (no new features): consistent statuses as translated colour badges, visible current language / protection method, feedback snackbars where the app is silent (e.g. refresh configurations, time-off request saved), cart count on Lunch, timeline axis labels that match the bars, currency on report totals.
+
+## UI catalog (components per screen)
+
+The control panel has a **Components** section for the screen you have open. It lists every dialog, bottom sheet, picker, menu, snackbar, loading/empty state and inline message of that screen, found by tracing the Kotlin code.
+
+- **Click an item** to open it in its real screen context, with the device scenario it needs (e.g. *Location permission required* switches the scenario to "permission denied" and taps Check In).
+- The **details card** shows when it appears in the app, what is on screen now (title, message, button labels read from the rendered component), what each button does, and the **Android source** file and lines.
+- **App** = exists in the Android code. **Redesign** = feedback or a state this prototype adds where the app shows nothing (e.g. snackbars after refresh / time-off saved).
+- **↻ Show again** re-opens it; **↩ Main screen** closes it and restores the scenario you had before.
+- **Search** finds components on every screen; the *Jump to screen* list shows each screen's component count.
+- Android system dialogs (notification / location permission) are listed for completeness but aren't drawn.
+
+Files: `js/catalog.js` (engine + panel section), `js/catalog-items.js` (the entries, with Kotlin file:line references).

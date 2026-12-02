@@ -116,6 +116,13 @@
     .lu-qty button[disabled] { color:var(--tx-3); box-shadow:none; background:transparent; }
     .lu-qty span { min-width:32px; text-align:center; font-weight:800; font-size:18px; }
     .lu-sup-meta { display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--tx-2); margin-top:4px; }
+    /* design-system pass: tighter cards, single-line quick links, edge fade on category chips */
+    .lu-card { gap:12px; padding:10px; border-radius:var(--r-lg); }
+    .lu-card .nm { font-size:15px; } .lu-card .pr { margin-top:4px; }
+    .lu-pill { height:46px; font-size:13px; }
+    .lu-pl { text-align:start; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+    .lu-chips { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+    [dir="rtl"] .lu-chips { -webkit-mask-image: linear-gradient(270deg, #000 86%, transparent); mask-image: linear-gradient(270deg, #000 86%, transparent); }
   `);
 
   /* ---------------- screen ---------------- */
@@ -138,13 +145,13 @@
       const list = filtered(p);
       let content;
       if (!products().length) {
-        content = C.empty({ icon: 'utensils', title: t('lu_no_menu'), sub: t('lu_no_menu_sub') });
+        content = C.empty({ icon: 'utensils', badge: 'clock', ghosts: ['plate', 'plate'], title: t('lu_no_menu'), sub: t('lu_no_menu_sub') });
       } else if (!list.length) {
-        content = C.empty({ icon: 'search', title: t('no_results_found'), sub: t('lu_try_other') });
+        content = C.empty({ icon: 'search', badge: 'x', soft: true, ghosts: ['chip', 'plate'], title: t('no_results_found'), sub: t('lu_try_other') });
       } else {
         content = `<div class="col gap10">${list.map(x => `
           <div class="card click lu-card" data-a="lu_open" data-p="${x.id}">
-            ${img(x)}
+            ${img(x, 64, 16)}
             <div class="f1">
               <div class="row gap6" style="align-items:flex-start"><div class="nm f1">${esc(nm(x))}</div></div>
               <div class="t-sm mt4">${esc(nm(sup(x.sup)))}</div>
@@ -160,15 +167,15 @@
           <button class="iconbtn boxed lu-tool ${supOn ? 'on' : ''}" style="width:48px;height:48px;border-radius:15px" data-a="lu_suppliers" aria-label="${t('filter_by_suppliers')}">${ic('lu_truck', 21)}${supOn ? `<span class="cnt">${N(L().supSel.length)}</span>` : ''}</button>
         </div>
         <div class="lu-pills mt12">
-          <button class="lu-pill" data-a="lu_favs"><span class="tile" style="background:#FFF4D6;color:#C08A00">${ic('star', 17)}</span><span class="f1" style="text-align:start">${t('my_favorite')}</span><span class="t-xs">${N(L().favs.length)}</span></button>
-          <button class="lu-pill" data-a="lu_history"><span class="tile">${ic('history', 17)}</span><span class="f1" style="text-align:start">${t('my_order_history')}</span></button>
+          <button class="lu-pill" data-a="lu_favs"><span class="tile" style="background:var(--warn-bg);color:var(--warn)">${ic('star', 17)}</span><span class="f1 lu-pl">${t('my_favorite')}</span><span class="t-xs">${N(L().favs.length)}</span></button>
+          <button class="lu-pill" data-a="lu_history"><span class="tile">${ic('history', 17)}</span><span class="f1 lu-pl">${t('my_order_history')}</span></button>
         </div>
-        ${products().length ? `<div class="chips mt16">
+        ${products().length ? `<div class="chips lu-chips mt16">
           <button class="chip soft ${!p.cat ? 'on' : ''}" data-a="lu_cat" data-p="">${t('all')}</button>
           ${cats.map(k => `<button class="chip soft ${p.cat === k ? 'on' : ''}" data-a="lu_cat" data-p="${k}">${ic(CATS[k].icon, 16)}${t(CATS[k].key)}</button>`).join('')}
         </div>` : ''}
         ${products().length && list.length ? `<div class="sec-h" style="margin-top:18px"><div class="h3">${t('lu_meals_today')}</div><span class="t-xs">${t('lu_items', list.length)}</span></div>` : ''}
-        ${content}${cartCount() ? `<div style="height:64px"></div>` : ``}
+        ${content}${cartCount() ? `<div style="height:84px"></div>` : ``}
       </div></div>
       ${cc ? `<button class="fab" data-a="lu_cart">${ic('bag', 20)}<span>${t('my_order')}</span><span style="opacity:.85">· ${price(cartTotal())}</span></button>` : ''}`;
     },
@@ -231,7 +238,7 @@
   A.lu_suppliers = () => {
     const sel = new Set(L().supSel);
     const list = S.sim.empty ? [] : SUP;
-    const body = () => !list.length ? C.empty({ icon: 'lu_truck', title: t('no_suppliers_yet') }) :
+    const body = () => !list.length ? C.empty({ icon: 'lu_truck', compact: true, ghosts: ['row:store', 'row:store'], title: t('no_suppliers_yet'), sub: t('es_sup_msg') }) :
       `<div class="group">${list.map(s => `
         <button class="li" data-sup="${s.id}" style="align-items:flex-start">
           <span class="tile sm">${ic('store', 18)}</span>
@@ -257,7 +264,7 @@
   A.lu_favs = () => {
     const html = () => {
       const favs = L().favs.map(prod).filter(Boolean);
-      const body = !favs.length ? C.empty({ icon: 'star', title: t('no_favorites_yet') }) :
+      const body = !favs.length ? C.empty({ icon: 'star', badge: 'heart', compact: true, ghosts: ['row:star', 'plate'], title: t('no_favorites_yet'), sub: t('es_fav_msg') }) :
         `<div>${favs.map(x => `
           <div class="lu-row">
             ${img(x, 60, 16)}
@@ -285,7 +292,7 @@
   A.lu_cart = () => {
     const html = (busy) => {
       const cart = L().cart;
-      if (!cart.length) return C.sheet({ title: t('my_order'), body: C.empty({ icon: 'bag', title: t('no_new_orders_today') }) });
+      if (!cart.length) return C.sheet({ title: t('my_order'), body: C.empty({ icon: 'bag', badge: 'plus', compact: true, ghosts: ['plate', 'row:utensils'], title: t('no_new_orders_today'), sub: t('es_cart_msg') }) });
       const body = `<div>${cart.map(c => { const x = prod(c.pid); return `
         <div class="lu-row">
           ${img(x, 52, 14)}
@@ -317,7 +324,7 @@
   A.lu_history = () => {
     const hist = L().history;
     let body;
-    if (!hist.length) body = C.empty({ icon: 'history', title: t('no_previous_orders_yet') });
+    if (!hist.length) body = C.empty({ icon: 'history', badge: 'bag', ghosts: ['row:bag', 'row:utensils'], title: t('no_previous_orders_yet'), sub: t('es_hist_msg') });
     else {
       const td = TODAY(), yd = iso(new Date(NOW().getTime() - 864e5));
       const groups = {};

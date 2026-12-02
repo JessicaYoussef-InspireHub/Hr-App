@@ -10,7 +10,7 @@
       to_err_balance: 'Not enough remaining balance for this leave type.',
       to_req_sent: 'Time off request sent for approval', to_deleted: 'Request deleted',
       to_no_bal: 'No leave balances yet', to_no_bal_sub: 'Balances appear here once HR allocates leave to you. You can still tap any day to request time off.',
-      to_hint: 'Tap any day to request time off', to_status: 'Request status', to_types: 'Leave types',
+      to_hint: 'Tap any day to request time off', to_status: 'Request status', to_types: 'Leave types', to_legend: 'Calendar legend', to_swipe: 'Swipe for more', to_pending: 'Pending',
       to_holiday: 'Public holiday', to_weekend: 'Weekend', to_file_added: 'File attached',
       to_casual_server: 'You already used 2 casual days this month. Requests over 2 consecutive casual days need manager approval.',
       to_offline_sub: 'Connect to the internet to load your balances and requests.', to_hours_val: '%1$s hours',
@@ -23,7 +23,7 @@
       to_err_balance: 'الرصيد المتبقي غير كافٍ لهذا النوع من الإجازات.',
       to_req_sent: 'تم إرسال طلب الإجازة للموافقة', to_deleted: 'تم حذف الطلب',
       to_no_bal: 'لا توجد أرصدة إجازات بعد', to_no_bal_sub: 'ستظهر الأرصدة هنا بعد أن تخصص لك الموارد البشرية إجازات. يمكنك الضغط على أي يوم لطلب إجازة.',
-      to_hint: 'اضغط على أي يوم لطلب إجازة', to_status: 'حالة الطلب', to_types: 'أنواع الإجازات',
+      to_hint: 'اضغط على أي يوم لطلب إجازة', to_status: 'حالة الطلب', to_types: 'أنواع الإجازات', to_legend: 'دليل التقويم', to_swipe: 'اسحب للمزيد', to_pending: 'قيد الانتظار',
       to_holiday: 'عطلة رسمية', to_weekend: 'عطلة نهاية الأسبوع', to_file_added: 'تم إرفاق الملف',
       to_casual_server: 'لقد استخدمت يومين عارضين هذا الشهر. الطلبات التي تزيد عن يومين متتاليين تحتاج إلى موافقة المدير.',
       to_offline_sub: 'اتصل بالإنترنت لتحميل أرصدتك وطلباتك.', to_hours_val: '%1$s ساعات',
@@ -114,6 +114,25 @@
     .to-info { border-radius: 16px; padding: 14px 16px; font-size: 13.5px; line-height: 20px; }
     .to-info.ok { background: var(--ok-bg); color: var(--ok); }
     .to-info.warn { background: var(--warn-bg); color: var(--warn); }
+    /* design-system pass: toned balance cards (neutral surface, colour on the number), edge fade, dot marks, collapsible legend */
+    .to-bc { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow-1); }
+    .to-bc::after { content: ""; position: absolute; inset-inline-start: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--tc); }
+    [dir="rtl"] .to-bc::after { border-radius: 3px 0 0 3px; }
+    .to-bc .ic-c { background: color-mix(in srgb, var(--tc) 14%, transparent); color: var(--tc); }
+    .to-bc .v { color: var(--tc); }
+    .to-bc .u { color: var(--tx-3); }
+    .to-bc .of { font-size: 11px; color: var(--tx-3); margin-top: 6px; text-align: start; font-weight: 600; }
+    .to-bal { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+    [dir="rtl"] .to-bal { -webkit-mask-image: linear-gradient(270deg, #000 82%, transparent); mask-image: linear-gradient(270deg, #000 82%, transparent); }
+    .to-cal .cal-d .mk { gap: 3px; align-items: center; }
+    .to-mk { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--tc); flex: none; }
+    .to-mk.pd { background: transparent; box-shadow: inset 0 0 0 1.8px var(--tc); }
+    .to-mk.rf { width: 9px; height: 3px; border-radius: 2px; }
+    .to-lg .to-mk { width: 10px; height: 10px; } .to-lg .to-mk.rf { width: 12px; height: 4px; }
+    .to-legend summary { list-style: none; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .to-legend summary::-webkit-details-marker { display: none; }
+    .to-legend .to-lg-chev { color: var(--tx-3); transition: transform .2s; }
+    .to-legend[open] .to-lg-chev { transform: rotate(180deg); }
     .to-sel { width: 100%; text-align: start; }
     .to-sel .val small { display: block; font-size: 12px; color: var(--pri); font-weight: 600; margin-top: 2px; }
   `);
@@ -123,43 +142,46 @@
     if (p.y == null) { p.y = 2026; p.m = 11; }
     const head = C.appbar({ title: t('time_off_screen') });
     if (S.sim.offline) {
-      return head + `<div class="scroll pad pb-nav">${C.empty({ icon: 'wifioff', title: t('you_are_offline'), sub: t('to_offline_sub'), btn: `<button class="btn p mt20" style="min-width:200px" data-a="to_retry">${ic('refresh', 18)}${t('retry')}</button>` })}</div>`;
+      return head + `<div class="scroll pad pb-nav">${C.empty({ icon: 'wifioff', badge: 'x', soft: true, ghosts: ['sig', 'bar'], title: t('you_are_offline'), sub: t('to_offline_sub'), btn: `<button class="btn p mt20" style="min-width:200px" data-a="to_retry">${ic('refresh', 18)}${t('retry')}</button>` })}</div>`;
     }
     const types = TD().types;
     const bals = S.sim.empty ? [] : types.filter(x => x.alloc);
     const balHtml = bals.length ? `<div class="to-bal">${bals.map(b => {
       const pct = b.orig ? b.rem / b.orig : 0;
-      return `<button class="to-bc" data-a="to_newType" data-p="${b.id}" style="background:color-mix(in srgb, ${b.color} 10%, var(--surface));border-color:color-mix(in srgb, ${b.color} 28%, transparent)">
+      return `<button class="to-bc" data-a="to_newType" data-p="${b.id}" style="--tc:${b.color}">
         <span class="ic-c" style="background:color-mix(in srgb, ${b.color} 18%, transparent);color:${b.color}">${ic(b.unit === 'hours_only' ? 'clock' : 'palm', 16)}</span>
         <div class="nm" style="text-align:start;padding-inline-end:30px">${esc(tn(b))}</div>
         <div class="v" style="color:${b.color};text-align:start">${numTxt(b.rem)}</div>
-        <div class="u" style="color:color-mix(in srgb, ${b.color} 80%, var(--tx));text-align:start">${b.unit === 'day' || b.unit === 'half_day' ? t('days_available') : t('hours_available')}</div>
-        <div class="bar"><i style="width:${Math.round(pct * 100)}%;background:${b.color}"></i></div></button>`;
+        <div class="u" style="text-align:start">${b.unit === 'day' || b.unit === 'half_day' ? t('days_available') : t('hours_available')}</div>
+        <div class="bar"><i style="width:${Math.round(pct * 100)}%;background:${b.color}"></i></div><div class="of num">${numTxt(b.rem)} / ${numTxt(b.orig)}</div></button>`;
     }).join('')}</div>`
-      : `<div class="card muted row gap12" style="align-items:flex-start"><span class="tile">${ic('palm', 22)}</span><div class="f1"><div class="b">${t('to_no_bal')}</div><div class="t-sm mt4" style="line-height:18px">${t('to_no_bal_sub')}</div></div></div>`;
+      : C.empty({ icon: 'palm', badge: 'plus', compact: true, ghosts: ['bar', 'bar'], title: t('to_no_bal'), sub: t('to_no_bal_sub') });
     const hs = holidays();
     const cal = C.calendar({
       y: p.y, m: p.m, navA: 'to_nav', pickA: 'to_pick', weekends: WEEKEND, holidays: hs,
       cell: (k) => hs.has(k) ? { cls: 'hol' } : null,
       mark: (k) => {
         const r = recordsOn(k).all; if (!r.length) return '';
-        const ics = r.slice(0, 2).map(x => `<span style="color:${typeById(x.type).color}">${ic(stIcon(x.state), 11, '', 2.6)}</span>`).join('');
-        return ics + (r.length > 2 ? `<b>+${N(r.length - 2)}</b>` : '');
+        /* status as dot shape, leave type as colour: filled = approved · ring = awaiting · bar = refused */
+        const ics = r.slice(0, 3).map(x => `<i class="to-mk ${x.state === 'validate' ? 'ok' : x.state === 'refuse' ? 'rf' : 'pd'}" style="--tc:${typeById(x.type).color}"></i>`).join('');
+        return ics + (r.length > 3 ? `<b>+${N(r.length - 3)}</b>` : '');
       },
     });
-    const lg = `<div class="to-lg"><span>${ic('checkc', 16, 't-ok', 2)}${t('valid')}</span><span>${ic('clock', 16, '', 2)}${t('confirmed')}</span><span>${ic('minuscircle', 16, 't-err', 2)}${t('refused')}</span></div>`;
+    const lg = `<div class="to-lg"><span><i class="to-mk ok" style="--tc:var(--tx-2)"></i>${t('valid')}</span><span><i class="to-mk pd" style="--tc:var(--tx-2)"></i>${t('confirmed')}</span><span><i class="to-mk rf" style="--tc:var(--tx-2)"></i>${t('refused')}</span></div>`;
     const lt = `<div class="to-lg">${types.map(x => `<span><i class="dot" style="background:${x.color};width:11px;height:11px"></i>${esc(tn(x))}</span>`).join('')}<span><i class="dot" style="background:var(--warn-bg);border:1.5px solid var(--warn);width:11px;height:11px"></i>${t('to_holiday')}</span><span><i class="dot" style="background:var(--weekend);border:1.5px solid var(--line);width:11px;height:11px"></i>${t('to_weekend')}</span></div>`;
     return head + `<div class="scroll pad pb-nav">
-      <div class="sec-h" style="margin-top:6px"><div class="h3">${t('to_balances')}</div></div>
+      <div class="sec-h" style="margin-top:6px"><div class="h3">${t('to_balances')}</div>${bals.length > 2 ? `<span class="t-xs row gap4">${t('to_swipe')}${ic('chevR', 14, 'chev-flip')}</span>` : ''}</div>
       ${balHtml}
       <div class="card to-cal mt16">${cal}
         <div class="row gap8 mt12 t-sm" style="justify-content:center">${ic('info', 15, 't-pri')}${t('to_hint')}</div></div>
-      <div class="card flat mt12"><div class="t-xs b" style="margin-bottom:10px">${t('to_status')}</div>${lg}
-        <div class="divider"></div><div class="t-xs b" style="margin-bottom:10px">${t('to_types')}</div>${lt}</div>
+      <details class="card flat mt12 to-legend" ${P().lg ? 'open' : ''}><summary data-a="to_lg"><span class="tile sm">${ic('info', 16)}</span><span class="f1 b">${t('to_legend')}</span>${ic('chevD', 18, 'to-lg-chev')}</summary>
+        <div class="ds-sec mt12" style="margin-bottom:10px">${t('to_status')}</div>${lg}
+        <div class="divider"></div><div class="ds-sec" style="margin-bottom:10px">${t('to_types')}</div>${lt}</details>
     </div>`;
   }
 
   A.to_retry = async () => { await UI.loading(800); refresh(); };
+  A.to_lg = () => { const p = P(); p.lg = !p.lg; save(); };
   A.to_nav = (el, d) => { const p = P(); p.m += +d; if (p.m < 0) { p.m = 11; p.y--; } if (p.m > 11) { p.m = 0; p.y++; } save(); refresh(); };
   A.to_pick = (el, k) => { if (recordsOn(k).all.length) daySheet(k); else openRequest(k); };
   A.to_newType = (el, id) => openRequest(TODAY() < '2026-12-02' ? '2026-12-02' : TODAY(), +id);
