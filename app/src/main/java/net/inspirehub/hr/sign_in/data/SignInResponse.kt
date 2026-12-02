@@ -48,7 +48,8 @@ data class EmployeeData(
     val is_active: Boolean,
     val employee_token: String,
     val token_expiry: String,
-    val birthday: String
+    /** Not every server sends this; it is only shown on the profile screen. */
+    val birthday: String?
 )
 
 @Serializable
