@@ -99,7 +99,6 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.LocationOff
-import androidx.compose.material.icons.filled.ShareLocation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -163,7 +162,6 @@ fun CheckInOutScreen(
     var isDialogLoading by remember { mutableStateOf(false) }
     val lastCheckIn by viewModel.lastCheckIn.collectAsState()
     val lastCheckOut by viewModel.lastCheckOut.collectAsState()
-
     val coroutineScope = rememberCoroutineScope()
     var offlineMessage by remember { mutableStateOf("") }
     var showInternetRequiredDialog by remember { mutableStateOf(false) }
