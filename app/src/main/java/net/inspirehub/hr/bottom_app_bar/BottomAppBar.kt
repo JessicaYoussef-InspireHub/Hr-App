@@ -15,12 +15,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
+import net.inspirehub.hr.profile.components.EmployeeImage
+import net.inspirehub.hr.profile.data.rememberEmployeeImage
 
 @Composable
 fun BottomBar(
@@ -32,6 +35,7 @@ fun BottomBar(
     val colors = appColors()
     val itemColor = colors.onBackgroundColor
     val selectedColor = colors.tertiaryColor
+    val employeeImage = rememberEmployeeImage()
 
     Column {
         Box(
@@ -118,12 +122,22 @@ fun BottomBar(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
+                        // Photo from the Employee Profile API, inset so the selected/unselected
+                        // circle color still shows as a ring; person icon when there is none.
+                        EmployeeImage(
+                            imageBytes = employeeImage,
                             contentDescription = stringResource(R.string.profile),
-                            tint = colors.onSecondaryColor,
-                            modifier = Modifier.size(29.dp)
-                        )
+                            modifier = Modifier
+                                .padding(7.dp)
+                                .clip(CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = stringResource(R.string.profile),
+                                tint = colors.onSecondaryColor,
+                                modifier = Modifier.size(29.dp)
+                            )
+                        }
                     }
                 }
 

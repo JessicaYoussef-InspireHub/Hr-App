@@ -26,6 +26,8 @@ import net.inspirehub.hr.MyDivider
 import net.inspirehub.hr.R
 import net.inspirehub.hr.SharedPrefManager
 import net.inspirehub.hr.appColors
+import net.inspirehub.hr.profile.components.EmployeeImage
+import net.inspirehub.hr.profile.data.rememberEmployeeImage
 
 @Composable
 fun ProfileDrawer(
@@ -39,6 +41,7 @@ fun ProfileDrawer(
     val employeeEmail = sharedPref.getLoginEmail() ?: ".."
     val employeeFullName = sharedPref.getEmployeeName() ?: "User"
     val employeeFirstName = employeeFullName.split(" ").firstOrNull() ?: employeeFullName
+    val employeeImage = rememberEmployeeImage()
 
     Row(
         modifier = Modifier
@@ -71,12 +74,21 @@ fun ProfileDrawer(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                GeneralIcon(
-                    imageVector = Icons.Default.Person,
+                // Photo from the Employee Profile API; keeps the person icon when there is none.
+                EmployeeImage(
+                    imageBytes = employeeImage,
                     contentDescription = stringResource(R.string.employee),
-                    tint = colors.tertiaryColor,
-                    modifier = Modifier.fillMaxSize()
-                )
+                    modifier = Modifier
+                        .padding(3.dp)
+                        .clip(CircleShape)
+                ) {
+                    GeneralIcon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = stringResource(R.string.employee),
+                        tint = colors.tertiaryColor,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(20.dp))

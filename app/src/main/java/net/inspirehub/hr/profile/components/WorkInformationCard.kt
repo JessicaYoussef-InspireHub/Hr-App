@@ -2,72 +2,52 @@ package net.inspirehub.hr.profile.components
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Business
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.SupervisorAccount
 import androidx.compose.material.icons.filled.WorkOutline
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import net.inspirehub.hr.MyDivider
-import net.inspirehub.hr.SharedPrefManager
-import net.inspirehub.hr.appColors
 import androidx.compose.ui.res.stringResource
 import net.inspirehub.hr.R
-import net.inspirehub.hr.profile.data.loadProfileFromPrefs
+import net.inspirehub.hr.SharedPrefManager
+import net.inspirehub.hr.profile.data.EmployeeProfile
+import java.util.Locale
 
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun WorkInformationCard(
-    title: String
+    title: String,
+    profile: EmployeeProfile
 ) {
-    val colors = appColors()
     val context = LocalContext.current
-    val profile = remember { loadProfileFromPrefs(SharedPrefManager(context)) }
+    val currentLanguage = remember { SharedPrefManager(context).getLanguage() }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.inverseSurface)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Text(
-                text = title,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = colors.onBackgroundColor
-            )
-            SectionCardItem(
-                icon = Icons.Default.Business,
-                label = stringResource(R.string.department),
-                value = profile.department
-            )
-
-            MyDivider(
-                color = colors.onBackgroundColor.copy(alpha = 0.08f),
-                thickness = 1
-            )
-
-            SectionCardItem(
-                icon = Icons.Default.WorkOutline,
-                label = stringResource(R.string.company),
-                value = profile.company
+    val fields = listOfNotNull(
+        profile.jobPosition?.let { ProfileField(Icons.Default.WorkOutline, stringResource(R.string.job_position), it.name) },
+        profile.department?.let { ProfileField(Icons.Default.AccountTree, stringResource(R.string.department), it.name) },
+        profile.manager?.let { ProfileField(Icons.Default.SupervisorAccount, stringResource(R.string.manager), it.name) },
+        profile.coach?.let { ProfileField(Icons.Default.School, stringResource(R.string.coach), it.name) },
+        profile.company?.let { ProfileField(Icons.Default.Business, stringResource(R.string.company), it.name) },
+        profile.employeeType?.let { ProfileField(Icons.Default.Category, stringResource(R.string.employee_type), it.label) },
+        profile.badgeId?.let { ProfileField(Icons.Default.Badge, stringResource(R.string.badge_id), it) },
+        profile.joiningDate?.let {
+            ProfileField(
+                Icons.Default.Event,
+                stringResource(R.string.joining_date),
+                formatBirthday(raw = it, locale = Locale.forLanguageTag(currentLanguage))
             )
         }
+    )
+
+    ProfileSectionCard(title = title) {
+        ProfileFieldList(fields = fields)
     }
 }

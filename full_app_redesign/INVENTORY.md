@@ -5,7 +5,7 @@ Source: `app/src/main/java/net/inspirehub/hr` (~41k lines, 270 Kotlin files) + `
 ## Start-up & navigation
 - **Splash** [Splash] — animated logo; in-app update dialog (Update / Later). Start destination rules: notification-open → Sign in / Protection / Notifications; token+fingerprint → Fingerprint; token+PIN → Enter PIN; protection skipped → Home; no token → Sign in; first run → Scan QR.
 - **Session expired** → Sign in (stack cleared). **Logout** (drawer & settings) → Sign in.
-- **Bottom bar** (Home · Time Off · Profile centre button · Notifications · Attendance). **App bar** (back, centred title, menu). **Drawer** (opens from end side): header (logo, app name, welcome), profile row → Profile, items Home / Time Off / Attendance History / Deduction / Expenses / Lunch / Notifications / Settings, footer version + Logout (confirm dialog).
+- **Bottom bar** (Home · Time Off · Profile centre button — shows the employee photo once the Profile API has returned one, otherwise the default · Notifications · Attendance). **App bar** (back, centred title, menu). **Drawer** (opens from end side): header (logo, app name, welcome), profile row (employee photo shared from the Profile screen, else default avatar) → Profile, items Home / Time Off / Attendance History / Deduction / Expenses / Lunch / Notifications / Settings, footer version + Logout (confirm dialog).
 
 ## Onboarding & protection
 - **Scan QR** [ScanQr] — camera scan (portrait capture) or manual company info + Next; invalid-input error dialog; back exits.
@@ -37,7 +37,7 @@ Search, supplier filter sheet (select all, apply/discard), favourites sheet (add
 Permission dialog (Android 13+), loading, grouped by Today / Yesterday / date, approved vs other icon, time, "new" dot until the screen is left, empty state. Read-only (no delete/mark actions in the app).
 
 ## Profile [Profile]
-Header (initials avatar, name, job title), Personal information (email, birthday), Work information (department, company), Work locations (name, address) / no locations.
+Data from the Employee Profile API (`POST /api/employee_profile` with `employee_token`, read from `result.profile`); loading, error (Retry) and empty states. Header (Base64 photo or initials fallback, name, job title, department + badge chips), Personal information (Contact: work/private email & phones · Personal details: gender, marital status, nationality, birthday, place of birth), Work information (job position, department, manager, coach, company, employee type, badge ID, joining date), Work locations (every `allowed_locations` entry, numbered: name, street/zip/city/country, allowed distance) / no locations. Odoo `false` values are never shown — the row is hidden.
 
 ## Settings [Settings]
 General: Change company (confirm → Scan QR), Language (inline list: Arabic, Saudi Arabic, English), Dark mode. Security: Change protection method (confirm → re-verify fingerprint / PIN → Protection). Reminders: Check-in / Check-out reminder switches with explanation → background-location → battery-optimisation dialog chain, battery warning row, Hide auto notification. Account: Refresh configurations, Logout (confirm).

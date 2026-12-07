@@ -25,34 +25,193 @@
     },
   });
 
-  Object.defineProperty(window, 'PROFILE', {
-    get: () => ({
-      name: t('mo_profile_name'), email: S.session.email || 'ahmed.hassan@inspirehub.net', jobTitle: t('mo_job'), department: t('mo_dept'), company: t('mo_company'), birthday: '1992-04-14',
-      locations: [{ name: t('mo_loc1'), address: t('mo_loc1a'), allowed: 150 }, { name: t('mo_loc2'), address: t('mo_loc2a'), allowed: 200 }],
-    }),
+  /* Profile — copy & sample data shaped like the Employee Profile API (POST /api/employee_profile { employee_token }).
+     Visualization only: the Android app renders the live `result.profile`. */
+  addStrings({
+    en: {
+      contact_information: 'Contact Information', personal_details: 'Personal Details', work_email: 'Work Email', work_phone: 'Work Phone',
+      mobile_phone: 'Mobile Phone', private_email: 'Private Email', private_phone: 'Private Phone', gender: 'Gender', marital_status: 'Marital Status',
+      nationality: 'Nationality', place_of_birth: 'Place of Birth', job_position: 'Job Position', manager: 'Manager', coach: 'Coach',
+      employee_type: 'Employee Type', badge_id: 'Badge ID', joining_date: 'Joining Date', no_information_available: 'No information available',
+      profile_load_failed: 'Couldn’t load your profile', profile_load_failed_message: 'Please check your internet connection and try again.',
+      allowed_distance_m: 'Allowed distance: %1$d m',
+      mo_pos: 'HR Specialist', mo_mgr: 'Sara Al-Qahtani', mo_coach: 'Khalid Al-Harbi', mo_male: 'Male', mo_married: 'Married',
+      mo_nat: 'Saudi Arabia', mo_pob: 'Riyadh', mo_emp_type: 'Employee',
+      mo_loc3: 'Dammam Office', mo_riy: 'Riyadh', mo_jed: 'Jeddah', mo_dam: 'Dammam',
+      mo_st1: 'King Fahd Rd, Al Olaya', mo_st2: 'Prince Sultan St, Al Zahraa', mo_st3: 'King Saud St, Al Faisaliyah',
+    },
+    ar: {
+      contact_information: 'معلومات الاتصال', personal_details: 'البيانات الشخصية', work_email: 'البريد الإلكتروني للعمل', work_phone: 'هاتف العمل',
+      mobile_phone: 'الهاتف المحمول', private_email: 'البريد الإلكتروني الشخصي', private_phone: 'الهاتف الشخصي', gender: 'الجنس', marital_status: 'الحالة الاجتماعية',
+      nationality: 'الجنسية', place_of_birth: 'مكان الميلاد', job_position: 'المنصب الوظيفي', manager: 'المدير', coach: 'المرشد',
+      employee_type: 'نوع الموظف', badge_id: 'رقم بطاقة الموظف', joining_date: 'تاريخ الالتحاق', no_information_available: 'لا توجد معلومات متاحة',
+      profile_load_failed: 'تعذّر تحميل ملفك الشخصي', profile_load_failed_message: 'يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.',
+      allowed_distance_m: 'المسافة المسموحة: %1$d م',
+      mo_pos: 'أخصائي موارد بشرية', mo_mgr: 'سارة القحطاني', mo_coach: 'خالد الحربي', mo_male: 'ذكر', mo_married: 'متزوج',
+      mo_nat: 'المملكة العربية السعودية', mo_pob: 'الرياض', mo_emp_type: 'موظف',
+      mo_loc3: 'مكتب الدمام', mo_riy: 'الرياض', mo_jed: 'جدة', mo_dam: 'الدمام',
+      mo_st1: 'طريق الملك فهد، العليا', mo_st2: 'شارع الأمير سلطان، الزهراء', mo_st3: 'شارع الملك سعود، الفيصلية',
+    },
+    sa: {
+      contact_information: 'معلومات التواصل', work_email: 'إيميل العمل', mobile_phone: 'الجوال', private_email: 'الإيميل الشخصي', private_phone: 'الجوال الشخصي',
+      job_position: 'المسمى الوظيفي', manager: 'المدير المباشر', joining_date: 'تاريخ المباشرة', no_information_available: 'ما فيه معلومات متاحة',
+      profile_load_failed: 'ما قدرنا نحمّل ملفك الشخصي', profile_load_failed_message: 'تأكد من اتصالك بالإنترنت وحاول مرة ثانية.',
+    },
   });
+
+  /* Illustrative portrait, Base64-encoded exactly like the API's `image` field (Odoo may also send an SVG placeholder). */
+  const SAMPLE_IMAGE_B64 = btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3ECE1"/><stop offset="1" stop-color="#C9D8C6"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><path d="M18 120c3-24 20-36 42-36s39 12 42 36z" fill="#4B644A"/><path d="M52 80h16v12a8 8 0 0 1-16 0z" fill="#B98563"/><circle cx="60" cy="56" r="22" fill="#C99673"/><path d="M37 54c0-16 10-25 23-25s23 8 23 23c-6-7-14-10-23-10s-17 4-23 12z" fill="#2E2622"/><path d="M42 66c4 10 10 14 18 14s14-4 18-14c-2 10-8 18-18 18s-16-8-18-18z" fill="#2E2622" opacity=".85"/></svg>');
+
+  /* API-shaped sample. `false` values are deliberate: they are what Odoo returns for empty fields. */
+  Object.defineProperty(window, 'PROFILE', {
+    get: () => {
+      const sparse = !!S.sim.empty;
+      return {
+        id: 7,
+        name: t('mo_profile_name'),
+        image: sparse ? false : SAMPLE_IMAGE_B64,
+        job_title: t('mo_job'),
+        work_email: S.session.email || 'ahmed.hassan@inspirehub.net',
+        work_phone: sparse ? false : '+966 11 456 7890',
+        mobile_phone: false,
+        private_email: sparse ? false : 'ahmed.hassan@example.com',
+        private_phone: sparse ? false : '+966 55 123 4567',
+        birthday: '1992-04-14',
+        place_of_birth: sparse ? false : t('mo_pob'),
+        gender: { code: 'male', label: t('mo_male') },
+        marital: sparse ? { code: false, label: false } : { code: 'married', label: t('mo_married') },
+        nationality: { id: 194, name: t('mo_nat') },
+        job_position: { id: 12, name: t('mo_pos') },
+        department: { id: 4, name: t('mo_dept') },
+        manager: { id: 9, name: t('mo_mgr') },
+        coach: sparse ? false : { id: 15, name: t('mo_coach') },
+        company: { id: 1, name: t('mo_company') },
+        employee_type: { code: 'employee', label: t('mo_emp_type') },
+        badge_id: sparse ? false : '100234',
+        joining_date: '2021-03-01',
+        work_location: false,
+        allowed_locations: sparse ? [] : [
+          { name: t('mo_loc1'), address: { id: 1, street: t('mo_st1'), city: t('mo_riy'), zip: '12214', country: t('mo_nat'), latitude: 24.7136, longitude: 46.6753, allowed_distance: 150 } },
+          { name: t('mo_loc2'), address: { id: 2, street: t('mo_st2'), city: t('mo_jed'), zip: '23424', country: t('mo_nat'), latitude: 21.5433, longitude: 39.1728, allowed_distance: 200 } },
+          { name: t('mo_loc3'), address: { id: 3, street: t('mo_st3'), city: t('mo_dam'), zip: false, country: t('mo_nat'), latitude: 26.4207, longitude: 50.0888, allowed_distance: 100 } },
+        ],
+      };
+    },
+  });
+
+  /* Odoo-safe readers — same rules as ProfileData.kt: false / null / "" / "false" → no value. */
+  const ov = (v) => { if (v === false || v === true || v == null) return null; const s = String(v).trim(); return s && !/^(false|null)$/i.test(s) ? s : null; };
+  const oref = (v) => (Array.isArray(v) ? ov(v[1]) : v && typeof v === 'object' ? ov(v.name) : ov(v));
+  const osel = (v) => (v && typeof v === 'object' ? ov(v.label) || ov(v.code) : ov(v));
+  const oimg = (b64) => {
+    const raw = ov(b64); if (!raw) return null;
+    const data = raw.includes('base64,') ? raw.split('base64,')[1] : raw;
+    let head = ''; try { head = atob(data.slice(0, 64)).trimStart(); } catch (e) { return null; }
+    const mime = head.startsWith('<') ? 'image/svg+xml' : data.startsWith('iVBOR') ? 'image/png' : 'image/jpeg';
+    return `data:${mime};base64,${data}`;
+  };
+
+  /* Shared employee photo, like EmployeeImageStore.kt: the Profile screen fills it from the API
+     response and the Drawer and Bottom Bar only read it (no extra request). Null → default. */
+  let sharedProfileImg = null;
+  window.profileImageSrc = () => sharedProfileImg;
 
   /* ---------------- Profile ---------------- */
   Screens.Profile = {
     group: 'Account', label: 'My Profile', bnav: 'profile',
-    render: () => {
+    render: (p) => {
+      const head = C.appbar({ title: t('my_profile') });
+
+      /* Loading — skeleton in the shape of the screen */
+      if (p.loading !== false) {
+        return `${head}<div class="scroll pad pb-nav"><div class="col gap16">${[236, 300, 340, 220].map(h => `<div class="skel" style="height:${h}px;border-radius:20px"></div>`).join('')}</div></div>`;
+      }
+      /* Error — request failed (simulate with Network › Offline) */
+      if (S.sim.offline) {
+        return `${head}<div class="scroll pad pb-nav">${C.empty({ icon: 'user', badge: 'x', soft: true, ghosts: ['row:user', 'sig'], title: t('profile_load_failed'), sub: t('profile_load_failed_message'), btn: `<button class="btn p mt20" style="min-width:200px" data-a="pf_retry">${ic('refresh', 18)}${t('retry')}</button>` })}</div>`;
+      }
+
       const P = PROFILE;
-      const row = (icon, lbl, val) => `<div class="li"><span class="tile sm">${ic(icon, 18)}</span><span class="lbl"><small style="margin:0 0 2px">${lbl}</small>${val}</span></div>`;
-      return `${C.appbar({ title: t('my_profile') })}<div class="scroll pad pb-nav">
-        <div class="hero t-c" style="padding:26px 20px 22px">
-          <div class="avatar" style="width:84px;height:84px;font-size:28px;margin:0 auto;background:#fff;color:#3B5039;box-shadow:0 0 0 5px rgba(255,255,255,.22),0 0 0 11px rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.18)">${userInitials()}</div>
-          <div class="h2 mt12" style="color:#fff">${esc(P.name)}</div><div class="t-sub mt4">${esc(P.jobTitle)}</div>
-          <div class="row gap8 mt16" style="justify-content:center"><span class="pchip">${ic('building', 14)}${esc(P.department)}</span><span class="pchip">${ic('pin', 14)}${t('mo_location_count', P.locations.length)}</span></div>
+      sharedProfileImg = oimg(P.image);
+      const name = ov(P.name) || '', jobTitle = ov(P.job_title) || oref(P.job_position), img = oimg(P.image);
+      const dept = oref(P.department), badge = ov(P.badge_id);
+      const initials = name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+
+      /* Only rows with a real value are rendered — a literal "false" never reaches the UI */
+      const field = (icon, label, value) => (value ? { icon, label, value } : null);
+      const rows = (list) => list.length
+        ? list.map(f => `<div class="pf-row"><span class="tile sm">${ic(f.icon, 18)}</span><span class="pf-kv"><small>${f.label}</small><b>${esc(f.value)}</b></span></div>`).join('')
+        : `<p class="pf-none">${t('no_information_available')}</p>`;
+      const date = (v) => (ov(v) ? fmtDate(ov(v)) : null);
+
+      const contact = [
+        field('mail', t('work_email'), ov(P.work_email)),
+        field('phone', t('work_phone'), ov(P.work_phone)),
+        field('smartphone', t('mobile_phone'), ov(P.mobile_phone)),
+        field('send', t('private_email'), ov(P.private_email)),
+        field('phone', t('private_phone'), ov(P.private_phone)),
+      ].filter(Boolean);
+      const personal = [
+        field('user', t('gender'), osel(P.gender)),
+        field('heart', t('marital_status'), osel(P.marital)),
+        field('globe', t('nationality'), oref(P.nationality)),
+        field('sparkles', t('birthday'), date(P.birthday)),
+        field('pin', t('place_of_birth'), ov(P.place_of_birth)),
+      ].filter(Boolean);
+      const work = [
+        field('briefcase', t('job_position'), oref(P.job_position)),
+        field('layers', t('department'), oref(P.department)),
+        field('users', t('manager'), oref(P.manager)),
+        field('star', t('coach'), oref(P.coach)),
+        field('building', t('company'), oref(P.company)),
+        field('tag', t('employee_type'), osel(P.employee_type)),
+        field('idcard', t('badge_id'), ov(P.badge_id)),
+        field('calendar', t('joining_date'), date(P.joining_date)),
+      ].filter(Boolean);
+
+      const locs = (Array.isArray(P.allowed_locations) ? P.allowed_locations : []).filter(l => l && typeof l === 'object' && (ov(l.name) || (l.address && typeof l.address === 'object')));
+      const locItem = (l, i) => {
+        const a = l.address && typeof l.address === 'object' ? l.address : {};
+        const line = [ov(a.street), [ov(a.zip), ov(a.city)].filter(Boolean).join(' '), oref(a.country)].filter(Boolean).join(isAr() ? '، ' : ', ');
+        const dist = Math.round(Number(ov(a.allowed_distance)) || 0);
+        return `<div class="pf-loc">
+          <span class="tile sm pf-loc-i">${ic('pin', 18)}<em class="num">${N(i + 1)}</em></span>
+          <span class="f1" style="min-width:0"><b class="pf-loc-n">${esc(ov(l.name) || ov(a.city) || ov(a.street) || '-')}</b>
+            ${line ? `<span class="pf-loc-a">${esc(line)}</span>` : ''}
+            ${dist > 0 ? `<span class="pf-dist">${ic('nav', 12)}${t('allowed_distance_m', dist)}</span>` : ''}</span>
+        </div>`;
+      };
+
+      return `${head}<div class="scroll pad pb-nav pf">
+        <div class="pf-hero t-c">
+          <div class="pf-av">${img ? `<img src="${img}" alt="${esc(name)}">` : `<span>${esc(initials)}</span>`}</div>
+          ${name ? `<div class="pf-name">${esc(name)}</div>` : ''}
+          ${jobTitle ? `<div class="pf-job">${esc(jobTitle)}</div>` : ''}
+          ${dept || badge ? `<div class="pf-chips">${dept ? `<span class="pf-chip">${ic('layers', 14)}<span>${esc(dept)}</span></span>` : ''}${badge ? `<span class="pf-chip num">${ic('idcard', 14)}<span>${esc(badge)}</span></span>` : ''}</div>` : ''}
         </div>
-        <div class="eyebrow">${t('personal_information')}</div>
-        <div class="group">${row('mail', t('email_address'), esc(P.email))}${row('sparkles', t('birthday'), fmtDate(P.birthday))}</div>
-        <div class="eyebrow">${t('work_information')}</div>
-        <div class="group">${row('building', t('department'), esc(P.department))}${row('briefcase', t('company'), esc(P.company))}</div>
-        <div class="eyebrow">${t('work_locations')}</div>
-        ${S.sim.empty ? C.empty({ icon: 'building', badge: 'pin', compact: true, ghosts: ['row:pin', 'row:pin'], title: t('no_work_locations'), sub: t('es_loc_msg') }) : `<div class="group">${P.locations.map(l => `<div class="li"><span class="tile sm">${ic('pin', 18)}</span><span class="lbl">${esc(l.name)}<small>${esc(l.address)}</small></span><span class="badge neu num">${N(l.allowed)} m</span></div>`).join('')}</div>`}
+
+        <section class="pf-card">
+          <h3>${t('personal_information')}</h3>
+          ${contact.length || personal.length ? `
+            ${contact.length ? `<div class="pf-sub">${t('contact_information')}</div>${rows(contact)}` : ''}
+            ${contact.length && personal.length ? '<hr class="pf-hr">' : ''}
+            ${personal.length ? `<div class="pf-sub">${t('personal_details')}</div>${rows(personal)}` : ''}` : rows([])}
+        </section>
+
+        <section class="pf-card">
+          <h3>${t('work_information')}</h3>
+          ${rows(work)}
+        </section>
+
+        <section class="pf-card">
+          <h3>${t('work_locations')}</h3>
+          ${locs.length ? `<div class="pf-locs">${locs.map(locItem).join('')}</div>` : C.empty({ icon: 'building', badge: 'pin', compact: true, ghosts: ['row:pin', 'row:pin'], title: t('no_work_locations'), sub: t('es_loc_msg') })}
+        </section>
       </div>`;
     },
+    mount(el, p) { if (p.loading === undefined) { p.loading = true; setTimeout(() => { p.loading = false; if (curRoute() === 'Profile') refresh(); }, 650); } },
   };
+  A.pf_retry = () => { const c = S.stack[S.stack.length - 1]; if (c && c.name === 'Profile') { c.p.loading = undefined; refresh(); } };
 
   /* ---------------- Notifications ---------------- */
   const T0 = new Date(2026, 11, 1, 9, 41).getTime(), HR = 3600000;
@@ -290,5 +449,41 @@
   .lang-list { background: var(--muted-bg); padding: 4px 8px; border-bottom: 1px solid var(--line-2); }
   .lang-opt { border-radius: 12px; border-bottom: 0 !important; min-height: 50px; padding: 8px 12px 8px 20px; }
   .flag { font-size: 22px; }
+
+  /* ---------- Profile (Employee Profile API) — mirrors profile/components/*.kt ---------- */
+  .pf > * + * { margin-top: 16px; }
+  .pf-hero { position: relative; overflow: hidden; border-radius: 16px; padding: 26px 20px 22px; color: #fff; background: var(--pri-grad); box-shadow: var(--shadow-pri); }
+  .pf-hero::after { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); inset-inline-end: -110px; top: -120px; pointer-events: none; }
+  .pf-av { position: relative; z-index: 1; width: 100px; height: 100px; margin: 0 auto; padding: 5px; border-radius: 50%; background: rgba(255,255,255,.22); }
+  .pf-av > img, .pf-av > span { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; object-fit: cover; background: #fff; color: #3B5039; font-size: 30px; font-weight: 800; }
+  .pf-name { position: relative; margin-top: 14px; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -.2px; }
+  .pf-job { position: relative; margin-top: 4px; font-size: 14px; opacity: .85; }
+  .pf-chips { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+  .pf-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 30px; padding: 0 12px; border-radius: 15px; background: rgba(255,255,255,.14); font-size: 12px; font-weight: 600; }
+  .pf-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pf-card { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 16px; background: var(--field); border: 1px solid var(--line-2); }
+  .pf-card h3 { margin: 0; font-size: 16px; font-weight: 700; }
+  .pf-sub { margin-bottom: -2px; font-size: 12px; font-weight: 600; color: var(--pri); }
+  .pf-row { display: flex; align-items: center; gap: 12px; }
+  .pf-row + .pf-row { padding-top: 14px; border-top: 1px solid var(--line); }
+  .pf-kv { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .pf-kv small { font-size: 12px; color: var(--tx-2); }
+  .pf-kv b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+  .pf-hr { margin: 2px 0; border: 0; border-top: 1px solid var(--line); }
+  .pf-none { margin: 0; font-size: 13px; color: var(--tx-2); }
+  .pf-locs { display: flex; flex-direction: column; gap: 10px; }
+  .pf-loc { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+  .pf-loc-i { position: relative; }
+  .pf-loc-i em { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: var(--pri); color: var(--on-pri); font-style: normal; font-size: 10px; font-weight: 800; box-shadow: 0 0 0 2px var(--surface); }
+  .pf-loc-n { display: block; font-size: 14px; font-weight: 600; }
+  .pf-loc-a { display: block; margin-top: 3px; font-size: 12.5px; line-height: 17px; color: var(--tx-2); }
+  .pf-dist { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--pri-soft); color: var(--pri); font-size: 11.5px; font-weight: 700; }
+  .pf .es { margin: 0; }
+  /* Dark: lime header with near-black text — same as HeaderCard (tertiary background, onSecondary content) */
+  :root[data-theme="dark"] .pf-hero { background: linear-gradient(150deg, color-mix(in srgb, #B7F73E 88%, #fff) 0%, #B7F73E 48%, color-mix(in srgb, #B7F73E 82%, #000) 100%); color: var(--on-pri); border: 0; box-shadow: none; }
+  :root[data-theme="dark"] .pf-hero::after { border-color: rgba(0,0,0,.10); }
+  :root[data-theme="dark"] .pf-av { background: rgba(14,26,13,.18); }
+  :root[data-theme="dark"] .pf-av > img, :root[data-theme="dark"] .pf-av > span { background: var(--on-pri); color: #B7F73E; }
+  :root[data-theme="dark"] .pf-chip { background: rgba(14,26,13,.12); }
   `);
 })();

@@ -380,10 +380,11 @@ window.addEventListener('error', (e) => { document.body && document.body.setAttr
   C.bnav = function (active) {
     const it = (k, icon, label, route) => `<button class="${active === k ? 'on' : ''}" data-go="${route}" data-gopt='{"singleTop":true}'><span class="pill">${ic(icon, 22)}</span>${label}</button>`;
     const unread = window.unreadCount ? unreadCount() : 0;
+    const bnImg = window.profileImageSrc ? profileImageSrc() : null;   // photo shared by the Profile screen
     return `<nav class="bnav">
       ${it('home', 'home', t('home'), 'Home')}
       ${it('timeoff', 'palm', t('time_off'), 'TimeOff')}
-      <button class="bn-center ${active === 'profile' ? 'on' : ''}" data-go="Profile" data-gopt='{"singleTop":true}' aria-label="${t('profile')}"><span>${window.userInitials ? userInitials() : ic('user', 24)}</span></button>
+      <button class="bn-center ${active === 'profile' ? 'on' : ''}" data-go="Profile" data-gopt='{"singleTop":true}' aria-label="${t('profile')}">${bnImg ? `<img class="bn-img" src="${bnImg}" alt="">` : `<span>${window.userInitials ? userInitials() : ic('user', 24)}</span>`}</button>
       ${it('notif', 'bell', t('notification'), 'Notifications').replace('</span>', unread ? `</span>` : '</span>')}
       ${it('attend', 'clock', t('attend'), 'Attendance')}
     </nav>`;
@@ -401,7 +402,7 @@ window.addEventListener('error', (e) => { document.body && document.body.setAttr
       <div class="dr-head">
         <div class="row sb"><div class="row gap10"><div class="dr-logo">${ic('sparkles', 22)}</div><div><div class="b" style="font-size:17px">${t('app_name')}</div><div class="t-xs" style="color:rgba(255,255,255,.75)">${t('welcome')} ${esc(firstName())}</div></div></div>
         <button class="iconbtn glass" data-a="closeTop">${ic('x', 18)}</button></div>
-        <button class="dr-prof" data-a="drawerGo" data-p="Profile"><div class="avatar" style="width:48px;height:48px;font-size:17px;background:#fff;color:#3B5039">${userInitials()}</div><div class="f1" style="text-align:start"><div class="b">${esc(firstName())}</div><div class="t-xs" style="color:rgba(255,255,255,.75)">${esc(S.session.email || '..')}</div></div>${ic('chevR', 18, 'flip')}</button>
+        <button class="dr-prof" data-a="drawerGo" data-p="Profile"><div class="avatar" style="width:48px;height:48px;font-size:17px;background:#fff;color:#3B5039">${window.profileImageSrc && profileImageSrc() ? `<img src="${profileImageSrc()}" alt="" style="width:100%;height:100%;object-fit:cover">` : userInitials()}</div><div class="f1" style="text-align:start"><div class="b">${esc(firstName())}</div><div class="t-xs" style="color:rgba(255,255,255,.75)">${esc(S.session.email || '..')}</div></div>${ic('chevR', 18, 'flip')}</button>
       </div>
       <div class="dr-list scroll">${items.map(([k, icn, rt]) => `<button class="dr-it ${r === rt ? 'on' : ''}" data-a="drawerGo" data-p="${rt}"><span class="tile sm">${ic(icn, 19)}</span><span class="f1">${t(k)}</span>${rt === 'Notifications' && unreadCount() ? `<span class="badge pri">${N(unreadCount())}</span>` : ''}</button>`).join('')}</div>
       <div class="dr-foot"><span class="row gap6 t-xs">${ic('info', 15)}${t('version')} ${N('3.8.0 (48)')}</span><button class="row gap6 t-err b" style="font-size:13.5px" data-a="askLogout">${ic('logout', 17, 'flip')}${t('logout')}</button></div>
