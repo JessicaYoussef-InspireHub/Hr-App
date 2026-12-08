@@ -85,9 +85,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.ui.layout.ContentScale
 import net.inspirehub.hr.InfoIcon
@@ -96,7 +94,9 @@ import net.inspirehub.hr.check_in_out.data.hasForegroundLocationPermission
 import net.inspirehub.hr.settings.data.AttendanceReminderPowerSettings
 import android.content.IntentFilter
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.ui.Alignment
@@ -116,6 +116,7 @@ import net.inspirehub.hr.check_in_out.components.WeeklyAttendance
 import net.inspirehub.hr.check_in_out.components.AttendanceStatusCard
 import net.inspirehub.hr.check_in_out.components.AttendanceSummaryCard
 import net.inspirehub.hr.check_in_out.components.BatteryWarningCard
+import net.inspirehub.hr.check_in_out.components.MenuButton
 import net.inspirehub.hr.check_in_out.components.OutSideCompany
 import net.inspirehub.hr.check_in_out.components.WelcomeText
 import net.inspirehub.hr.check_in_out.components.YourStatusText
@@ -1232,6 +1233,8 @@ fun CheckInOutScreen(
 
     Box(
         modifier = Modifier.fillMaxSize()
+            .background(colors.onSecondaryColor)
+            .padding(horizontal = 20.dp)
     ) {
         Scaffold(
             snackbarHost = {
@@ -1293,7 +1296,7 @@ fun CheckInOutScreen(
             ) {
 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1301,20 +1304,10 @@ fun CheckInOutScreen(
                         TodayDateHeader()
                     }
 
-                    IconButton(
-                        onClick = onMenuClick
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "Open menu",
-                            tint = colors.onBackgroundColor
-                        )
-                    }
+                    MenuButton( onClick = onMenuClick)
                 }
 
                 GreetingHeader(name = employeeFirstName)
-
-                Spacer(modifier = Modifier.height(10.dp))
 
                 WelcomeText(
                     when (attendanceStatus) {
@@ -1324,7 +1317,7 @@ fun CheckInOutScreen(
                     }
                 )
 
-                Spacer(modifier = Modifier.height(40.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 WeeklyAttendance()
 
@@ -1354,7 +1347,7 @@ fun CheckInOutScreen(
                         checkOutTime = checkOutDateTime.second
                     )
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     WelcomeText(
                         when (attendanceStatus) {

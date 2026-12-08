@@ -10,7 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.core.view.WindowCompat
+import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -56,7 +56,9 @@ class MainActivity : AppCompatActivity() {
 
         notificationIntent = intent
 
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        // Draw behind the system bars on every API level (Android 15+ enforces this
+        // anyway at targetSdk 36); screens and shared components handle the insets.
+        enableEdgeToEdge()
         val sharedPref = SharedPrefManager(this)
         val lang = sharedPref.getLanguageTag().ifBlank { "en" }
         val desired = LocaleListCompat.forLanguageTags(lang)

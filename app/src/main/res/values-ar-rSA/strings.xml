@@ -509,5 +509,6 @@
     <string name="done">خلص.</string>
     <string name="checked_out">طلعت من الدوام</string>
     <string name="see_you_tomorrow">نشوفك بكرة</string>
+    <string name="this_week">هالأسبوع</string>
 
 </resources>

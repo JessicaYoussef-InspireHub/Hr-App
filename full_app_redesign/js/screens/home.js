@@ -41,7 +41,6 @@
       if (loc() === 'outside' || loc() === 'fake') warn = `<div class="hw err">${ic('pinoff', 20)}<span>${t('outside_company_range').replace(/\n/g, ' ')} ${isIn ? t('check_out') : t('check_in')}</span></div>`;
       else if (loc() === 'denied') warn = `<div class="hw err">${ic('pinoff', 20)}<span>${t('location_permission_warning').replace(/\n/g, ' ')}</span></div>`;
       else if (loc() === 'gps_off') warn = `<div class="hw err">${ic('pinoff', 20)}<span>${t('gps_off_warning').replace(/\n/g, ' ')}</span></div>`;
-      else warn = `<div class="hw ok">${ic('pin', 18)}<span>${t('you_are_inside')}</span></div>`;
       const btnEnabled = (within() || blocked()) && !p.busy;
       return `<div class="home-glow"></div><div class="scroll pb-nav">
       <div class="pad">

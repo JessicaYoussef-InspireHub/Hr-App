@@ -504,5 +504,6 @@ You have</string>
     <string name="done">done.</string>
     <string name="checked_out">Checked Out</string>
     <string name="see_you_tomorrow">See you tomorrow</string>
+    <string name="this_week">THIS WEEK</string>
 
 </resources>

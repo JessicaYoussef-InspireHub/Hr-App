@@ -37,7 +37,13 @@ fun BottomBar(
     val selectedColor = colors.tertiaryColor
     val employeeImage = rememberEmployeeImage()
 
-    Column {
+    // The bar's colour also fills the area behind the system navigation bar; the
+    // 78.dp content box below keeps its size and sits just above that inset.
+    Column(
+        modifier = Modifier
+            .background(colors.onSecondaryColor)
+            .navigationBarsPadding()
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()

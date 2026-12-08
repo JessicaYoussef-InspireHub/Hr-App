@@ -39,8 +39,8 @@ fun YourStatusText(
                 })
         },
         color = colors.onBackgroundColor,
-        fontSize = if (attendanceStatus == "checked_in" || attendanceStatus == "checked_out") 120.sp else 90.sp,
-        lineHeight = if ( attendanceStatus == "checked_out" ) 110.sp else 100.sp,
-        fontWeight = FontWeight.ExtraBold
+        fontSize = 60.sp,
+        fontWeight = FontWeight.ExtraBold,
+        lineHeight = 60.sp,
     )
 }

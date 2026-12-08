@@ -507,5 +507,6 @@
     <string name="done">انتهى.</string>
     <string name="checked_out">تم تسجيل الانصراف</string>
     <string name="see_you_tomorrow">نراك غداً</string>
+    <string name="this_week">هذا الأسبوع</string>
 
 </resources>

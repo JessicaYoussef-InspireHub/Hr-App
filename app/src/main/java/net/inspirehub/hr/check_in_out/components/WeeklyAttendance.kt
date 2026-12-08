@@ -5,15 +5,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,43 +38,55 @@ fun WeeklyAttendance() {
     val todayIndex = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1
 
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(7.dp)
-    ) {
-        days.forEachIndexed { index, day ->
+    Row (
+        modifier = Modifier
+            .padding(top = 20.dp).fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ){
+        Text(
+            stringResource(R.string.this_week),
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.1.sp,
+            color = colors.onBackgroundColor.copy(alpha = 0.7f)
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            days.forEachIndexed { index, day ->
 
-            val isToday = index == todayIndex
-            val isPastDay = index < todayIndex
+                val isToday = index == todayIndex
+                val isPastDay = index < todayIndex
 
-            val indicatorColor = when {
-                isToday -> colors.onBackgroundColor
-                isPastDay -> colors.tertiaryColor
-                else -> colors.tertiaryColor.copy(alpha = 0.30f)
-            }
+                val indicatorColor = when {
+                    isToday -> colors.onBackgroundColor
+                    isPastDay -> colors.tertiaryColor
+                    else -> colors.tertiaryColor.copy(alpha = 0.30f)
+                }
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(28.dp)
-                        .height(4.dp)
-                        .clip(CircleShape)
-                        .background(indicatorColor)
-                )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(28.dp)
+                            .height(5.dp)
+                            .background(indicatorColor , shape = RoundedCornerShape(50.dp)),
+                    )
 
-
-                Spacer(modifier = Modifier.height(5.dp))
-
-                Text(
-                    text = day,
-                    color = indicatorColor,
-                    fontSize = 11.sp,
-                    fontWeight = if (isToday)
-                        FontWeight.ExtraBold
-                    else
-                        FontWeight.Normal
-                )
+                    Text(
+                        text = day,
+                        color = if (isToday) colors.onBackgroundColor else colors.onBackgroundColor.copy(alpha = 0.7f),
+                        fontSize = 10.5.sp,
+                        fontWeight = if (isToday)
+                            FontWeight.ExtraBold
+                        else
+                            FontWeight.SemiBold
+                    )
+                }
             }
         }
     }

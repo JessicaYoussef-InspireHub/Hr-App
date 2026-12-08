@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import net.inspirehub.hr.R
 import net.inspirehub.hr.SharedPrefManager
@@ -74,6 +75,7 @@ fun TodayDateHeader() {
             dayName, day, month, year
         ),
         color = colors.onBackgroundColor.copy(alpha = 0.7f),
-        fontSize = 15.sp
+        fontSize = 12.5.sp,
+        fontWeight = FontWeight.Bold
     )
 }
