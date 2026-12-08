@@ -1,16 +1,20 @@
 package net.inspirehub.hr.bottom_app_bar
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.BeachAccess
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +29,7 @@ import net.inspirehub.hr.appColors
 import net.inspirehub.hr.profile.components.EmployeeImage
 import net.inspirehub.hr.profile.data.rememberEmployeeImage
 
+
 @Composable
 fun BottomBar(
     navController: NavController
@@ -33,50 +38,42 @@ fun BottomBar(
     val currentRoute = navBackStackEntry?.destination?.route
 
     val colors = appColors()
-    val itemColor = colors.onBackgroundColor
-    val selectedColor = colors.tertiaryColor
     val employeeImage = rememberEmployeeImage()
 
-    // The bar's colour also fills the area behind the system navigation bar; the
-    // 78.dp content box below keeps its size and sits just above that inset.
-    Column(
+    Box(
         modifier = Modifier
-            .background(colors.onSecondaryColor)
+            .fillMaxWidth()
             .navigationBarsPadding()
+            .height(98.dp)
     ) {
-        Box(
+        // Bottom Bar Background
+        Card(
             modifier = Modifier
+                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(78.dp)
-                .background(colors.onSecondaryColor)
+                .height(68.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = colors.surfaceVariant
+            ),
+            border = BorderStroke(1.dp, colors.surfaceColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
         ) {
-
-            // Divider behind the profile icon
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .align(Alignment.TopCenter)
-                    .offset(y = 5.dp)
-                    .background(colors.inverseOnSurface)
-            )
-
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .height(68.dp)
-                    .padding(horizontal = 5.dp),
+                    .fillMaxSize()
+                    .padding(horizontal = 6.dp),
+                horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-
                 // Home
                 BottomBarItem(
                     modifier = Modifier.weight(1f),
                     icon = {
                         Icon(
                             Icons.Default.Home,
-                            contentDescription = stringResource(R.string.home)
+                            contentDescription = stringResource(R.string.home),
+                            Modifier.size(22.dp)
                         )
                     },
                     label = stringResource(R.string.home),
@@ -91,7 +88,8 @@ fun BottomBar(
                     icon = {
                         Icon(
                             Icons.Default.BeachAccess,
-                            contentDescription = stringResource(R.string.time_off)
+                            contentDescription = stringResource(R.string.time_off),
+                            Modifier.size(22.dp)
                         )
                     },
                     label = stringResource(R.string.time_off),
@@ -100,52 +98,10 @@ fun BottomBar(
                     navigateTo(navController, "TimeOffScreen")
                 }
 
-                // Center Profile
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    contentAlignment = Alignment.TopCenter
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .offset(y = (-30).dp)
-                            .size(58.dp)
-                            .background(
-                                color = if (currentRoute == "ProfileScreen")
-                                    selectedColor
-                                else
-                                    itemColor,
-                                shape = CircleShape
-                            )
-                            .border(
-                                width = 4.dp,
-                                color = colors.onSecondaryColor,
-                                shape = CircleShape
-                            )
-                            .clickable {
-                                navigateTo(navController, "ProfileScreen")
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        // Photo from the Employee Profile API, inset so the selected/unselected
-                        // circle color still shows as a ring; person icon when there is none.
-                        EmployeeImage(
-                            imageBytes = employeeImage,
-                            contentDescription = stringResource(R.string.profile),
-                            modifier = Modifier
-                                .padding(7.dp)
-                                .clip(CircleShape)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = stringResource(R.string.profile),
-                                tint = colors.onSecondaryColor,
-                                modifier = Modifier.size(29.dp)
-                            )
-                        }
-                    }
-                }
+                // Empty space for the floating Profile button
+                Spacer(
+                    modifier = Modifier.weight(1f)
+                )
 
                 // Notifications
                 BottomBarItem(
@@ -153,7 +109,8 @@ fun BottomBar(
                     icon = {
                         Icon(
                             Icons.Default.Notifications,
-                            contentDescription = stringResource(R.string.notification)
+                            contentDescription = stringResource(R.string.notification),
+                            Modifier.size(22.dp)
                         )
                     },
                     label = stringResource(R.string.notification),
@@ -164,9 +121,7 @@ fun BottomBar(
 
                 // Attend
                 Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
+                    modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
                     BottomBarItem(
@@ -174,7 +129,8 @@ fun BottomBar(
                         icon = {
                             Icon(
                                 Icons.Default.AccessTime,
-                                contentDescription = stringResource(R.string.attend)
+                                contentDescription = stringResource(R.string.attend),
+                                Modifier.size(22.dp)
                             )
                         },
                         label = stringResource(R.string.attend),
@@ -183,6 +139,45 @@ fun BottomBar(
                         navigateTo(navController, "AttendanceScreen")
                     }
                 }
+            }
+        }
+
+        // Floating Center Profile Button
+        Box(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .size(58.dp)
+                .background(
+                    color = if (currentRoute == "ProfileScreen") {
+                        colors.tertiaryColor
+                    } else {
+                        colors.inverseOnSurface
+                    },
+                    shape = RoundedCornerShape(20.dp)
+                )
+                .border(
+                    width = 2.dp,
+                    color = colors.onSecondaryColor,
+                    shape = RoundedCornerShape(20.dp)
+                )
+                .clickable {
+                    navigateTo(navController, "ProfileScreen")
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            EmployeeImage(
+                imageBytes = employeeImage,
+                contentDescription = stringResource(R.string.profile),
+                modifier = Modifier
+                    .padding(7.dp)
+                    .clip(CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = stringResource(R.string.profile),
+                    tint = colors.onSecondaryColor,
+                    modifier = Modifier.size(29.dp)
+                )
             }
         }
     }
