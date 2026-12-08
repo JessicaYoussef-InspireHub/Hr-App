@@ -1232,7 +1232,8 @@ fun CheckInOutScreen(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
             .background(colors.onSecondaryColor)
             .padding(horizontal = 20.dp)
     ) {
@@ -1296,7 +1297,9 @@ fun CheckInOutScreen(
             ) {
 
                 Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1304,7 +1307,7 @@ fun CheckInOutScreen(
                         TodayDateHeader()
                     }
 
-                    MenuButton( onClick = onMenuClick)
+                    MenuButton(onClick = onMenuClick)
                 }
 
                 GreetingHeader(name = employeeFirstName)
@@ -1358,15 +1361,15 @@ fun CheckInOutScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(50.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 if (isWithinDistance == false && !isLocationBlocked) {
 
-                    OutSideCompany( attendanceStatus  = attendanceStatus )
+                    OutSideCompany(attendanceStatus = attendanceStatus)
                 }
 
                 if (isLocationBlocked) {
-                    Column (
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -1398,260 +1401,288 @@ fun CheckInOutScreen(
                     contentAlignment = Alignment.Center
                 ) {
 
-                    CheckInOutButton(
-                        attendanceStatus = attendanceStatus,
-                        enabled = isWithinDistance == true || isLocationBlocked,
-                        isLoading = isButtonLoading || (isWithinDistance == null && !isLocationBlocked),
-                        onClick = {
+                    Column (
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ){
+                        CheckInOutButton(
+                            attendanceStatus = attendanceStatus,
+                            enabled = isWithinDistance == true || isLocationBlocked,
+                            isLoading = isButtonLoading || (isWithinDistance == null && !isLocationBlocked),
+                            onClick = {
 
-                            // Re-read both blockers on the tap itself: they may have
-                            // changed since the last recomposition.
-                            isGpsEnabled =
-                                locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-                            hasLocationPermission = hasForegroundLocationPermission(context)
+                                // Re-read both blockers on the tap itself: they may have
+                                // changed since the last recomposition.
+                                isGpsEnabled =
+                                    locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                                hasLocationPermission = hasForegroundLocationPermission(context)
 
-                            if (!hasLocationPermission) {
+                                if (!hasLocationPermission) {
 
-                                Log.d("GPS_STATUS", "Button tapped without location permission")
+                                    Log.d("GPS_STATUS", "Button tapped without location permission")
 
-                                showLocationPermissionDialog = true
+                                    showLocationPermissionDialog = true
 
-                            } else if (!isGpsEnabled) {
+                                } else if (!isGpsEnabled) {
 
-                                Log.d("GPS_STATUS", "Button tapped while GPS is OFF")
+                                    Log.d("GPS_STATUS", "Button tapped while GPS is OFF")
 
-                                showGpsDialog = true
+                                    showGpsDialog = true
 
-                            } else if (!isButtonLoading) {
-                                coroutineScope.launch {
+                                } else if (!isButtonLoading) {
+                                    coroutineScope.launch {
 
-                                    val now = Date()
+                                        val now = Date()
 
-                                    if (isOffline) {
-                                        val lastActionTime = sharedPref.getLastOfflineActionTime()
-                                            ?: Date(0) // Or get the latest offline transaction
-                                        val diffMinutes =
-                                            ((now.time - lastActionTime.time) / 60000).toInt() // Difference in minutes
+                                        if (isOffline) {
+                                            val lastActionTime =
+                                                sharedPref.getLastOfflineActionTime()
+                                                    ?: Date(0) // Or get the latest offline transaction
+                                            val diffMinutes =
+                                                ((now.time - lastActionTime.time) / 60000).toInt() // Difference in minutes
 
-                                        if (diffMinutes < 1) {
+                                            if (diffMinutes < 1) {
 
-                                            // If the difference is less than a minute → Prevent pressure
-                                            offlineMessage =
-                                                context.getString(R.string.wait_one_minute)
+                                                // If the difference is less than a minute → Prevent pressure
+                                                offlineMessage =
+                                                    context.getString(R.string.wait_one_minute)
+                                                return@launch
+                                            }
+                                        }
+
+                                        // The watcher keeps this answer current, new sites included.
+                                        if (isWithinDistance != true) {
+                                            showNotAllowedDialog = true
+                                            isButtonLoading = false
                                             return@launch
                                         }
-                                    }
-
-                                    // The watcher keeps this answer current, new sites included.
-                                    if (isWithinDistance != true) {
-                                        showNotAllowedDialog = true
-                                        isButtonLoading = false
-                                        return@launch
-                                    }
 
 
-                                    val locationManager =
-                                        context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-                                    val gpsEnabled =
-                                        locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                                        val locationManager =
+                                            context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+                                        val gpsEnabled =
+                                            locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
 
-                                    if (!gpsEnabled) {
-                                        Log.d("GPS_STATUS", "❌ GPS is OFF when button clicked")
-                                        showGpsDialog = true
-                                        return@launch
-                                    }
-
-                                    isButtonLoading = true
-                                    isErrorDialogLoading = true
-
-                                    val sharedPref = SharedPrefManager(context)
-                                    val token = sharedPref.getToken()
-                                    val offline = viewModel.isOffline()
-                                    val wasOfflineDuringChange =
-                                        sharedPref.wasOfflineDuringTimeChange()
-                                    val diffMinutes = sharedPref.getTimeDifference()
-                                    Log.d(
-                                        "CheckInOut",
-                                        "🌐 Online status: ${if (offline) "Offline" else "Online"}"
-                                    )
-                                    Log.d("CheckInOut", "🕒 Saved time difference: $diffMinutes")
-                                    Log.d(
-                                        "CheckInOut",
-                                        "⚡ Change time while offline: $wasOfflineDuringChange"
-                                    )
-
-                                    val nextAction =
-                                        if (attendanceStatus == "checked_in") "check_out" else "check_in"
-
-                                    val nextStatus =
-                                        if (nextAction == "check_in") "checked_in" else "checked_out"
-
-                                    Log.d("CheckInOut", "📌 Next Action: $nextAction")
-                                    Log.d("CheckInOut", "🌐 Offline: $isOffline")
-                                    Log.d("CheckInOut", "🕒 Device Time: ${Date()}")
-
-
-
-                                    Log.d("CheckInOutDebug", "🔹 Button clicked")
-                                    Log.d(
-                                        "CheckInOutDebug",
-                                        "Current attendanceStatus: $attendanceStatus"
-                                    )
-                                    Log.d("CheckInOutDebug", "Is Offline: $isOffline")
-
-                                    Log.d("CheckInOutDebug", "Next action determined: $nextAction")
-
-
-                                    // 🔹 Case 1: User changed the time while offline → Forbidden to execute
-                                    if (isOffline && wasOfflineDuringChange) {
-                                        showInternetRequiredDialog = true
-                                        isButtonLoading = false
-                                        return@launch
-                                    }
-
-                                    // 🔹 Case 2: Offline → queue the punch and stop.
-                                    //
-                                    // This branch MUST return. Everything below it is the online
-                                    // path, and getTimeDifferenceWithServer invokes its callback
-                                    // even when the server is unreachable — falling through from
-                                    // here queued the punch a second time and stored a bogus clock
-                                    // skew from a request that never completed.
-                                    if (isOffline) {
-                                        if (nextAction == "check_in") {
-                                            // sendAttendance owns the queue write: offline it saves
-                                            // one offline_logs row (UTC-formatted) and schedules the
-                                            // drain. Writing the row here as well produced duplicates
-                                            // in a second timestamp format.
-                                            viewModel.sendAttendance(token!!, nextAction) {
-                                                isButtonLoading = false
-                                                isErrorDialogLoading = false
-                                            }
-
-                                            // Live attendance update in the UI
-                                            viewModel.setAttendanceStatus(nextStatus)
-                                            sharedPref.saveLastOfflineActionTime(Date())
-
-                                            Log.d(
-                                                "CheckInOutDebug",
-                                                "AttendanceStatus after setAttendanceStatus(): $attendanceStatus"
-                                            )
-
-                                            // Message to the user
-                                            offlineMessage =
-                                                context.getString(R.string.offline_saved_message)
-                                        } else {
-                                            // check_out is confirmed first; the queue write happens
-                                            // in the dialog's onConfirm.
-                                            showErrorDialog = true
-                                            isButtonLoading = false
-                                            isErrorDialogLoading = false
+                                        if (!gpsEnabled) {
+                                            Log.d("GPS_STATUS", "❌ GPS is OFF when button clicked")
+                                            showGpsDialog = true
+                                            return@launch
                                         }
 
-                                        return@launch
-                                    }
+                                        isButtonLoading = true
+                                        isErrorDialogLoading = true
 
-
-                                    // 🔹 Case 3: User is online → Calculate the time difference with the server
-                                    viewModel.getTimeDifferenceWithServer(token!!) { diff ->
+                                        val sharedPref = SharedPrefManager(context)
+                                        val token = sharedPref.getToken()
+                                        val offline = viewModel.isOffline()
+                                        val wasOfflineDuringChange =
+                                            sharedPref.wasOfflineDuringTimeChange()
+                                        val diffMinutes = sharedPref.getTimeDifference()
                                         Log.d(
                                             "CheckInOut",
-                                            "🕒 Time difference with server (minutes): $diff"
+                                            "🌐 Online status: ${if (offline) "Offline" else "Online"}"
+                                        )
+                                        Log.d("CheckInOut", "🕒 Saved time difference: $diffMinutes")
+                                        Log.d(
+                                            "CheckInOut",
+                                            "⚡ Change time while offline: $wasOfflineDuringChange"
                                         )
 
-                                        // null = the server was not reached. Connectivity can drop
-                                        // between the isOffline check and this call, so treat it as
-                                        // offline: queue the punch instead of persisting a clock
-                                        // skew and clearing the time-tamper flag on a failed call.
-                                        if (diff == null) {
-                                            Log.w(
-                                                "CheckInOut",
-                                                "⚠️ Server unreachable during time check → queueing offline"
-                                            )
-                                            if (nextAction == "check_out") {
-                                                showErrorDialog = true
-                                                isButtonLoading = false
-                                                isErrorDialogLoading = false
-                                            } else {
-                                                viewModel.sendAttendance(token, nextAction) {
+                                        val nextAction =
+                                            if (attendanceStatus == "checked_in") "check_out" else "check_in"
+
+                                        val nextStatus =
+                                            if (nextAction == "check_in") "checked_in" else "checked_out"
+
+                                        Log.d("CheckInOut", "📌 Next Action: $nextAction")
+                                        Log.d("CheckInOut", "🌐 Offline: $isOffline")
+                                        Log.d("CheckInOut", "🕒 Device Time: ${Date()}")
+
+
+
+                                        Log.d("CheckInOutDebug", "🔹 Button clicked")
+                                        Log.d(
+                                            "CheckInOutDebug",
+                                            "Current attendanceStatus: $attendanceStatus"
+                                        )
+                                        Log.d("CheckInOutDebug", "Is Offline: $isOffline")
+
+                                        Log.d(
+                                            "CheckInOutDebug",
+                                            "Next action determined: $nextAction"
+                                        )
+
+
+                                        // 🔹 Case 1: User changed the time while offline → Forbidden to execute
+                                        if (isOffline && wasOfflineDuringChange) {
+                                            showInternetRequiredDialog = true
+                                            isButtonLoading = false
+                                            return@launch
+                                        }
+
+                                        // 🔹 Case 2: Offline → queue the punch and stop.
+                                        //
+                                        // This branch MUST return. Everything below it is the online
+                                        // path, and getTimeDifferenceWithServer invokes its callback
+                                        // even when the server is unreachable — falling through from
+                                        // here queued the punch a second time and stored a bogus clock
+                                        // skew from a request that never completed.
+                                        if (isOffline) {
+                                            if (nextAction == "check_in") {
+                                                // sendAttendance owns the queue write: offline it saves
+                                                // one offline_logs row (UTC-formatted) and schedules the
+                                                // drain. Writing the row here as well produced duplicates
+                                                // in a second timestamp format.
+                                                viewModel.sendAttendance(token!!, nextAction) {
                                                     isButtonLoading = false
                                                     isErrorDialogLoading = false
                                                 }
+
+                                                // Live attendance update in the UI
                                                 viewModel.setAttendanceStatus(nextStatus)
                                                 sharedPref.saveLastOfflineActionTime(Date())
-                                                offlineMessage =
-                                                    context.getString(R.string.offline_saved_message)
-                                            }
-                                            return@getTimeDifferenceWithServer
-                                        }
 
-                                        sharedPref.saveTimeDifference(diff)
-                                        sharedPref.setWasOfflineDuringTimeChange(false)
-                                        Log.d(
-                                            "CheckInOut",
-                                            "🕒 New time difference with server: $diff min"
-                                        )
-                                        val deviceDate = Date()
-                                        val finalActionTime = Date(deviceDate.time + diff * 60_000)
-                                        Log.d(
-                                            "CheckInOut",
-                                            "🕒 Final Action Time (to send): $finalActionTime"
-                                        )
-
-
-                                        // 🔹 After checking the time, we start implementing the procedure.
-                                        if (nextAction == "check_out") {
-                                            isDialogLoading = true
-                                            viewModel.sendAttendance(token, "status") { newStatus ->
-                                                isDialogLoading = false
-                                                isButtonLoading = false
-                                                isErrorDialogLoading = false
-                                                if (newStatus != null) {
-                                                    println("✅ Check Out sent successfully: $newStatus")
-                                                    showErrorDialog = true
-                                                } else {
-                                                    errorMessage = viewModel.message.value.ifEmpty {
-                                                        context.getString(R.string.error)
-                                                    }
-                                                    showErrorMessageDialog = true
-                                                }
-                                            }
-                                        } else {
-                                            viewModel.sendAttendance(
-                                                token,
-                                                nextAction
-                                            ) { newStatus ->
-                                                isButtonLoading = false
-                                                isErrorDialogLoading = false
                                                 Log.d(
-                                                    "ReminderDebug",
-                                                    "✅ Reminder scheduled after ONLINE check-in"
+                                                    "CheckInOutDebug",
+                                                    "AttendanceStatus after setAttendanceStatus(): $attendanceStatus"
                                                 )
 
-                                                if (newStatus != null) {
-                                                    // ✅ Success
-                                                    if (!isAllowedLocation) {
-                                                        showNotAllowedDialog = true
-                                                    }
-                                                } else {
-                                                    errorMessage = viewModel.message.value
-                                                    showErrorMessageDialog = true
-                                                }
+                                                // Message to the user
+                                                offlineMessage =
+                                                    context.getString(R.string.offline_saved_message)
+                                            } else {
+                                                // check_out is confirmed first; the queue write happens
+                                                // in the dialog's onConfirm.
+                                                showErrorDialog = true
+                                                isButtonLoading = false
+                                                isErrorDialogLoading = false
                                             }
 
+                                            return@launch
+                                        }
+
+
+                                        // 🔹 Case 3: User is online → Calculate the time difference with the server
+                                        viewModel.getTimeDifferenceWithServer(token!!) { diff ->
+                                            Log.d(
+                                                "CheckInOut",
+                                                "🕒 Time difference with server (minutes): $diff"
+                                            )
+
+                                            // null = the server was not reached. Connectivity can drop
+                                            // between the isOffline check and this call, so treat it as
+                                            // offline: queue the punch instead of persisting a clock
+                                            // skew and clearing the time-tamper flag on a failed call.
+                                            if (diff == null) {
+                                                Log.w(
+                                                    "CheckInOut",
+                                                    "⚠️ Server unreachable during time check → queueing offline"
+                                                )
+                                                if (nextAction == "check_out") {
+                                                    showErrorDialog = true
+                                                    isButtonLoading = false
+                                                    isErrorDialogLoading = false
+                                                } else {
+                                                    viewModel.sendAttendance(token, nextAction) {
+                                                        isButtonLoading = false
+                                                        isErrorDialogLoading = false
+                                                    }
+                                                    viewModel.setAttendanceStatus(nextStatus)
+                                                    sharedPref.saveLastOfflineActionTime(Date())
+                                                    offlineMessage =
+                                                        context.getString(R.string.offline_saved_message)
+                                                }
+                                                return@getTimeDifferenceWithServer
+                                            }
+
+                                            sharedPref.saveTimeDifference(diff)
+                                            sharedPref.setWasOfflineDuringTimeChange(false)
+                                            Log.d(
+                                                "CheckInOut",
+                                                "🕒 New time difference with server: $diff min"
+                                            )
+                                            val deviceDate = Date()
+                                            val finalActionTime =
+                                                Date(deviceDate.time + diff * 60_000)
+                                            Log.d(
+                                                "CheckInOut",
+                                                "🕒 Final Action Time (to send): $finalActionTime"
+                                            )
+
+
+                                            // 🔹 After checking the time, we start implementing the procedure.
+                                            if (nextAction == "check_out") {
+                                                isDialogLoading = true
+                                                viewModel.sendAttendance(
+                                                    token,
+                                                    "status"
+                                                ) { newStatus ->
+                                                    isDialogLoading = false
+                                                    isButtonLoading = false
+                                                    isErrorDialogLoading = false
+                                                    if (newStatus != null) {
+                                                        println("✅ Check Out sent successfully: $newStatus")
+                                                        showErrorDialog = true
+                                                    } else {
+                                                        errorMessage =
+                                                            viewModel.message.value.ifEmpty {
+                                                                context.getString(R.string.error)
+                                                            }
+                                                        showErrorMessageDialog = true
+                                                    }
+                                                }
+                                            } else {
+                                                viewModel.sendAttendance(
+                                                    token,
+                                                    nextAction
+                                                ) { newStatus ->
+                                                    isButtonLoading = false
+                                                    isErrorDialogLoading = false
+                                                    Log.d(
+                                                        "ReminderDebug",
+                                                        "✅ Reminder scheduled after ONLINE check-in"
+                                                    )
+
+                                                    if (newStatus != null) {
+                                                        // ✅ Success
+                                                        if (!isAllowedLocation) {
+                                                            showNotAllowedDialog = true
+                                                        }
+                                                    } else {
+                                                        errorMessage = viewModel.message.value
+                                                        showErrorMessageDialog = true
+                                                    }
+                                                }
+
+                                            }
                                         }
                                     }
                                 }
                             }
+                        )
+
+
+                        if (isErrorDialogLoading) {
+                            FullLoading()
                         }
-                    )
 
-
-                    if (isErrorDialogLoading) {
-                        FullLoading()
+                        Text(
+                            text = "Tap here to  ${
+                                when (attendanceStatus) {
+                                    "checked_in" -> stringResource(R.string.check_out)
+                                    "checked_out" -> stringResource(R.string.check_in)
+                                    else -> "..."
+                                }
+                            }",
+                            color = colors.onBackgroundColor.copy(alpha = 0.7f),
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Normal,
+                            modifier = Modifier.padding(top = 12.dp),
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(35.dp))
 
                 if (showBatteryWarning && !isBatteryUnrestricted) {
                     BatteryWarningCard(onActionClick = { launchBatteryExemption() })
@@ -1665,8 +1696,6 @@ fun CheckInOutScreen(
                     checkInTime = checkInDateTime.second,
                     checkOutTime = checkOutDateTime.second
                 )
-
-                Spacer(modifier = Modifier.height(15.dp))
 
 
 
