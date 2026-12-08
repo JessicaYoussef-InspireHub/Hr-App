@@ -255,7 +255,6 @@ fun EditExpenseScreen(
                         confirmButtonText = stringResource(R.string.update),
                         dismissButtonText = stringResource(R.string.discard),
                         isLoading = isFetching || isSubmitting,
-                        equalWeight = true,
                         modifier = Modifier.padding(vertical = 16.dp, horizontal = 5.dp)
                     )
 

@@ -16,8 +16,10 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 
 
@@ -28,8 +30,7 @@ fun SmallButtons(
     confirmButtonText: String,
     dismissButtonText: String? = null,
     isLoading: Boolean = false,
-    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier,
-    equalWeight: Boolean = false
+    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier
 ) {
     val colors = appColors()
 
@@ -43,25 +44,23 @@ fun SmallButtons(
     } else {
         Row(
             modifier = modifier.fillMaxWidth(),
-            horizontalArrangement =
-                if (equalWeight) Arrangement.Center
-                else Arrangement.End
+            horizontalArrangement = Arrangement.Center
         ) {
             Button(
                 onClick = { onConfirm() },
-                modifier =
-                    if (equalWeight) Modifier.weight(1f)
-                    else Modifier,
+                modifier = Modifier.height(48.dp).weight(1f),
                 colors = ButtonDefaults.buttonColors(
                     contentColor = colors.onSecondaryColor,
                     containerColor = colors.tertiaryColor
                 ),
-                shape = RoundedCornerShape(10.dp)
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 0.dp),
+
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
                     confirmButtonText,
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 )
             }
 
@@ -69,19 +68,18 @@ fun SmallButtons(
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
                     onClick = { onDismiss?.invoke() },
-                    modifier =
-                        if (equalWeight) Modifier.weight(1f)
-                        else Modifier,
+                    modifier = Modifier.height(48.dp).weight(1f),
+                    border = BorderStroke(1.5.dp, colors.surfaceColor),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.inverseOnSurface,
-                        contentColor = colors.onSecondaryContainer
+                        containerColor = colors.surfaceVariant,
+                        contentColor = colors.onBackgroundColor
                     ),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
                         dismissButtonText,
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }

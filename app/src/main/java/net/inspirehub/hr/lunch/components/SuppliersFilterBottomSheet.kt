@@ -323,8 +323,7 @@ fun SuppliersFilterBottomSheet(
                         },
                         confirmButtonText = stringResource(R.string.apply),
                         dismissButtonText = stringResource(R.string.discard),
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        equalWeight = true
+                        modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 }
             }

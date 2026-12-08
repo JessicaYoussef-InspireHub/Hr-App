@@ -11,6 +11,8 @@ import androidx.navigation.NavController
 import com.bumptech.glide.Glide
 import net.inspirehub.hr.R
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,8 +25,17 @@ import com.bumptech.glide.request.target.ImageViewTarget
 import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.google.android.play.core.ktx.requestAppUpdateInfo
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.cancellation.CancellationException
 import net.inspirehub.hr.MyDialog
 import net.inspirehub.hr.appColors
+import kotlin.time.Duration.Companion.milliseconds
+
+// Longest the splash waits for the Play update check. The GIF itself lasts ~3 s,
+// so a slow check can delay navigation by at most ~1 s.
+private const val UPDATE_CHECK_TIMEOUT_MS = 4_000L
 
 @Composable
 fun SplashScreen(
@@ -34,15 +45,36 @@ fun SplashScreen(
     val colors = appColors()
     val context = LocalContext.current
     var showUpdateDialog by remember { mutableStateOf(false) }
-    val appUpdateManager = AppUpdateManagerFactory.create(context)
-    val appUpdateInfoTask = appUpdateManager.appUpdateInfo
+    var updateCheckDone by remember { mutableStateOf(false) }
+    var gifFinished by remember { mutableStateOf(false) }
 
-    appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
-        val isUpdateAvailable =
-            appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+    // Fix 1: check for an update once per splash, not on every recomposition.
+    LaunchedEffect(Unit) {
+        val appUpdateInfo = try {
+            withTimeoutOrNull(UPDATE_CHECK_TIMEOUT_MS.milliseconds) {
+                AppUpdateManagerFactory.create(context).requestAppUpdateInfo()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null // Check failed (no Play Store, not installed from Play, offline…): just continue.
+        }
 
-        if (isUpdateAvailable) {
+        if (appUpdateInfo?.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
             showUpdateDialog = true
+        }
+        updateCheckDone = true
+    }
+
+    // Fix 2: leave the splash only when the GIF has finished, the update check has finished
+    // (or timed out), and the update dialog is not open, so it is never pulled away mid-read.
+    LaunchedEffect(gifFinished, updateCheckDone, showUpdateDialog) {
+        if (gifFinished && updateCheckDone && !showUpdateDialog &&
+            nextDestination != "NotificationsScreen"
+        ) {
+            navController.navigate(nextDestination) {
+                popUpTo("SplashScreen") { inclusive = true }
+            }
         }
     }
 
@@ -68,11 +100,8 @@ fun SplashScreen(
                                         override fun onAnimationEnd(drawable: android.graphics.drawable.Drawable?) {
                                             super.onAnimationEnd(drawable)
 
-                                            if (nextDestination != "NotificationsScreen") {
-                                                navController.navigate(nextDestination) {
-                                                    popUpTo("SplashScreen") { inclusive = true }
-                                                }
-                                            }
+                                            // Navigation is handled by the LaunchedEffect above.
+                                            gifFinished = true
                                         }
                                     }
                                 )
@@ -95,19 +124,38 @@ fun SplashScreen(
     if (showUpdateDialog) {
         MyDialog(
             onConfirm = {
-                val intent = Intent(
-                    Intent.ACTION_VIEW,
-                    "market://details?id=${context.packageName}".toUri()
-                )
-                context.startActivity(intent)
+                showUpdateDialog = false
+
+                try {
+                    val intent = Intent(
+                        Intent.ACTION_VIEW,
+                        "market://details?id=${context.packageName}".toUri()
+                    )
+                    context.startActivity(intent)
+                } catch (_: Exception) {
+                    // Fix 3: the HTTPS fallback can also fail (no app can open the link,
+                    // e.g. no browser in a restricted profile): ignore it instead of crashing.
+                    // The dialog is already closed, so the splash continues to the next screen.
+                    try {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            "https://play.google.com/store/apps/details?id=${context.packageName}".toUri()
+                        )
+                        context.startActivity(intent)
+                    } catch (_: Exception) {
+                    }
+                }
             },
             onDismiss = {
                 showUpdateDialog = false
             },
             title = stringResource(R.string.update_available),
-            subtitle = stringResource(R.string.a_new_version_is_available_You_can_update_now_or_continue_using_the_app),
+            subtitle = stringResource(
+                R.string.a_new_version_is_available_You_can_update_now_or_continue_using_the_app
+            ),
             confirmButtonText = stringResource(R.string.update),
-            dismissButtonText = stringResource(R.string.later)
+            dismissButtonText = stringResource(R.string.later),
+            icon = Icons.Rounded.Download
         )
     }
 }

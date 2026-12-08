@@ -112,7 +112,7 @@ import net.inspirehub.hr.check_in_out.components.TodayDateHeader
 import net.inspirehub.hr.protection.presentation.findActivity
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.platform.LocalResources
-import net.inspirehub.hr.check_in_out.WeeklyAttendance
+import net.inspirehub.hr.check_in_out.components.WeeklyAttendance
 import net.inspirehub.hr.check_in_out.components.AttendanceStatusCard
 import net.inspirehub.hr.check_in_out.components.AttendanceSummaryCard
 import net.inspirehub.hr.check_in_out.components.BatteryWarningCard

@@ -209,9 +209,7 @@ fun EditReportBottomSheet(
                 isLoading = false,
                 modifier = Modifier.padding(
                     vertical = 16.dp , horizontal = 5.dp
-                ),
-                equalWeight = true
-
+                )
             )
         }
     }

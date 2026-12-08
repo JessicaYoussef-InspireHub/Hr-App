@@ -24,6 +24,27 @@ A clickable HTML/CSS/JS prototype of the **entire** redesigned HR app. Every scr
 
 State (theme, language, session, cart, created expenses, time-off requests…) is kept in the browser's localStorage so the prototype behaves consistently between reloads. Use **Reset** to start over.
 
+## Inspect Mode (design specs for Jetpack Compose)
+
+A Figma-like inspector for implementing the design in Compose. It is a separate tool (`css/inspect.css`, `js/inspect.js`); with Inspect Mode off the prototype looks and behaves exactly as before.
+
+- **Turn on/off:** the **Inspect** button (bottom-left) or the **I** key. **Esc** deselects, and a second Esc turns it off.
+- **Select:** click any element in the phone. Hover previews it with its name and size. The selected element gets a blue outline, its padding is shaded green and its margin orange.
+- **Interact while inspecting:** **Alt + click** uses the prototype normally (open the drawer, a sheet, a dialog…), then inspect what opened.
+- **Navigate nested elements:** use the breadcrumb, the Children chips, or **↑** parent, **↓** first child and **← →** siblings.
+- **Copy:** click any value to copy it. **Copy All** copies the whole spec as text, and **Copy Compose** copies the code snippet.
+- **Sections:** Overview, Layout, Typography, Colors, Borders & Effects, Icon/Image, Responsive (phones & tablets), Android Compose snippet, and Android source.
+
+Every value has a tag that says where it comes from:
+
+| Tag | Meaning |
+|---|---|
+| **CSS** | The actual value in this mockup, measured live from the browser's computed style. |
+| **COMPOSE** | A recommendation: responsive Compose equivalents (`fillMaxWidth()`, `weight(1f)`, `heightIn(min = …)`, `Arrangement.spacedBy(…)`, `RoundedCornerShape(…)`, `Color(0xFF…)`…). Spacing, padding and radii are rounded to a 2/4-dp grid, with a note when that changes a value. Fixed component sizes (icons, avatars, buttons) keep their exact size. |
+| **ANDROID** | Verified by reading the Kotlin source read-only: theme colours from `ui/theme/Theme.kt` + `Color.kt` (shown only when the HEX is identical, per light/dark scheme), typography from `Type.kt`, and component specs for the Profile cards, Bottom Bar, Drawer profile row and `MyDialog`/`SmallButtons`. Because the mockup is a redesign, these can differ from the CSS on purpose. |
+
+The responsive section classifies each element as **Fixed** (icons, small controls), **Flexible** (cards, content containers) or **Adaptive** (rows that should reflow, e.g. `FlowRow` / `BoxWithConstraints`). It estimates widths at 320 / 360 / 411 / 600 dp and adds font-scale, touch-target and tablet notes. The mockup phone is 382px wide, and 1 CSS px ≈ 1 dp.
+
 ## Suggested journeys
 
 1. **First launch** — Reset › First launch → Splash → **Scan QR** (tap *Scan a QR Code* to open the simulated camera, or paste a code) → **Sign In** (any email/password; password `wrong`, email starting `limit` or containing `nocompany` show the error paths) → **Choose protection** → PIN (create + confirm) or Fingerprint (system prompt with simulated success/failure) or *No Protection* (+ *Don't show this again*) → **What's new** wizards (Profile, Deduction, Saudi Arabic, Sound) → **Home**.
@@ -46,6 +67,8 @@ js/i18n.js            t(), digits, dates; prototype-only copy in en/ar(/sa)
 js/icons.js           line-icon set
 js/app.js             router & back stack, state, sheets/dialogs/pickers/snackbar, app bar, bottom nav, drawer
 js/panel.js           prototype control panel
+js/inspect.js         Inspect Mode: Figma-like inspector + Compose recommendations (tool only)
+css/inspect.css       Inspect Mode panel / highlight styles (tool only)
 js/screens/*.js       auth (splash, QR, sign-in, protection, PIN, fingerprint, wizards), home, more (profile,
                       notifications, deduction, settings), attendance, timeoff, expenses, lunch
 assets/               language flags copied from the app's drawables

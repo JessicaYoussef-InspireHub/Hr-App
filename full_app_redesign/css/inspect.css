@@ -1,0 +1,145 @@
+/* ==========================================================================
+   Inspect Mode: a Figma-like inspector layered on top of the prototype.
+   Everything here is scoped to #insp-* / .insp-* elements that live OUTSIDE
+   the phone, so it never changes the design itself. With Inspect Mode off,
+   only the small toggle button is visible.
+   ========================================================================== */
+
+#insp-toggle {
+  position: fixed; left: 16px; bottom: 16px; z-index: 2147483001;
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 10px;
+  border-radius: 10px; border: 1px solid rgba(0,0,0,.12); background: #fff; color: #1E1E1E;
+  font: 600 12px/1 'Inter', 'Segoe UI', system-ui, sans-serif; letter-spacing: .1px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12); cursor: pointer; user-select: none;
+}
+#insp-toggle:hover { background: #F5F5F5; }
+#insp-toggle kbd { font: 600 10px/1 'Inter', system-ui, sans-serif; padding: 3px 5px; border-radius: 4px; background: rgba(0,0,0,.07); color: inherit; }
+#insp-toggle.on { background: #0D99FF; border-color: #0D99FF; color: #fff; }
+#insp-toggle.on kbd { background: rgba(255,255,255,.22); }
+#insp-toggle svg { flex: none; }
+
+/* cursor only — no visual change to elements */
+html.insp-on #phone, html.insp-on #phone * { cursor: crosshair !important; }
+
+/* ---- highlight layer (fixed, never intercepts the pointer) ---- */
+#insp-layer { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; }
+#insp-layer > div { position: fixed; box-sizing: border-box; pointer-events: none; display: none; }
+#insp-layer .insp-hover { border: 1px solid #0D99FF; }
+#insp-layer .insp-sel { border: 2px solid #0D99FF; box-shadow: 0 0 0 1px rgba(255,255,255,.7); }
+#insp-layer .insp-pad { background: rgba(80, 200, 120, .28); }
+#insp-layer .insp-mar { background: rgba(255, 160, 60, .30); }
+#insp-layer .insp-tag {
+  height: 20px; padding: 0 6px; border-radius: 4px; background: #0D99FF; color: #fff; white-space: nowrap;
+  font: 600 11px/20px 'Inter', 'Segoe UI', system-ui, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+#insp-layer .insp-tag.hov { background: rgba(13,153,255,.88); font-weight: 500; }
+
+/* ---- inspection panel ---- */
+#insp-panel {
+  position: fixed; top: 16px; bottom: 16px; right: 16px; width: 372px; z-index: 2147483002;
+  display: none; flex-direction: column; overflow: hidden;
+  background: #FFFFFF; color: #1E1E1E; border: 1px solid #E6E6E6; border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.06);
+  font: 400 11.5px/1.45 'Inter', 'Segoe UI', system-ui, sans-serif; direction: ltr; text-align: left;
+}
+#insp-panel.show { display: flex; }
+#insp-panel.left { right: auto; left: 16px; }
+#insp-panel * { box-sizing: border-box; }
+#insp-panel button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+.insp-head { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px 0 14px; border-bottom: 1px solid #EDEDED; }
+.insp-head .ttl { font-weight: 700; font-size: 12.5px; }
+.insp-head .ctx { flex: 1; min-width: 0; color: #8A8A8A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.insp-head .hb { width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: #555; }
+.insp-head .hb:hover { background: #F2F2F2; color: #1E1E1E; }
+
+.insp-legend { flex: none; display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 8px 14px; border-bottom: 1px solid #EDEDED; color: #6B6B6B; font-size: 10.5px; }
+.insp-legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+.insp-body { flex: 1; overflow: auto; overscroll-behavior: contain; }
+.insp-empty { padding: 28px 22px; color: #6B6B6B; text-align: center; }
+.insp-empty b { display: block; color: #1E1E1E; font-size: 13px; margin-bottom: 6px; }
+.insp-empty p { margin: 6px 0; }
+.insp-empty kbd, .insp-foot kbd { font: 600 10px/1 'Inter', system-ui, sans-serif; padding: 2px 5px; border-radius: 4px; background: #F0F0F0; border: 1px solid #E2E2E2; }
+
+.insp-crumbs { display: flex; flex-wrap: wrap; gap: 2px 0; padding: 10px 14px 0; color: #8A8A8A; font-size: 10.5px; }
+.insp-crumbs button { padding: 1px 4px; border-radius: 4px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insp-crumbs button:hover { background: #F0F0F0; color: #1E1E1E; }
+.insp-crumbs .sep { padding: 1px 1px; color: #C4C4C4; }
+.insp-crumbs .cur { color: #0D99FF; font-weight: 600; }
+
+.insp-title { padding: 8px 14px 12px; border-bottom: 1px solid #EDEDED; }
+.insp-title .nm { font-size: 14px; font-weight: 700; word-break: break-word; }
+.insp-title .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.insp-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 10px; background: #F0F0F0; color: #444; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.insp-pill.blue { background: #E5F3FF; color: #0A6CC2; }
+.insp-pill.fix { background: #F3ECFF; color: #6B3FC0; }
+.insp-pill.flex { background: #E7F6EC; color: #1F7A3D; }
+.insp-pill.adapt { background: #FFF2E0; color: #A35A00; }
+.insp-actions { display: flex; gap: 6px; margin-top: 10px; }
+.insp-btn { height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #E2E2E2 !important; background: #fff !important; font-weight: 600 !important; font-size: 11px !important; display: inline-flex; align-items: center; gap: 6px; }
+.insp-btn:hover { background: #F5F5F5 !important; }
+.insp-btn.pri { background: #0D99FF !important; border-color: #0D99FF !important; color: #fff !important; }
+.insp-btn.pri:hover { background: #0B87E0 !important; }
+.insp-nav { margin-left: auto; display: flex; gap: 2px; }
+.insp-nav button { width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: #555; }
+.insp-nav button:hover:not(:disabled) { background: #F0F0F0; }
+.insp-nav button:disabled { opacity: .3; cursor: default; }
+
+.insp-sec { border-bottom: 1px solid #EDEDED; }
+.insp-sec > summary { list-style: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; font-weight: 700; font-size: 11.5px; cursor: pointer; user-select: none; }
+.insp-sec > summary::-webkit-details-marker { display: none; }
+.insp-sec > summary::before { content: ''; width: 0; height: 0; border-left: 4px solid #8A8A8A; border-top: 4px solid transparent; border-bottom: 4px solid transparent; transition: transform .15s; }
+.insp-sec[open] > summary::before { transform: rotate(90deg); }
+.insp-sec > summary .cnt { margin-left: auto; color: #A0A0A0; font-weight: 500; }
+.insp-sec .in { padding: 0 14px 12px; }
+
+.insp-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 5px 0; border-top: 1px solid #F4F4F4; }
+.insp-row:first-child { border-top: 0; }
+.insp-row > .k { color: #7A7A7A; padding-top: 3px; }
+.insp-row > .v { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.insp-val { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.insp-tg { flex: none; width: 50px; height: 16px; margin-top: 2px; border-radius: 3px; font-size: 9px; font-weight: 700; letter-spacing: .3px; display: inline-flex; align-items: center; justify-content: center; text-transform: uppercase; }
+.insp-tg.css { background: #EFEFEF; color: #5A5A5A; }
+.insp-tg.cmp { background: #E5F3FF; color: #0A6CC2; }
+.insp-tg.and { background: #E3F5E8; color: #1F7A3D; }
+.insp-copy {
+  flex: 1; min-width: 0; text-align: left !important; padding: 2px 5px !important; margin: 0 -5px 0 0; border-radius: 4px;
+  font: 500 11px/1.45 'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace !important; color: #1E1E1E !important;
+  word-break: break-word; white-space: pre-wrap; position: relative;
+}
+.insp-copy:hover { background: #F2F7FF !important; }
+.insp-copy.ok { background: #E3F5E8 !important; }
+.insp-sw { display: inline-block; width: 11px; height: 11px; margin: 0 5px -1px 0; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); vertical-align: baseline; background-image: linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%), linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%); background-size: 6px 6px; background-position: 0 0, 3px 3px; position: relative; overflow: hidden; }
+.insp-sw > i { position: absolute; inset: 0; }
+.insp-note { color: #8A8A8A; font-size: 10.5px; padding-left: 56px; }
+.insp-row.wide { grid-template-columns: 1fr; }
+
+.insp-code { position: relative; margin: 2px 0 8px; }
+.insp-code pre { margin: 0; padding: 10px 12px; border-radius: 8px; background: #1E1E1E; color: #E6E6E6; overflow: auto; max-height: 320px; font: 400 11px/1.55 'JetBrains Mono', 'SF Mono', Consolas, monospace; white-space: pre; tab-size: 4; }
+.insp-code .insp-btn { position: absolute; top: 6px; right: 6px; height: 24px; background: rgba(255,255,255,.12) !important; color: #fff !important; border-color: rgba(255,255,255,.16) !important; }
+.insp-code .insp-btn:hover { background: rgba(255,255,255,.22) !important; }
+
+.insp-list { margin: 4px 0 0; padding: 0 0 0 16px; color: #333; }
+.insp-list li { margin: 3px 0; }
+.insp-dev { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 10.5px; }
+.insp-dev th, .insp-dev td { text-align: left; padding: 4px 6px; border-top: 1px solid #F0F0F0; }
+.insp-dev th { color: #8A8A8A; font-weight: 600; }
+.insp-dev td.mono { font-family: 'JetBrains Mono', 'SF Mono', Consolas, monospace; }
+.insp-warn { color: #A35A00; }
+
+.insp-kids { display: flex; flex-wrap: wrap; gap: 4px; }
+.insp-kids button { height: 22px; padding: 0 7px; border-radius: 5px; background: #F4F4F4 !important; color: #333 !important; font-size: 10.5px !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insp-kids button:hover { background: #E5F3FF !important; color: #0A6CC2 !important; }
+
+.insp-foot { flex: none; padding: 8px 14px; border-top: 1px solid #EDEDED; color: #8A8A8A; font-size: 10.5px; }
+
+#insp-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483003; padding: 7px 12px; border-radius: 8px; background: #1E1E1E; color: #fff; font: 600 11.5px/1.3 'Inter', system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .15s; }
+#insp-toast.show { opacity: 1; }
+
+/* Narrow windows: the panel becomes a bottom sheet so the phone stays visible */
+@media (max-width: 900px) {
+  #insp-panel, #insp-panel.left { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 56vh; }
+  #insp-toggle { bottom: 12px; left: 12px; }
+  html.insp-panel-open #insp-toggle { display: none; }
+}

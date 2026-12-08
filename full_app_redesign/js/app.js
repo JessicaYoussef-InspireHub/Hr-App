@@ -181,7 +181,9 @@ window.addEventListener('error', (e) => { document.body && document.body.setAttr
   UI.dialog = function (o) {
     const tone = o.tone || (o.danger ? 'err' : '');
     const icon = o.icon ? `<div class="tile lg ${tone} d-ic" style="border-radius:50%">${ic(o.icon, 28)}</div>` : '';
-    const btns = `${o.cancel ? `<button class="btn o" data-dlg="cancel">${o.cancel}</button>` : ''}${o.ok ? `<button class="btn ${o.danger ? 'd' : 'p'}" data-dlg="ok">${o.ok}</button>` : ''}`;
+    // Confirm first, Dismiss second: the flex row follows the phone's dir, so this renders
+    // Confirm | Dismiss in LTR and mirrors to Dismiss | Confirm in RTL (no hard-coded left/right).
+    const btns = `${o.ok ? `<button class="btn ${o.danger ? 'd' : 'p'}" data-dlg="ok">${o.ok}</button>` : ''}${o.cancel ? `<button class="btn o" data-dlg="cancel">${o.cancel}</button>` : ''}`;
     const h = makeOvl(`<div class="dlg" role="dialog">${icon}<div class="d-t">${o.title || ''}</div>${o.msg ? `<div class="d-m">${o.msg}</div>` : ''}${o.html || ''}<div class="d-f">${btns}</div></div>`, o.onCancel);
     h.el.querySelectorAll('[data-dlg]').forEach(b => b.addEventListener('click', async () => {
       if (b.dataset.dlg === 'ok') {

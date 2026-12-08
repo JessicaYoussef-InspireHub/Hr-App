@@ -1,4 +1,4 @@
-package net.inspirehub.hr.check_in_out
+package net.inspirehub.hr.check_in_out.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

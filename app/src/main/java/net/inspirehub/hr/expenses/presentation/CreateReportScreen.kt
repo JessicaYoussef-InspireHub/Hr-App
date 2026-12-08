@@ -196,7 +196,6 @@ fun CreateReportScreen(
                         confirmButtonText = stringResource(R.string.save),
                         dismissButtonText = stringResource(R.string.discard),
                         isLoading = isLoading,
-                        equalWeight = true,
                         modifier = Modifier.padding(vertical = 16.dp, horizontal = 5.dp)
                     )
                     BottomBar(navController = navController)
