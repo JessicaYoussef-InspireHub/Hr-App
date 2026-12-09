@@ -15,7 +15,7 @@ import coil.request.ImageRequest
 
 /**
  * Draws the employee photo decoded from the Employee Profile API, or [fallback] when there is
- * no photo or it cannot be decoded. Shared by the Profile header, Drawer and Bottom Bar.
+ * no photo, or it cannot be decoded. Shared by the Profile header, Drawer and Bottom Bar.
  */
 @Composable
 fun EmployeeImage(

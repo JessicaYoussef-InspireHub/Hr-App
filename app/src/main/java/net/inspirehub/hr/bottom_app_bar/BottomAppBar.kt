@@ -2,7 +2,6 @@ package net.inspirehub.hr.bottom_app_bar
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -16,15 +15,22 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import net.inspirehub.hr.R
+import net.inspirehub.hr.SharedPrefManager
 import net.inspirehub.hr.appColors
 import net.inspirehub.hr.profile.components.EmployeeImage
 import net.inspirehub.hr.profile.data.rememberEmployeeImage
@@ -39,6 +45,10 @@ fun BottomBar(
 
     val colors = appColors()
     val employeeImage = rememberEmployeeImage()
+    val context = LocalContext.current
+    val employeeInitials = remember {
+        employeeInitials(SharedPrefManager(context).getEmployeeName())
+    }
 
     Box(
         modifier = Modifier
@@ -151,15 +161,11 @@ fun BottomBar(
                     color = if (currentRoute == "ProfileScreen") {
                         colors.tertiaryColor
                     } else {
-                        colors.inverseOnSurface
+                        colors.onBackgroundColor
                     },
                     shape = RoundedCornerShape(20.dp)
                 )
-                .border(
-                    width = 2.dp,
-                    color = colors.onSecondaryColor,
-                    shape = RoundedCornerShape(20.dp)
-                )
+                .shadow(8.dp, RoundedCornerShape(20.dp))
                 .clickable {
                     navigateTo(navController, "ProfileScreen")
                 },
@@ -169,18 +175,52 @@ fun BottomBar(
                 imageBytes = employeeImage,
                 contentDescription = stringResource(R.string.profile),
                 modifier = Modifier
-                    .padding(7.dp)
+                    .padding(3.dp)
                     .clip(CircleShape)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = stringResource(R.string.profile),
-                    tint = colors.onSecondaryColor,
-                    modifier = Modifier.size(29.dp)
-                )
+                if (employeeInitials != null) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = employeeInitials,
+                            color = colors.onSecondaryColor,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                } else {
+                    // No usable name: neutral placeholder instead of guessed letters.
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = stringResource(R.string.profile),
+                        tint = colors.onSecondaryColor,
+                        modifier = Modifier.size(29.dp)
+                    )
+                }
             }
         }
     }
+}
+
+/**
+ * First letter of the first two name parts ("Jessica Youssef" → "JY", "أحمد محمد" → "أ‌م"),
+ * one letter for a single-part name, or null when the name has no letters.
+ * Arabic letters are kept apart with a zero-width non-joiner so they show as two initials
+ * instead of joining into a word.
+ */
+private fun employeeInitials(fullName: String?): String? {
+    val letters = fullName
+        ?.trim()
+        ?.split(Regex("\\s+"))
+        ?.mapNotNull { part -> part.firstOrNull { it.isLetter() } }
+        ?.take(2)
+        .orEmpty()
+    if (letters.isEmpty()) return null
+    return letters.joinToString(separator = "\u200C") { it.uppercase() }
 }
 
 private fun navigateTo(

@@ -48,7 +48,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
             _uiState.value = fetchEmployeeProfile(getApplication(), employeeToken).fold(
                 onSuccess = { profile ->
-                    // Share the decoded photo with the Drawer and Bottom Bar (null → their default icon).
+                    // Share the decoded photo for the Drawer and Bottom Bar (null → their default icon).
                     EmployeeImageStore.update(sharedPref.getLoginEmail(), profile?.imageBytes)
                     if (profile != null) ProfileUiState.Success(profile) else ProfileUiState.Empty()
                 },

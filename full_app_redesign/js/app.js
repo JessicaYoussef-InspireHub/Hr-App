@@ -383,10 +383,11 @@ window.addEventListener('error', (e) => { document.body && document.body.setAttr
     const it = (k, icon, label, route) => `<button class="${active === k ? 'on' : ''}" data-go="${route}" data-gopt='{"singleTop":true}'><span class="pill">${ic(icon, 22)}</span>${label}</button>`;
     const unread = window.unreadCount ? unreadCount() : 0;
     const bnImg = window.profileImageSrc ? profileImageSrc() : null;   // photo shared by the Profile screen
+    const bnIni = profileInitials(window.PROFILE && PROFILE.name);      // no photo → initials, like BottomAppBar.kt
     return `<nav class="bnav">
       ${it('home', 'home', t('home'), 'Home')}
       ${it('timeoff', 'palm', t('time_off'), 'TimeOff')}
-      <button class="bn-center ${active === 'profile' ? 'on' : ''}" data-go="Profile" data-gopt='{"singleTop":true}' aria-label="${t('profile')}">${bnImg ? `<img class="bn-img" src="${bnImg}" alt="">` : `<span>${window.userInitials ? userInitials() : ic('user', 24)}</span>`}</button>
+      <button class="bn-center ${active === 'profile' ? 'on' : ''}" data-go="Profile" data-gopt='{"singleTop":true}' aria-label="${t('profile')}">${bnImg ? `<img class="bn-img" src="${bnImg}" alt="">` : (bnIni ? `<span class="bn-ini">${esc(bnIni)}</span>` : ic('user', 24))}</button>
       ${it('notif', 'bell', t('notification'), 'Notifications').replace('</span>', unread ? `</span>` : '</span>')}
       ${it('attend', 'clock', t('attend'), 'Attendance')}
     </nav>`;
@@ -419,6 +420,14 @@ window.addEventListener('error', (e) => { document.body && document.body.setAttr
   };
 
   window.firstName = () => ((window.PROFILE && PROFILE.name) || t('user_fallback')).split(' ')[0];
+  /* Same rules as employeeInitials() in BottomAppBar.kt: first letter of the first two name parts
+     (extra spaces ignored), one letter for a single part, null when there is no name. Arabic
+     letters are kept apart with a zero-width non-joiner so they read as two initials. */
+  window.profileInitials = (fullName) => {
+    const letters = String(fullName || '').trim().split(/\s+/)
+      .map(part => (part.match(/\p{L}/u) || [])[0]).filter(Boolean).slice(0, 2);
+    return letters.length ? letters.map(l => l.toUpperCase()).join('‌') : null;
+  };
   window.userInitials = () => ((window.PROFILE && PROFILE.name) || 'U').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
   window.unreadCount = () => { const n = D('notifications'); return n ? n.items.filter(x => x.ts > n.lastOpen).length : 0; };
 
