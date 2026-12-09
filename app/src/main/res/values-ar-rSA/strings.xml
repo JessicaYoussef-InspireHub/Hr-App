@@ -337,6 +337,13 @@
         <item quantity="many">تأخرت %d دقيقة</item>
         <item quantity="other">تأخرت %d دقيقة</item>
     </plurals>
+    <plurals name="days_ago" tools:ignore="MissingQuantity">
+        <item quantity="one">منذ يوم</item>
+        <item quantity="two">منذ يومين</item>
+        <item quantity="few">منذ %d أيام</item>
+        <item quantity="many">منذ %d يومًا</item>
+        <item quantity="other">منذ %d يوم</item>
+    </plurals>
     <string name="minute">دقيقة</string>
     <string name="minutes">دقائق</string>
     <string name="two_minutes">دقيقتين</string>

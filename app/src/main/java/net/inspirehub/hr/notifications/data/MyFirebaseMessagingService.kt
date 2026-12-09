@@ -235,9 +235,14 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
                 val serverStatus = result.attendance_status ?: pushedStatus
 
-                AttendanceCache(applicationContext).saveStatus(
+                val cache = AttendanceCache(applicationContext)
+
+                cache.saveStatus(
                     status = serverStatus,
-                    checkIn = result.checkInTime ?: result.lastCheckIn,
+                    // An answer without a check-in time leaves the cached one in place.
+                    checkIn = listOf(result.checkInTime, result.lastCheckIn)
+                        .firstOrNull { !it.isNullOrBlank() && !it.equals("false", ignoreCase = true) }
+                        ?: cache.getStatus().second,
                     checkOut = result.lastCheckOut
                 )
 

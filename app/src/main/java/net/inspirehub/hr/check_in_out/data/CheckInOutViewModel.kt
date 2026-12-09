@@ -246,12 +246,26 @@ class CheckInOutViewModel(application: Application) : AndroidViewModel(applicati
         )
     }
 
+    /*
+     * The one place the check-in time is written. Not every answer carries it: the check-out
+     * response and some status refreshes report only the check-out side, so "no check-in in
+     * this answer" means "unchanged", never "cleared". A real value always wins, so a new
+     * check-in still replaces the old one.
+     */
+    private fun applyCheckInTime(vararg candidates: String?) {
+        val incoming = candidates.firstOrNull { it.isValidAttendanceTime() }
+        if (incoming != null) _lastCheckIn.value = incoming
+    }
+
+    private fun String?.isValidAttendanceTime(): Boolean =
+        !isNullOrBlank() && !equals("false", ignoreCase = true) && !equals("null", ignoreCase = true)
+
     fun startPollingAttendance(token: String) {
         viewModelScope.launch {
             val result = fetchAttendanceStatus(context, token)
             if (result != null) {
                 _attendanceStatus.value = result.attendance_status ?: "checked_out"
-                _lastCheckIn.value = result.checkInTime ?: result.lastCheckIn
+                applyCheckInTime(result.checkInTime, result.lastCheckIn)
                 _lastCheckOut.value = result.lastCheckOut ?: result.lastCheckOut
                 _workedHours.value = result.worked_hours
                 cache.saveStatus(
@@ -312,7 +326,8 @@ class CheckInOutViewModel(application: Application) : AndroidViewModel(applicati
                 )
                 if (result != null) {
                     _attendanceStatus.value = result.attendance_status ?: "checked_out"
-                    _lastCheckIn.value = result.checkInTime ?: result.lastCheckIn
+                    // Server answer first, then the last cached check-in if it has none.
+                    applyCheckInTime(result.checkInTime, result.lastCheckIn, cache.getStatus().second)
                     _lastCheckOut.value = result.lastCheckOut ?: result.lastCheckOut
 
                     // 🔹 احفظ النسخة الأخيرة في الكاش
@@ -387,7 +402,7 @@ class CheckInOutViewModel(application: Application) : AndroidViewModel(applicati
 
         if (cachedStatus == status) {
 
-            _lastCheckIn.value = checkIn
+            applyCheckInTime(checkIn)
             _lastCheckOut.value = checkOut
         }
 
@@ -651,11 +666,7 @@ class CheckInOutViewModel(application: Application) : AndroidViewModel(applicati
                             .saveAttendanceStatus(it)
                     }
 
-                    result.checkInTime?.let {
-                        _lastCheckIn.value = it
-                    } ?: result.lastCheckIn?.let {
-                        _lastCheckIn.value = it
-                    }
+                    applyCheckInTime(result.checkInTime, result.lastCheckIn)
 
                     result.checkOutTime?.let {
                         _lastCheckOut.value = it
@@ -665,12 +676,7 @@ class CheckInOutViewModel(application: Application) : AndroidViewModel(applicati
 
                     _workedHours.value = result.worked_hours
 
-                    println("Before assign _lastCheckIn: ${_lastCheckIn.value}")
-                    println("Server last_check_in: ${result.lastCheckIn} and ${result.checkInTime}")
-
-                    _lastCheckIn.value = result.checkInTime ?: result.lastCheckIn
-
-                    println("After assign _lastCheckIn: ${_lastCheckIn.value}")
+                    println("Server last_check_in: ${result.lastCheckIn} and ${result.checkInTime} → kept ${_lastCheckIn.value}")
 
                     cache.saveStatus(
                         _attendanceStatus.value,
@@ -746,7 +752,7 @@ class CheckInOutViewModel(application: Application) : AndroidViewModel(applicati
             )
             if (result != null) {
                 _attendanceStatus.value = result.attendance_status ?: "checked_out"
-                _lastCheckIn.value = result.checkInTime ?: result.lastCheckIn
+                applyCheckInTime(result.checkInTime, result.lastCheckIn)
                 _lastCheckOut.value = result.lastCheckOut ?: result.lastCheckOut
                 _workedHours.value = result.worked_hours
 //                calculateWorkedHours()

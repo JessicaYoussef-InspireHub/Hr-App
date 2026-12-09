@@ -25,10 +25,20 @@ import net.inspirehub.hr.appColors
 fun AttendanceSummaryCard(
     attendanceStatus: String,
     checkInTime: String,
-    checkOutTime: String
+    checkOutTime: String,
+    /** Relative date of the API check-in timestamp ("Today", "Yesterday", "3 days ago"…); null when there is none. */
+    checkInDate: String? = null,
+    /** Relative date of the API check-out timestamp; null when there is none. */
+    checkOutDate: String? = null
 ) {
 
     val colors = appColors()
+
+    /*
+     * Visibility only: while the employee is checked in, the API's last check-out belongs to an
+     * earlier session, so it is not shown. The data itself is left untouched in the ViewModel.
+     */
+    val showCheckOut = attendanceStatus != "checked_in"
 
     Card(
         modifier = Modifier
@@ -50,6 +60,7 @@ fun AttendanceSummaryCard(
             SummaryItem(
                 modifier = Modifier.weight(1f),
                 title = stringResource(R.string.check_in),
+                subtitle = checkInDate.orEmpty(),
                 value = checkInTime,
                 highlight = false
             )
@@ -64,7 +75,8 @@ fun AttendanceSummaryCard(
             SummaryItem(
                 modifier = Modifier.weight(1f),
                 title = stringResource(R.string.check_out),
-                value = checkOutTime,
+                subtitle = if (showCheckOut) checkOutDate.orEmpty() else "",
+                value = if (showCheckOut) checkOutTime else "-- : --",
                 highlight = false
             )
 
@@ -78,6 +90,8 @@ fun AttendanceSummaryCard(
             SummaryItem(
                 modifier = Modifier.weight(1f),
                 title = stringResource(R.string.status),
+                subtitle = "", // keeps the status in line with the two times
+
                 value = when (attendanceStatus) {
                     "checked_in" -> stringResource(R.string.check_in)
                     "checked_out" -> stringResource(R.string.check_out)

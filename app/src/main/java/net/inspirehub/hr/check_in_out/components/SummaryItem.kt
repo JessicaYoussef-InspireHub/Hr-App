@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.inspirehub.hr.appColors
 
@@ -16,13 +15,15 @@ fun SummaryItem(
     modifier: Modifier,
     title: String,
     value: String,
-    highlight: Boolean
+    highlight: Boolean,
+    /** Line shown just above [value] (e.g. its date). "" keeps the space so rows stay aligned; null omits it. */
+    subtitle: String? = null
 ) {
     val colors = appColors()
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
@@ -32,6 +33,16 @@ fun SummaryItem(
             fontSize = 11.5.sp,
             fontWeight = FontWeight.SemiBold
         )
+
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                color = colors.onBackgroundColor.copy(alpha = 0.55f),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1
+            )
+        }
 
         Text(
             text = value,

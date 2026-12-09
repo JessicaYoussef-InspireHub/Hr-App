@@ -331,6 +331,10 @@ You have</string>
         <item quantity="one">You were %d minute late</item>
         <item quantity="other">You were %d minutes late</item>
     </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
     <string name="minute">minute</string>
     <string name="minutes">minutes</string>
     <string name="two_minutes">minutes</string>

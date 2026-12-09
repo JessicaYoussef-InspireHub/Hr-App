@@ -17,6 +17,21 @@
     const h = NOW().getHours();
     return h >= 5 && h <= 11 ? t('good_morning') : h <= 16 ? t('good_afternoon') : t('good_evening');
   }
+  /* Date line of a punch, like formatAttendanceDateTime() in CheckInOutScreen.kt: the date is the
+     timestamp's own (device-local) day; the device date is only the reference for Today / Yesterday /
+     N days ago. A timestamp ahead of the device shows its date. No timestamp → '' (nothing invented). */
+  function punchDay(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    if (isNaN(d)) return '';
+    const now = NOW();
+    const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    if (days === 0) return t('Today');
+    if (days === 1) return t('Yesterday');
+    if (days < 0) return fmtDate(d, 'long');
+    if (isAr()) return days === 2 ? t('days_ago_two') : t(days <= 10 ? 'days_ago_few' : 'days_ago', days);
+    return t('days_ago', days);
+  }
   function workedHours() { const h = H(); if (h.status !== 'checked_in') return 0; return (NOW() - new Date(h.inTime)) / 3600000; }
   function beep() {
     try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(880, ac.currentTime); o.frequency.setValueAtTime(1320, ac.currentTime + .09); g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .35); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .36); } catch (e) { /* audio unavailable */ }
@@ -36,7 +51,8 @@
       const h = H(), d = NOW(), st = h.status, off = !!S.sim.offline;
       const isIn = st === 'checked_in';
       const dateTxt = t('today_date_format', t(dayLongKeys[d.getDay()]), d.getDate(), d.getMonth() + 1, d.getFullYear());
-      const pillTime = isIn ? fmtTime(new Date(h.inTime)) : fmtTime(h.outTime ? new Date(h.outTime) : null);
+      const showOut = !isIn && !!h.outTime;   // checked in → the last check-out is an earlier session: hidden (data kept)
+      const pillTime = isIn ?fmtTime(new Date(h.inTime)) : fmtTime(h.outTime ? new Date(h.outTime) : null);
       let warn = '';
       if (loc() === 'outside' || loc() === 'fake') warn = `<div class="hw err">${ic('pinoff', 20)}<span>${t('outside_company_range').replace(/\n/g, ' ')} ${isIn ? t('check_out') : t('check_in')}</span></div>`;
       else if (loc() === 'denied') warn = `<div class="hw err">${ic('pinoff', 20)}<span>${t('location_permission_warning').replace(/\n/g, ' ')}</span></div>`;
@@ -65,11 +81,11 @@
           <div class="t-xs mt12">${isIn ? t('tap_to_check_out') : t('tap_to_check_in')}</div>
         </div>
         <div class="sumcard">
-          <div><span class="t-xs">${t('check_in')}</span><b class="num">${fmtTime(new Date(h.inTime))}</b></div>
+          <div><span class="t-xs">${t('check_in')}</span><span class="sum-date">${punchDay(h.inTime)}</span><b class="num">${fmtTime(new Date(h.inTime))}</b></div>
           <i></i>
-          <div><span class="t-xs">${t('check_out')}</span><b class="num">${h.outTime && (!isIn || h.outTime > h.inTime) ? fmtTime(new Date(h.outTime)) : '-- : --'}</b></div>
+          <div><span class="t-xs">${t('check_out')}</span><span class="sum-date">${showOut ? punchDay(h.outTime) : ''}</span><b class="num">${showOut ? fmtTime(new Date(h.outTime)) : '-- : --'}</b></div>
           <i></i>
-          <div><span class="t-xs">${t('status').replace(':', '')}</span><b class="t-pri">${isIn ? t('check_in') : t('check_out')}</b></div>
+          <div><span class="t-xs">${t('status').replace(':', '')}</span><span class="sum-date"></span><b class="t-pri">${isIn ? t('check_in') : t('check_out')}</b></div>
         </div>
         ${h.batteryCard && S.sim.battery === 'restricted' ? `<button class="batt" data-a="ho_battery"><span class="tile err sm">${ic('alert', 19)}</span><span class="f1" style="text-align:start"><b class="t-err" style="font-size:13.5px">${t('battery_optimization_warning_title')}</b><span class="t-xs" style="display:block;margin-top:3px;line-height:16px">${t('battery_optimization_warning_message')}</span></span><b class="t-pri" style="font-size:13px">${t('battery_optimization_allow')}</b></button>` : ''}
       </div></div>`;
@@ -171,6 +187,7 @@
   .cbtn-wrap { margin-top: 20px; }
   .sumcard { margin-top: 20px; background: var(--surface); box-shadow: var(--shadow-1); border-radius: var(--r-lg); padding: 14px 8px; }
   .sumcard .t-xs { font-weight: 600; }
+  .sumcard .sum-date { min-height: 14px; margin-top: -2px; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--tx-3); opacity: .85; white-space: nowrap; }   /* date above the time; empty keeps rows aligned */
   .batt { margin-top: 12px; border-radius: var(--r-md); padding: 10px 12px; background: color-mix(in srgb, var(--err) 5%, var(--surface)); }
   `);
 })();

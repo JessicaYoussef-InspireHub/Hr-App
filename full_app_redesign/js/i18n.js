@@ -36,6 +36,7 @@
       hours_short: 'h', min_short: 'm', settings_hint: 'Reminders, language, security & account',
       tap_day_to_request: 'Tap a day to request time off', expected: 'Expected', worked: 'Worked',
       new_badge: 'New', step_done: 'Done', camera_sim: 'Simulated camera', scan_success: 'QR code recognised',
+      days_ago: '%1$d days ago', // plurals "days_ago" in the app
     },
     ar: {
       proto_exit: 'هنا سيتم إغلاق التطبيق (زر الرجوع في الشاشة الرئيسية).',
@@ -64,6 +65,8 @@
       sync_offline_queue: 'عاد الاتصال — تم إرسال الإجراء المحفوظ', allowed_distance: 'المسافة المسموحة: %1$s م',
       hours_short: 'س', min_short: 'د', settings_hint: 'التذكيرات واللغة والأمان والحساب',
       tap_day_to_request: 'اضغط على يوم لطلب إجازة', expected: 'المتوقع', worked: 'المنجز',
+      // plurals "days_ago" in the app: two / few (3–10) / many (11+)
+      days_ago_two: 'منذ يومين', days_ago_few: 'منذ %1$d أيام', days_ago: 'منذ %1$d يومًا',
       new_badge: 'جديد', step_done: 'تم', camera_sim: 'كاميرا محاكاة', scan_success: 'تم التعرف على رمز QR',
     },
     sa: {

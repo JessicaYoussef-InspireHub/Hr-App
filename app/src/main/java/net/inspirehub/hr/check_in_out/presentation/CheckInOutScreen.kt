@@ -964,25 +964,21 @@ fun CheckInOutScreen(
 
             val timeText = localTime.format(timeFormatter)
 
-            val today = LocalDate.now()
+            // The device date is only the reference point; the date shown is the API timestamp's.
+            val daysAgo = java.time.temporal.ChronoUnit.DAYS.between(localDate, LocalDate.now())
 
-            val dateText = when (localDate) {
-                today -> {
-                    if (isArabic) {
-                        "اليوم"
-                    } else {
-                        "Today"
-                    }
-                }
+            val dateText = when {
+                daysAgo == 0L -> context.getString(R.string.Today)
 
-                today.minusDays(1) -> {
-                    if (isArabic) {
-                        "أمس"
-                    } else {
-                        "Yesterday"
-                    }
-                }
+                daysAgo == 1L -> context.getString(R.string.Yesterday)
 
+                daysAgo > 1L -> context.resources.getQuantityString(
+                    R.plurals.days_ago,
+                    daysAgo.toInt(),
+                    daysAgo.toInt()
+                )
+
+                // A timestamp ahead of the device clock: its own date, never a negative count.
                 else -> {
                     val dateFormatter = DateTimeFormatter.ofPattern(
                         "d MMMM yyyy",
@@ -1661,10 +1657,8 @@ fun CheckInOutScreen(
                             }
                         )
 
-
-                        if (isErrorDialogLoading) {
-                            FullLoading()
-                        }
+                        // The punch in progress is shown by the button's own spinner
+                        // (isLoading ← isButtonLoading), so there is no second loader here.
 
                         Text(
                             text = "Tap here to  ${
@@ -1693,7 +1687,10 @@ fun CheckInOutScreen(
 
                 AttendanceSummaryCard(
                     attendanceStatus = attendanceStatus,
+                    // No (readable) API timestamp → no date line; nothing is invented.
+                    checkInDate = checkInDateTime.first.takeIf { lastCheckIn != null && it != "--/--/----" },
                     checkInTime = checkInDateTime.second,
+                    checkOutDate = checkOutDateTime.first.takeIf { lastCheckOut != null && it != "--/--/----" },
                     checkOutTime = checkOutDateTime.second
                 )
 
