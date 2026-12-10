@@ -30,7 +30,8 @@ fun SmallButtons(
     confirmButtonText: String,
     dismissButtonText: String? = null,
     isLoading: Boolean = false,
-    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier
+    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier,
+    differentSizeButton : Boolean = false
 ) {
     val colors = appColors()
 
@@ -48,7 +49,10 @@ fun SmallButtons(
         ) {
             Button(
                 onClick = { onConfirm() },
-                modifier = Modifier.height(48.dp).weight(1f),
+                modifier = if ( differentSizeButton )
+                    Modifier.height(48.dp).weight(1.5f)
+                            else
+                    Modifier.height(48.dp).weight(1f),
                 colors = ButtonDefaults.buttonColors(
                     contentColor = colors.onSecondaryColor,
                     containerColor = colors.tertiaryColor

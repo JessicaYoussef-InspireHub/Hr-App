@@ -887,7 +887,7 @@ fun AttendanceReminderCard() {
     if (showBatteryDialog) {
 
         MyDialog(
-            title = stringResource(R.string.battery_optimization_title),
+            title = stringResource(R.string.battery_optimization),
             subtitle = " ",
             subtitleContent = {
                 Column(

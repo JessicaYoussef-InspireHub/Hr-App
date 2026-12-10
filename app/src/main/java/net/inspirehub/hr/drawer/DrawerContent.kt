@@ -9,11 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.lifecycle.viewmodel.compose.viewModel
-import net.inspirehub.hr.MyDialog
-import net.inspirehub.hr.R
+import net.inspirehub.hr.LogOutDialog
 import net.inspirehub.hr.SharedPrefManager
 import net.inspirehub.hr.settings.data.SettingsViewModel
 
@@ -60,7 +58,7 @@ fun DrawerContent(
 
 
         if (showLogoutDialog) {
-            MyDialog(
+            LogOutDialog(
                 onConfirm = {
                     showLogoutDialog = false
                     onClose()
@@ -75,11 +73,7 @@ fun DrawerContent(
                         launchSingleTop = true
                     }
                 },
-                onDismiss = { showLogoutDialog = false },
-                title = stringResource(R.string.logout),
-                subtitle = stringResource(R.string.are_you_sure_you_want_to_log_out),
-                confirmButtonText = stringResource(R.string.ok),
-                dismissButtonText = stringResource(R.string.cancel)
+                onDismiss = { showLogoutDialog = false }
             )
         }
     }

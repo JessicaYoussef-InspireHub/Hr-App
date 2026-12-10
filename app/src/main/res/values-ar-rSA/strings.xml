@@ -133,7 +133,7 @@
     <string name="are_you_sure_you_want_to_check_out_now_the_operation_will_be_saved_and_sent_when_the_internet_is_available">متأكد تبغى تسجّل انصراف الحين؟\nبنحفظ العملية ونرسلها أول ما يتوفر الإنترنت.</string>
     <string name="check_not_allowed">ما يمكن تسجيل الحضور أو الانصراف</string>
     <string name="you_have_changed_the_time_while_offline_you_cannot_perform_a_check_operation_until_you_are_back_online">غيّرت الوقت وأنت غير متصل بالإنترنت.\nما تقدر تسجّل حضور أو انصراف لين يرجع الاتصال.</string>
-    <string name="you_are_currently_offline_your_action_will_be_saved_and_sent_once_the_internet_is_available">أنت غير متصل بالإنترنت حاليًا.\nبنحفظ العملية ونرسلها أول ما يتوفر الإنترنت.</string>
+    <string name="you_are_currently_offline_your_action_will_be_saved_and_sent_once_the_internet_is_available">أنت غير متصل بالإنترنت حاليًا. بنحفظ العملية ونرسلها أول ما يتوفر الإنترنت.</string>
     <string name="scan_qr_code_again">امسح رمز QR مرة ثانية</string>
     <string name="confirmed">بانتظار الاعتماد</string>
     <string name="valid">معتمد</string>
@@ -152,7 +152,7 @@
     <string name="note_to_restaurant">ملاحظة للمطعم</string>
     <string name="filter_by_suppliers">تصفية حسب المورّدين</string>
     <string name="filter_by_date">تصفية حسب التاريخ</string>
-    <string name="outside_company_range">أنت خارج نطاق موقع العمل\nقرّب عشان تقدر تسوي</string>
+    <string name="outside_company_range">أنت خارج نطاق موقع العمل قرّب عشان تقدر تسوي</string>
     <string name="my_order">طلبي</string>
     <string name="my_order_history">طلباتي السابقة</string>
     <string name="my_favorite">المفضلة</string>
@@ -402,7 +402,7 @@
     <string name="open_settings">فتح الإعدادات</string>
     <string name="attendance_reminders_active">تذكيرات الحضور مفعّلة</string>
     <string name="work_location_checked_periodically">يتم التحقق من موقع عملك بشكل دوري</string>
-    <string name="battery_optimization_title">تحسين البطارية</string>
+    <string name="battery_optimization">تحسين البطارية</string>
     <string name="battery_optimization_message">أندرويد يقيّد التطبيقات في الخلفية لتوفير البطارية. وطول ما التطبيق مقيّد، بيتوقف التحقق الدوري من الموقع وما بتوصلك تذكيرات الحضور.\n\nبعد ما تضغط «فتح الإعدادات»، اختر:\nالسماح / عدم التحسين\n\nبعدها ارجع للتطبيق عشان تكمّل التفعيل.</string>
     <string name="battery_optimization_note">التطبيق يشغّل الـ GPS لثوانٍ بسيطة في كل تحقق، فتأثيره على البطارية بسيط.</string>
     <string name="battery_optimization_warning_title">تذكيرات الحضور ما بتشتغل</string>
@@ -517,5 +517,8 @@
     <string name="checked_out">طلعت من الدوام</string>
     <string name="see_you_tomorrow">نشوفك بكرة</string>
     <string name="this_week">هالأسبوع</string>
+    <string name="location_permission">إذن الموقع</string>
+    <string name="allow_all_the_time">السماح طوال الوقت</string>
+    <string name="allow_only_while_using_the_app">السماح فقط أثناء استخدام التطبيق</string>
 
 </resources>

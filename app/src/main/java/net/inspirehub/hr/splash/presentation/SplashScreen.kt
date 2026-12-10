@@ -155,7 +155,9 @@ fun SplashScreen(
             ),
             confirmButtonText = stringResource(R.string.update),
             dismissButtonText = stringResource(R.string.later),
-            icon = Icons.Rounded.Download
+            icon = Icons.Rounded.Download,
+            iconColor = colors.tertiaryColor,
+            backgroundIconColor = colors.tertiaryColor.copy(alpha = 0.14f)
         )
     }
 }

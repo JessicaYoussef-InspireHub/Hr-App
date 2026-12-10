@@ -130,7 +130,7 @@ Protection Method</string>
     <string name="are_you_sure_you_want_to_check_out_now_the_operation_will_be_saved_and_sent_when_the_internet_is_available">Are you sure you want to check out now?\nThe operation will be saved and sent when the internet is available.</string>
     <string name="check_not_allowed">Check Not Allowed</string>
     <string name="you_have_changed_the_time_while_offline_you_cannot_perform_a_check_operation_until_you_are_back_online">You have changed the time while offline.\nYou cannot perform a Check operation until you are back online.</string>
-    <string name="you_are_currently_offline_your_action_will_be_saved_and_sent_once_the_internet_is_available">You are currently offline. Your action\nwill be saved and sent once the\ninternet is available.</string>
+    <string name="you_are_currently_offline_your_action_will_be_saved_and_sent_once_the_internet_is_available">You are currently offline. Your action will be saved and sent once the internet is available.</string>
     <string name="scan_qr_code_again">Scan QR Code Again</string>
     <string name="confirmed">Confirmed</string>
     <string name="valid">Valid</string>
@@ -149,7 +149,7 @@ Protection Method</string>
     <string name="note_to_restaurant">Note to restaurant</string>
     <string name="filter_by_suppliers">Filter by suppliers</string>
     <string name="filter_by_date">Filter by date</string>
-    <string name="outside_company_range">You are outside the company range\nGet closer to</string>
+    <string name="outside_company_range">You are outside the company range get closer to</string>
     <string name="my_order">My order</string>
     <string name="my_order_history">My order History</string>
     <string name="my_favorite">My Favorite</string>
@@ -394,7 +394,7 @@ You have</string>
     <string name="open_settings">Open Settings</string>
     <string name="attendance_reminders_active">Attendance reminders are active</string>
     <string name="work_location_checked_periodically">Your work location is being checked periodically</string>
-    <string name="battery_optimization_title">Battery Optimization</string>
+    <string name="battery_optimization">Battery Optimization</string>
     <string name="battery_optimization_message">Android restricts apps in the background to save battery. While this app is restricted, the scheduled location check is blocked and attendance reminders will not reach you.\n\nAfter tapping "Open Settings", choose:\nAllow / Don\'t optimize\n\nThen return to the app to complete the activation.</string>
     <string name="battery_optimization_note">The app only turns the GPS on for a few seconds per check, so the effect on your battery stays small.</string>
     <string name="battery_optimization_warning_title">Attendance reminders will not work</string>
@@ -509,5 +509,8 @@ You have</string>
     <string name="checked_out">Checked Out</string>
     <string name="see_you_tomorrow">See you tomorrow</string>
     <string name="this_week">THIS WEEK</string>
+    <string name="location_permission">Location permission</string>
+    <string name="allow_all_the_time">Allow all the time</string>
+    <string name="allow_only_while_using_the_app">Allow only while using the app</string>
 
 </resources>

@@ -148,7 +148,7 @@
     <string name="note_to_restaurant">ملاحظة للمطعم</string>
     <string name="filter_by_suppliers">تصفية حسب الموردين</string>
     <string name="filter_by_date">تصفية حسب التاريخ</string>
-    <string name="outside_company_range">أنت خارج نطاق الشركة\nاقترب لتتمكن من</string>
+    <string name="outside_company_range">أنت خارج نطاق الشركة اقترب لتتمكن من</string>
     <string name="my_order">طلبي</string>
     <string name="my_order_history">طلباتي السابقة</string>
     <string name="my_favorite">مفضلتي</string>
@@ -400,7 +400,7 @@
     <string name="open_settings">فتح الإعدادات</string>
     <string name="attendance_reminders_active">تذكيرات الحضور مفعّلة</string>
     <string name="work_location_checked_periodically">يتم التحقق من موقع عملك بشكل دوري</string>
-    <string name="battery_optimization_title">تحسين البطارية</string>
+    <string name="battery_optimization">تحسين البطارية</string>
     <string name="battery_optimization_message">يقوم نظام أندرويد بتقييد التطبيقات في الخلفية لتوفير البطارية. وطالما كان هذا التطبيق مقيّدًا، سيتم منع التحقق الدوري من الموقع ولن تصلك تذكيرات الحضور.\n\nبعد الضغط على "فتح الإعدادات"، اختر:\nالسماح / عدم التحسين\n\nثم ارجع إلى التطبيق لإكمال التفعيل.</string>
     <string name="battery_optimization_note">يقوم التطبيق بتشغيل نظام تحديد المواقع لثوانٍ قليلة فقط في كل عملية تحقق، لذلك يظل تأثيره على البطارية بسيطًا.</string>
     <string name="battery_optimization_warning_title">لن تعمل تذكيرات الحضور</string>
@@ -515,5 +515,8 @@
     <string name="checked_out">تم تسجيل الانصراف</string>
     <string name="see_you_tomorrow">نراك غداً</string>
     <string name="this_week">هذا الأسبوع</string>
+    <string name="location_permission">إذن الموقع</string>
+    <string name="allow_all_the_time">السماح طوال الوقت</string>
+    <string name="allow_only_while_using_the_app">السماح فقط أثناء استخدام التطبيق</string>
 
 </resources>

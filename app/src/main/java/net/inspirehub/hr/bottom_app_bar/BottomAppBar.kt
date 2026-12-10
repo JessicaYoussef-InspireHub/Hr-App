@@ -157,6 +157,10 @@ fun BottomBar(
             modifier = Modifier
                 .align(Alignment.Center)
                 .size(58.dp)
+                // Shadow first, then the background inside its layer: in the other order the
+                // shadow layer sat above the painted background and its shadow was drawn across
+                // the button face (grey cast with a white patch under the initials).
+                .shadow(8.dp, RoundedCornerShape(20.dp))
                 .background(
                     color = if (currentRoute == "ProfileScreen") {
                         colors.tertiaryColor
@@ -165,7 +169,6 @@ fun BottomBar(
                     },
                     shape = RoundedCornerShape(20.dp)
                 )
-                .shadow(8.dp, RoundedCornerShape(20.dp))
                 .clickable {
                     navigateTo(navController, "ProfileScreen")
                 },
