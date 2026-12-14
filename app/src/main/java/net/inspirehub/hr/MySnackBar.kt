@@ -1,18 +1,24 @@
 package net.inspirehub.hr
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import net.inspirehub.hr.lunch.data.CustomSnackBarVisuals
 
 @Composable
@@ -21,7 +27,6 @@ fun MySnackBar(
     onViewCart: (() -> Unit)? = null,
     useOffset: Boolean
 ) {
-    val colors = appColors()
     val custom = snackBarData.visuals as? CustomSnackBarVisuals
     val modifier = if (useOffset) {
         Modifier.padding(bottom = 10.dp)
@@ -29,33 +34,52 @@ fun MySnackBar(
         Modifier.offset(y = 12.dp)
     }
 
-    Snackbar(
-        action = {
-            if (custom?.showViewCart == true && onViewCart != null) {
-                Text(
-                    text = "View Cart",
-                    modifier = Modifier.clickable {
-                        onViewCart()
-                        snackBarData.dismiss()
-                    },
-                    color = colors.tertiaryColor,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        },
-        containerColor = colors.onSecondaryColor,
-        contentColor = colors.tertiaryColor,
+    val colors = appColors()
+
+    Row(
         modifier = modifier
-            .padding(horizontal = 10.dp)
-            .border(
-                width = 2.dp,
-                color = colors.tertiaryColor,
-                shape = RoundedCornerShape(8.dp)
+            .fillMaxWidth()
+            .shadow(
+                elevation = 12.dp,
+                shape =RoundedCornerShape(16.dp),
+                ambientColor = colors.onSecondaryColor,
+                spotColor = colors.onSecondaryColor
             )
+            .background(color = colors.onBackgroundColor, shape = RoundedCornerShape(16.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
             text = snackBarData.visuals.message,
-            style = MaterialTheme.typography.bodyLarge
+            style = TextStyle(
+                fontSize = 13.5.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Normal,
+                letterSpacing = 0.sp,
+                color = colors.onSecondaryColor
+            ),
+            modifier = Modifier.weight(1f)
         )
+
+        if (custom?.showViewCart == true && onViewCart != null) {
+            Text(
+                text = stringResource(R.string.view_cart),
+                modifier = Modifier.clickable {
+                    onViewCart()
+                    snackBarData.dismiss()
+                },
+                style = TextStyle(
+                    fontSize = 13.5.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.Normal,
+                    letterSpacing = 0.sp,
+                    color = colors.onSecondaryColor
+                ).copy(
+                    fontWeight = FontWeight.Bold,
+                    color = colors.tertiaryColor
+                )
+            )
+        }
     }
 }
