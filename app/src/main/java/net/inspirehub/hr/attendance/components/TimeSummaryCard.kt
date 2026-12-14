@@ -60,7 +60,7 @@ fun TimeSummaryCard(
             stringResource(R.string.work_hours),
             workedHours,
             Icons.Outlined.BusinessCenter,
-            colors.onError
+            colors.onTertiaryFixed
         )
     )
 

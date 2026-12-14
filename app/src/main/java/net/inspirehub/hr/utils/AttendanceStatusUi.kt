@@ -56,7 +56,7 @@ fun DayStatus.toUi(): AttendanceStatusUi {
         )
 
         DayStatus.IN_PROGRESS -> AttendanceStatusUi(
-            color = colors.onError,
+            color = colors.onTertiaryFixed,
             text = stringResource(R.string.in_progress),
             icon = Icons.Default.WorkHistory
         )

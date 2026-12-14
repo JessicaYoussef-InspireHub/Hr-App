@@ -31,7 +31,11 @@ data class AppColors(
     val surfaceBright : Color,
     val  inverseSurface : Color,
     val surfaceContainerLowest : Color,
-    val onError : Color
+    val onTertiaryFixed : Color,
+    val onTertiary: Color,
+    val onError: Color,
+    val outlineVariant: Color,
+    val secondaryFixed: Color
 
 )
 
@@ -64,6 +68,11 @@ fun appColors(): AppColors {
         surfaceBright = MaterialTheme.colorScheme.surfaceBright,
         inverseSurface = MaterialTheme.colorScheme.inverseSurface,
         surfaceContainerLowest = MaterialTheme.colorScheme.surfaceContainerLowest,
-        onError = MaterialTheme.colorScheme.onError
+        onTertiaryFixed = MaterialTheme.colorScheme.onTertiaryFixed,
+        onTertiary = MaterialTheme.colorScheme.onTertiary,
+        onError = MaterialTheme.colorScheme.onError,
+        outlineVariant  = MaterialTheme.colorScheme.outlineVariant,
+        secondaryFixed  = MaterialTheme.colorScheme.secondaryFixed
+
     )
 }

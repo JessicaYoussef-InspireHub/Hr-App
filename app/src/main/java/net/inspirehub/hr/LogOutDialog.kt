@@ -54,7 +54,7 @@ fun LogOutDialog(
                     modifier = Modifier
                         .size(60.dp)
                         .clip(CircleShape)
-                        .background(colors.error.copy(alpha = 0.12f)),
+                        .background(colors.onError),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -105,7 +105,7 @@ fun LogOutDialog(
                             .height(48.dp)
                             .weight(1f),
                         colors = ButtonDefaults.buttonColors(
-                            contentColor = colors.onBackgroundColor,
+                            contentColor = colors.onTertiaryContainer,
                             containerColor = colors.error
                         ),
                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 0.dp),

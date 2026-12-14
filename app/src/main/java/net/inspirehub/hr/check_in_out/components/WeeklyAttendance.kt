@@ -49,7 +49,7 @@ fun WeeklyAttendance() {
             fontSize = 11.5.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.1.sp,
-            color = colors.onBackgroundColor.copy(alpha = 0.7f)
+            color = colors.onBackgroundColor.copy(alpha = 0.55f)
         )
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),

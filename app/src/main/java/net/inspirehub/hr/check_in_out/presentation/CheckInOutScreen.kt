@@ -114,6 +114,7 @@ import net.inspirehub.hr.check_in_out.components.AttendanceSummaryCard
 import net.inspirehub.hr.check_in_out.components.BatteryWarningCard
 import net.inspirehub.hr.check_in_out.components.MenuButton
 import net.inspirehub.hr.check_in_out.components.Banner
+import net.inspirehub.hr.check_in_out.components.BannerRow
 import net.inspirehub.hr.check_in_out.components.SubTitleBackgroundLocationPermission
 import net.inspirehub.hr.check_in_out.components.SubTitleBatteryOptimization
 import net.inspirehub.hr.check_in_out.components.WelcomeText
@@ -863,6 +864,13 @@ fun CheckInOutScreen(
         }
     }
 
+    // Queued offline punches reached the server → the shared MySnackBar via offlineMessage.
+    LaunchedEffect(viewModel) {
+        viewModel.offlineQueueSentEvents.collect {
+            offlineMessage = context.getString(R.string.sync_offline_queue)
+        }
+    }
+
     DisposableEffect(isWithinDistance) {
         Log.d("disable", "changed -> $isWithinDistance")
         onDispose { }
@@ -1213,13 +1221,13 @@ fun CheckInOutScreen(
     BackHandler(enabled = true) { exitProcess(0) }
 
     LaunchedEffect(offlineMessage) {
-        if (offlineMessage.isNotEmpty()) {
+//        if (offlineMessage.isNotEmpty()) {
             snackBarHostState.showSnackbar(
                 message = offlineMessage,
                 duration = SnackbarDuration.Long
             )
             offlineMessage = ""
-        }
+//        }
     }
 
     Box(
@@ -1346,8 +1354,7 @@ fun CheckInOutScreen(
                 }
 
                 if (isWithinDistance == false && !isLocationBlocked) {
-
-                    Banner(
+                    BannerRow(
                         icon = Icons.Default.LocationOff,
                         label = stringResource(R.string.outside_company_range) + " " +
                                 when (attendanceStatus) {
@@ -1359,7 +1366,7 @@ fun CheckInOutScreen(
                 }
 
                 if (isLocationBlocked) {
-                    Banner(
+                BannerRow(
                         icon = Icons.Default.LocationOff,
                         label =   if (!hasLocationPermission)
                             stringResource(R.string.location_permission_warning)
@@ -1642,7 +1649,7 @@ fun CheckInOutScreen(
                                 "checked_out" -> stringResource(R.string.tap_here_to_check_in)
                                 else -> "..."
                             },
-                            color = colors.onBackgroundColor.copy(alpha = 0.7f),
+                            color = colors.onBackgroundColor.copy(alpha = 0.55f),
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Normal,
                             modifier = Modifier.padding(top = 12.dp),
@@ -1665,6 +1672,8 @@ fun CheckInOutScreen(
                     checkOutTime = checkOutDateTime.second
                 )
 
+                Spacer(modifier = Modifier.height(10.dp))
+
 
             }
         }
@@ -1677,7 +1686,7 @@ fun CheckInOutScreen(
                 onConfirm = { showFakeLocationDialog = false },
                 icon = Icons.Default.LocationOff,
                 iconColor = colors.error,
-                backgroundIconColor =  colors.error.copy(alpha = 0.12f)
+                backgroundIconColor =  colors.onError
             )
         }
 
@@ -1689,21 +1698,21 @@ fun CheckInOutScreen(
                 onConfirm = { showNotAllowedDialog = false },
                 icon = Icons.Outlined.Business,
                 iconColor = colors.onErrorContainer,
-                backgroundIconColor = colors.onErrorContainer.copy(alpha = 0.12f)
+                backgroundIconColor = colors.errorContainer
             )
         }
 
 
         if (showInternetRequiredDialog) {
             MyDialog(
-                icon = Icons.Default.AccessTime,
-                iconColor = colors.error,
-                backgroundIconColor =  colors.error.copy(alpha = 0.12f),
                 title = stringResource(R.string.check_not_allowed),
                 subtitle = stringResource(R.string.you_have_changed_the_time_while_offline_you_cannot_perform_a_check_operation_until_you_are_back_online),
                 confirmButtonText = stringResource(R.string.ok),
                 onConfirm = { showInternetRequiredDialog = false },
-                onDismiss = { showInternetRequiredDialog = false }
+                onDismiss = { showInternetRequiredDialog = false },
+                icon = Icons.Default.AccessTime,
+                iconColor = colors.error,
+                backgroundIconColor =  colors.onError
             )
         }
     }
@@ -1773,7 +1782,7 @@ fun CheckInOutScreen(
             onDismiss = { showLocationPermissionDialog = false },
             icon = Icons.Default.LocationOn,
             iconColor = colors.tertiaryColor,
-            backgroundIconColor = colors.tertiaryColor.copy(alpha = 0.14f),
+            backgroundIconColor = colors.onTertiary,
             differentSizeButton = true
         )
     }
@@ -1792,7 +1801,7 @@ fun CheckInOutScreen(
             onDismiss = { showGpsDialog = false },
             icon = Icons.Outlined.NearMe,
             iconColor = colors.tertiaryColor,
-            backgroundIconColor = colors.tertiaryColor.copy(alpha = 0.14f)
+            backgroundIconColor = colors.onTertiary
         )
     }
 
@@ -1804,15 +1813,12 @@ fun CheckInOutScreen(
             onConfirm = { showErrorMessageDialog = false },
             icon = Icons.Default.ErrorOutline,
             iconColor = colors.error,
-            backgroundIconColor =  colors.error.copy(alpha = 0.12f)
+            backgroundIconColor =  colors.onError
         )
     }
 
     if (showBackgroundLocationDialog && sharedPref.getIsTracked()) {
         MyDialog(
-            icon = Icons.Default.LocationOn,
-            iconColor = colors.tertiaryColor,
-            backgroundIconColor = colors.tertiaryColor.copy(alpha = 0.14f),
             title = stringResource(R.string.background_location_permission),
             subtitle = " ",
             subtitleContent = { SubTitleBackgroundLocationPermission() },
@@ -1878,22 +1884,21 @@ fun CheckInOutScreen(
                     backgroundPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                 }
             },
-
             onDismiss = {
 
                 Log.d("CHECK IN_LOCATION_PERMISSION", "❌ Background location dialog dismissed")
 
                 showBackgroundLocationDialog = false
             },
+            icon = Icons.Default.LocationOn,
+            iconColor = colors.tertiaryColor,
+            backgroundIconColor = colors.onTertiary,
             differentSizeButton = true
         )
     }
 
     if (showBatteryDialog) {
         MyDialog(
-            icon = Icons.Rounded.Battery1Bar,
-            iconColor = colors.onErrorContainer,
-            backgroundIconColor = colors.onErrorContainer.copy(alpha = 0.12f),
             rotate = true,
             title = stringResource(R.string.battery_optimization),
             subtitle = " ",
@@ -1906,7 +1911,6 @@ fun CheckInOutScreen(
                 showBatteryDialog = false
                 launchBatteryExemption()
             },
-
             onDismiss = {
 
                 Log.d("CHECK IN_BATTERY", "User refused battery exemption")
@@ -1927,15 +1931,15 @@ fun CheckInOutScreen(
                  * is still enabled.
                  */
                 startLocationTrackingIfPossible()
-            }
+            },
+            icon = Icons.Rounded.Battery1Bar,
+            iconColor = colors.onErrorContainer,
+            backgroundIconColor = colors.errorContainer
         )
     }
 
     if (showErrorDialog) {
         MyDialog(
-            icon = Icons.AutoMirrored.Filled.Logout,
-            iconColor = colors.tertiaryColor,
-            backgroundIconColor = colors.tertiaryColor.copy(alpha = 0.14f),
             title = stringResource(R.string.attention),
             subtitle = if (!isOffline) {
                 val hoursInt = (workedHours ?: 0.0).toInt()
@@ -1992,7 +1996,10 @@ fun CheckInOutScreen(
                     }
                 }
             },
-            onDismiss = { showErrorDialog = false }
+            onDismiss = { showErrorDialog = false },
+            icon = Icons.AutoMirrored.Filled.Logout,
+            iconColor = colors.tertiaryColor,
+            backgroundIconColor = colors.onTertiary
         )
     }
 }

@@ -14,6 +14,7 @@ import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import net.inspirehub.hr.SharedPrefManager
@@ -99,6 +100,15 @@ class CheckInOutViewModel(application: Application) : AndroidViewModel(applicati
      */
     private val _attendanceSuccessEvents = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val attendanceSuccessEvents: SharedFlow<String> = _attendanceSuccessEvents.asSharedFlow()
+
+    /*
+     * One-shot "queued offline punches reached the server" events, same delivery rules as
+     * attendanceSuccessEvents. Fired when an OfflineAttendanceWorker run that this ViewModel
+     * saw happen succeeds having sent at least one row; runs that had already finished when
+     * the screen opened are ignored, so a past sync is never announced again.
+     */
+    private val _offlineQueueSentEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val offlineQueueSentEvents: SharedFlow<Unit> = _offlineQueueSentEvents.asSharedFlow()
 
     @SuppressLint("MissingPermission")
     fun startLocationUpdates(
@@ -314,6 +324,8 @@ class CheckInOutViewModel(application: Application) : AndroidViewModel(applicati
 
 
     init {
+        observeOfflineQueueSync()
+
         viewModelScope.launch {
             val online =
                 !NetworkUtils.isNetworkAvailable(context).not() && NetworkUtils.hasRealInternet()
@@ -358,6 +370,28 @@ class CheckInOutViewModel(application: Application) : AndroidViewModel(applicati
             if (NetworkUtils.isNetworkAvailable(context) && NetworkUtils.hasRealInternet()) {
                 enqueueOfflineWorker(token)
             }
+        }
+    }
+
+    private fun observeOfflineQueueSync() {
+        viewModelScope.launch {
+            // Runs already finished at the first emission belong to earlier visits.
+            val handled = mutableSetOf<java.util.UUID>()
+            var first = true
+            WorkManager.getInstance(context)
+                .getWorkInfosForUniqueWorkFlow(OFFLINE_SYNC_WORK_NAME)
+                .collect { infos ->
+                    for (info in infos) {
+                        if (!info.state.isFinished || info.id in handled) continue
+                        handled += info.id
+                        val sent = info.outputData.getInt(OfflineAttendanceWorker.KEY_SENT_COUNT, 0)
+                        if (!first && info.state == WorkInfo.State.SUCCEEDED && sent > 0) {
+                            Log.d("OfflineWorker", "📣 $sent queued punch(es) delivered → notifying screen")
+                            _offlineQueueSentEvents.tryEmit(Unit)
+                        }
+                    }
+                    first = false
+                }
         }
     }
 

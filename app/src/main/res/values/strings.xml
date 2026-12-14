@@ -141,8 +141,8 @@ Protection Method</string>
     <string name="location_permission_required">Location Permission Required</string>
     <string name="location_permission_message">The app needs access to your location to record your attendance. Please allow the location permission to continue.</string>
     <string name="allow_permission">Allow Permission</string>
-    <string name="gps_off_warning">GPS is turned off.\n Tap the button to enable it.</string>
-    <string name="location_permission_warning">Location permission is denied.\n Tap the button to allow it.</string>
+    <string name="gps_off_warning">GPS is turned off. Tap the button to enable it.</string>
+    <string name="location_permission_warning">Location permission is denied. Tap the button to allow it.</string>
     <string name="lunch">Lunch</string>
     <string name="search_your_meal">Search your meal...</string>
     <string name="add">Add</string>
@@ -514,5 +514,6 @@ You have</string>
     <string name="allow_only_while_using_the_app">Allow only while using the app</string>
     <string name="tap_here_to_check_in">Tap here to Check In</string>
     <string name="tap_here_to_check_out">Tap here to Check Out</string>
+    <string name="sync_offline_queue">Back online — queued action sent</string>
 
 </resources>

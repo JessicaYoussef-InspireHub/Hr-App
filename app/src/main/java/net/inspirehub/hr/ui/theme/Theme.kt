@@ -11,7 +11,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color.Companion.Black
-import androidx.compose.ui.graphics.Color.Companion.Red
 import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.Color.Companion.Gray
 import androidx.compose.ui.graphics.Color.Companion.LightGray
@@ -28,13 +27,14 @@ private val LightColorScheme = lightColorScheme(
     surface = LightGray,
     surfaceTint = Medium_grey,
     surfaceDim = lightBottomSheetGray,
-    error = Red,
+    error = light_error,
+    onError = light_error_Transparency ,
     onSurface = Gray,
     surfaceContainerHigh = Light_Lunch_card,
     inversePrimary = Light_green,
     scrim = Dark_green,
-    onErrorContainer = Dark_yellow,
-    errorContainer = Light_yellow,
+    onErrorContainer = Light_yellow,
+    errorContainer = Light_yellow_Transparency,
     surfaceContainer = PresentColor,
     surfaceContainerHighest = AbsentColor,
     surfaceContainerLow = LateColor,
@@ -43,7 +43,10 @@ private val LightColorScheme = lightColorScheme(
     surfaceBright = lightWeekendAndPublicColor,
     inverseSurface = LightGray,
     surfaceContainerLowest = LightGray,
-    onError = workHoursColor
+    outlineVariant = White,
+    onTertiaryFixed = workHoursColor,
+    onTertiary = Light_Main_color_Transparency,
+    secondaryFixed = light_error_Transparency_background
 
 
 )
@@ -59,13 +62,14 @@ private val DarkColorScheme = darkColorScheme(
     surface = Dark_grey,
     surfaceTint = Dark_grey,
     surfaceDim = Dark_grey,
-    error = Red,
+    error = dark_error,
+    onError = Dark_error_Transparency,
     onSurface = Gray,
     surfaceContainerHigh = Dark_Lunch_card,
     inversePrimary = Light_green,
     scrim = Dark_green,
     onErrorContainer = Dark_yellow,
-    errorContainer = Light_yellow,
+    errorContainer = Dark_yellow_Transparency,
     surfaceContainer = PresentColor,
     surfaceContainerHighest = AbsentColor,
     surfaceContainerLow = LateColor,
@@ -74,7 +78,10 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainerLowest = White,
     surfaceBright = Dark_Lunch_card,
     inverseSurface = darkWeekendAndPublicColor,
-    onError = workHoursColor
+    outlineVariant = darkWeekendAndPublicColor,
+    onTertiaryFixed = workHoursColor,
+    onTertiary = Dark_Main_color_Transparency,
+    secondaryFixed = Dark_error_Transparency_background
 
 )
 

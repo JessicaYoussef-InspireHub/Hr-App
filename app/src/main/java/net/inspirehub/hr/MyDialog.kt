@@ -46,7 +46,7 @@ fun MyDialog(
     val colors = appColors()
 
     AlertDialog(
-        containerColor = colors.surfaceVariant,
+        containerColor = colors.outlineVariant,
         onDismissRequest = {
             if (!isLoading) {
                 onDismiss?.invoke()

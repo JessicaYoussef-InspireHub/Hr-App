@@ -11,6 +11,7 @@ import java.util.Locale
 import java.util.TimeZone
 import androidx.work.WorkManager
 import androidx.work.WorkInfo
+import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -57,7 +58,8 @@ class OfflineAttendanceWorker(
                 Log.d("OfflineWorker", "✅ Successfully sent ${logs.size} logs")
                 // Only the uploaded rows — a punch made while this batch was in flight stays queued.
                 offlineDao.deleteLogsByIds(sentIds)
-                return Result.success()
+                // Tells the screen this run delivered queued punches (an empty run reports nothing).
+                return Result.success(workDataOf(KEY_SENT_COUNT to logs.size))
             } else {
                 Log.e("OfflineWorker", "❌ Failed to send logs, keeping them queued and retrying")
                 return Result.retry()
@@ -67,6 +69,11 @@ class OfflineAttendanceWorker(
             Log.e("OfflineWorker", "💥 Exception in OfflineWorker: ${e.message}", e)
             return Result.retry()
         }
+    }
+
+    companion object {
+        /** Output: how many queued punches the server accepted in this run. Absent when none. */
+        const val KEY_SENT_COUNT = "sent_count"
     }
 }
 

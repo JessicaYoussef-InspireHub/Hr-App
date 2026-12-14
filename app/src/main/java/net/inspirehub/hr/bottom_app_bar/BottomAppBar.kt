@@ -54,7 +54,9 @@ fun BottomBar(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .height(98.dp)
+            .height(68.dp)
+            .background( color = colors.transparent , shape = RoundedCornerShape(24.dp))
+
     ) {
         // Bottom Bar Background
         Card(
@@ -155,11 +157,9 @@ fun BottomBar(
         // Floating Center Profile Button
         Box(
             modifier = Modifier
-                .align(Alignment.Center)
+                .align(Alignment.BottomCenter)
+                .offset(y = (-20).dp)
                 .size(58.dp)
-                // Shadow first, then the background inside its layer: in the other order the
-                // shadow layer sat above the painted background and its shadow was drawn across
-                // the button face (grey cast with a white patch under the initials).
                 .shadow(8.dp, RoundedCornerShape(20.dp))
                 .background(
                     color = if (currentRoute == "ProfileScreen") {

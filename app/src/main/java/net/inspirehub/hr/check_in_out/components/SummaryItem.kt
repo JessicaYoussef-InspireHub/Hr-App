@@ -29,7 +29,7 @@ fun SummaryItem(
 
         Text(
             text = title,
-            color = colors.onBackgroundColor.copy(alpha = 0.7f),
+            color = colors.onBackgroundColor.copy(alpha = 0.55f),
             fontSize = 11.5.sp,
             fontWeight = FontWeight.SemiBold
         )

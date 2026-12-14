@@ -87,7 +87,7 @@ fun MonthSummaryCard(
                     title = stringResource(R.string.excess),
                     value = excessMinutes.toString(),
                     icon = Icons.Outlined.Timer,
-                    iconColor = color.onError,
+                    iconColor = color.onTertiaryFixed,
                 )
             }
         }

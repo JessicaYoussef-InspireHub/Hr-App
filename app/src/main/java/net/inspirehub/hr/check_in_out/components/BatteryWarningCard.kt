@@ -38,8 +38,8 @@ fun BatteryWarningCard(
         modifier = Modifier
             .padding(top = 12.dp)
             .fillMaxWidth()
-            .background(colors.transparent, RoundedCornerShape(16.dp))
-            .border(1.dp, colors.error, RoundedCornerShape(16.dp))
+            .background(colors.secondaryFixed, RoundedCornerShape(16.dp))
+            .border(1.dp, colors.error.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
             .clickable { onActionClick() }
             .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -49,7 +49,7 @@ fun BatteryWarningCard(
         Surface(
             modifier = Modifier.size(36.dp),
             shape = RoundedCornerShape(12.dp),
-            color = colors.error.copy(alpha = 0.12f)
+            color = colors.onError
         ) {
 
             Box(

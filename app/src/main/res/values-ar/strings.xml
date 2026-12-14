@@ -520,5 +520,6 @@
     <string name="allow_only_while_using_the_app">السماح فقط أثناء استخدام التطبيق</string>
     <string name="tap_here_to_check_in">اضغط هنا لتسجيل الحضور</string>
     <string name="tap_here_to_check_out">اضغط هنا لتسجيل الانصراف</string>
+    <string name="sync_offline_queue">عاد الاتصال — تم إرسال الإجراء المحفوظ</string>
 
 </resources>
