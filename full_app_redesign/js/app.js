@@ -386,7 +386,7 @@ window.addEventListener('error', (e) => { document.body && document.body.setAttr
     const bnIni = profileInitials(window.PROFILE && PROFILE.name);      // no photo → initials, like BottomAppBar.kt
     return `<nav class="bnav">
       ${it('home', 'home', t('home'), 'Home')}
-      ${it('timeoff', 'palm', t('time_off'), 'TimeOff')}
+      ${it('timeoff', 'luggage', t('time_off'), 'TimeOff')}
       <button class="bn-center ${active === 'profile' ? 'on' : ''}" data-go="Profile" data-gopt='{"singleTop":true}' aria-label="${t('profile')}">${bnImg ? `<img class="bn-img" src="${bnImg}" alt="">` : (bnIni ? `<span class="bn-ini">${esc(bnIni)}</span>` : ic('user', 24))}</button>
       ${it('notif', 'bell', t('notification'), 'Notifications').replace('</span>', unread ? `</span>` : '</span>')}
       ${it('attend', 'clock', t('attend'), 'Attendance')}

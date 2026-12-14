@@ -76,6 +76,7 @@
     idcard: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.5 1.8-2.3 3.2-2.3s2.6.8 3.2 2.3M14.5 10h3.5M14.5 13.5h2.5"/>',
     plane: '<path d="M10.5 13.5 3 11l1.5-1.5 8 .5 4.5-5a2 2 0 0 1 3 3l-5 4.5.5 8L14 22l-2.5-7.5L8 18v2.5L6.5 22l-1-3.5L2 17.5 3.5 16H6z"/>',
     palm: '<path d="M12 21v-9M12 12C10 7 6 6 3 7c3 0 6 1 9 5zM12 12c2-5 6-6 9-5-3 0-6 1-9 5zM12 12c-1-4-4-7-7-7 2 1 5 3 7 7zM12 12c1-4 4-7 7-7-2 1-5 3-7 7z"/><path d="M8 21h8"/>',
+    luggage: '<rect x="6" y="6.5" width="12" height="13" rx="2.5"/><path d="M9.5 6.5V4.5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v2M10 10.5v5M14 10.5v5M9 19.5V21M15 19.5V21"/>',
     list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
     grid: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
     rows: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/>',

@@ -34,8 +34,8 @@ fun BottomBarItem(
     onClick: () -> Unit
 ) {
     val color = appColors()
-    val tint = if (selected) color.tertiaryColor else  color.surfaceColor
-    val background = if (selected) color.tertiaryColor.copy(alpha = 0.30f) else  color.transparent
+    val tint = if (selected) color.tertiaryColor else  color.surfaceTint
+    val background = if (selected) color.onTertiary else  color.transparent
 
     Column(
         modifier = modifier

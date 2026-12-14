@@ -8,10 +8,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.BeachAccess
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.BeachAccess
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -68,8 +68,7 @@ fun BottomBar(
             colors = CardDefaults.cardColors(
                 containerColor = colors.surfaceVariant
             ),
-            border = BorderStroke(1.dp, colors.surfaceColor),
-            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+            border = BorderStroke(1.dp, colors.surfaceColor)
         ) {
             Row(
                 modifier = Modifier
@@ -83,7 +82,7 @@ fun BottomBar(
                     modifier = Modifier.weight(1f),
                     icon = {
                         Icon(
-                            Icons.Default.Home,
+                            Icons.Outlined.Home,
                             contentDescription = stringResource(R.string.home),
                             Modifier.size(22.dp)
                         )
@@ -99,7 +98,7 @@ fun BottomBar(
                     modifier = Modifier.weight(1f),
                     icon = {
                         Icon(
-                            Icons.Default.BeachAccess,
+                            Icons.Outlined.BeachAccess,
                             contentDescription = stringResource(R.string.time_off),
                             Modifier.size(22.dp)
                         )
@@ -120,7 +119,7 @@ fun BottomBar(
                     modifier = Modifier.weight(1f),
                     icon = {
                         Icon(
-                            Icons.Default.Notifications,
+                            Icons.Outlined.Notifications,
                             contentDescription = stringResource(R.string.notification),
                             Modifier.size(22.dp)
                         )
@@ -179,7 +178,8 @@ fun BottomBar(
                 contentDescription = stringResource(R.string.profile),
                 modifier = Modifier
                     .padding(3.dp)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(16.dp))
+
             ) {
                 if (employeeInitials != null) {
                     Box(

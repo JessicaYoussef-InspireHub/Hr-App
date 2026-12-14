@@ -235,7 +235,7 @@
     scan: 'QrCodeScanner', camera: 'PhotoCamera', image: 'Image', file: 'Description', clip: 'AttachFile', trash: 'Delete', edit: 'Edit', receipt: 'Receipt',
     report: 'Assessment', wallet: 'AccountBalanceWallet', utensils: 'Restaurant', heart: 'FavoriteBorder', cart: 'ShoppingCart', bag: 'ShoppingBag', history: 'History',
     sun: 'LightMode', moon: 'DarkMode', globe: 'Public', building: 'Business', briefcase: 'WorkOutline', mail: 'MailOutline', phone: 'Phone', idcard: 'Badge',
-    plane: 'Flight', palm: 'BeachAccess', list: 'List', grid: 'GridView', timeline: 'Timeline', refresh: 'Refresh', eye: 'Visibility', eyeoff: 'VisibilityOff',
+    plane: 'Flight', palm: 'BeachAccess', luggage: 'Luggage', list: 'List', grid: 'GridView', timeline: 'Timeline', refresh: 'Refresh', eye: 'Visibility', eyeoff: 'VisibilityOff',
     volume: 'VolumeUp', volumeoff: 'VolumeOff', alarm: 'Alarm', send: 'Send', upload: 'Upload', download: 'Download', star: 'StarBorder', chart: 'BarChart',
     pie: 'PieChart', percent: 'Percent', tag: 'LocalOffer', hash: 'Tag', smartphone: 'Smartphone', sparkles: 'AutoAwesome', more: 'MoreVert', paste: 'ContentPaste',
     copy: 'ContentCopy', hourglass: 'HourglassEmpty', bksp: 'Backspace', store: 'Store', minuscircle: 'RemoveCircleOutline', pluscircle: 'AddCircleOutline',

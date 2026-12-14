@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SnackbarData
@@ -31,7 +30,10 @@ fun MySnackBar(
     val modifier = if (useOffset) {
         Modifier.padding(bottom = 10.dp)
     } else {
-        Modifier.offset(y = 12.dp)
+        // Scaffold already places the snackbar on top of the bottom bar (which includes the
+        // system navigation inset). Lift it clear of the bar's floating profile button, which
+        // rises 10dp above the bar, leaving a 10dp gap.
+        Modifier.padding(bottom = 20.dp)
     }
 
     val colors = appColors()

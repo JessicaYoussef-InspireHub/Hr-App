@@ -1221,13 +1221,13 @@ fun CheckInOutScreen(
     BackHandler(enabled = true) { exitProcess(0) }
 
     LaunchedEffect(offlineMessage) {
-//        if (offlineMessage.isNotEmpty()) {
+        if (offlineMessage.isNotEmpty()) {
             snackBarHostState.showSnackbar(
                 message = offlineMessage,
                 duration = SnackbarDuration.Long
             )
             offlineMessage = ""
-//        }
+        }
     }
 
     Box(
