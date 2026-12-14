@@ -32,6 +32,11 @@
     if (isAr()) return days === 2 ? t('days_ago_two') : t(days <= 10 ? 'days_ago_few' : 'days_ago', days);
     return t('days_ago', days);
   }
+  /* getQuantityString(R.plurals.check_out_confirmation, workedHours.toInt(), workedHours) — Arabic adds a "two" form */
+  function checkOutConfirmation(hours) {
+    const v = hours || 0, q = Math.trunc(v);
+    return t('check_out_confirmation_' + (q === 1 ? 'one' : q === 2 && isAr() ? 'two' : 'other'), v);
+  }
   function workedHours() { const h = H(); if (h.status !== 'checked_in') return 0; return (NOW() - new Date(h.inTime)) / 3600000; }
   function beep() {
     try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(880, ac.currentTime); o.frequency.setValueAtTime(1320, ac.currentTime + .09); g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .35); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .36); } catch (e) { /* audio unavailable */ }
@@ -140,7 +145,7 @@
     };
     if (isIn) {
       p.busy = true; refresh(); await wait(800); p.busy = false; refresh();
-      UI.dialog({ icon: 'logout', title: t('attention'), msg: t('check_out_confirmation_q', workedHours().toFixed(2)), ok: t('ok'), cancel: t('cancel'), loadingMs: 900, onOk: success });
+      UI.dialog({ icon: 'logout', title: t('attention'), msg: checkOutConfirmation(workedHours()), ok: t('ok'), cancel: t('cancel'), loadingMs: 900, onOk: success });
     } else {
       p.busy = true; refresh(); await wait(1000); p.busy = false; success();
     }

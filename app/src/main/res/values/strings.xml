@@ -512,5 +512,7 @@ You have</string>
     <string name="location_permission">Location permission</string>
     <string name="allow_all_the_time">Allow all the time</string>
     <string name="allow_only_while_using_the_app">Allow only while using the app</string>
+    <string name="tap_here_to_check_in">Tap here to Check In</string>
+    <string name="tap_here_to_check_out">Tap here to Check Out</string>
 
 </resources>

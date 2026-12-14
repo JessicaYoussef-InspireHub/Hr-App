@@ -117,7 +117,7 @@
       trigger: 'A mock location is detected when the screen opens.', outcomes: ['Okay / X / outside → closes'], wait: 1000 },
     { id: 'branch', kind: 'dialog', name: 'Different branch', src: 'app', kt: 'hr/check_in_out/presentation/CheckInOutScreen.kt:1693-1704', sim: { location: 'branch' }, prep: hp({ status: 'checked_out' }),
       trigger: 'A check-in or confirmed check-out succeeds at a branch other than the registered one.', outcomes: ['Okay / X → closes'], open: () => A.ho_punch(), wait: 1900 },
-    { id: 'timechg', kind: 'dialog', name: 'Check not allowed (clock changed offline)', src: 'app', kt: 'hr/check_in_out/presentation/CheckInOutScreen.kt:1711-1720', sim: { offline: 'timechg' },
+    { id: 'timechg', kind: 'dialog', name: 'Check not allowed (clock changed offline)', src: 'app', kt: 'hr/check_in_out/presentation/CheckInOutScreen.kt:1711-1720', sim: { offline: 'timechg', location: 'inside' },
       trigger: 'Tapping the button while offline after the device time was changed.', outcomes: ['Okay → closes'], open: () => A.ho_punch() },
     { id: 'perm', kind: 'dialog', name: 'Location permission required', src: 'app', kt: 'hr/check_in_out/presentation/CheckInOutScreen.kt:1723-1787', sim: { location: 'denied' },
       trigger: 'Tapping the button without location permission.', outcomes: ['Allow Permission → asks again, or opens the app’s settings page', 'Cancel → closes'], open: () => A.ho_punch() },

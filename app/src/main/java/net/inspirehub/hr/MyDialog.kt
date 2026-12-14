@@ -90,6 +90,7 @@ fun MyDialog(
             } else {
                 Text(
                     text = subtitle,
+                    modifier = Modifier.fillMaxWidth(),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Normal,
                     color = colors.onBackgroundColor.copy(alpha = 0.7f),

@@ -77,7 +77,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.Icons
 import net.inspirehub.hr.check_in_out.data.hasBackgroundLocationPermission
 import net.inspirehub.hr.check_in_out.data.hasForegroundLocationPermission
 import net.inspirehub.hr.settings.data.AttendanceReminderPowerSettings
@@ -86,6 +85,9 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.LocationOn
@@ -1520,8 +1522,7 @@ fun CheckInOutScreen(
                                                 )
 
                                                 // Message to the user
-                                                offlineMessage =
-                                                    context.getString(R.string.offline_saved_message)
+                                                offlineMessage = context.getString(R.string.offline_saved_message)
                                             } else {
                                                 // check_out is confirmed first; the queue write happens
                                                 // in the dialog's onConfirm.
@@ -1561,8 +1562,7 @@ fun CheckInOutScreen(
                                                     }
                                                     viewModel.setAttendanceStatus(nextStatus)
                                                     sharedPref.saveLastOfflineActionTime(Date())
-                                                    offlineMessage =
-                                                        context.getString(R.string.offline_saved_message)
+                                                    offlineMessage = context.getString(R.string.offline_saved_message)
                                                 }
                                                 return@getTimeDifferenceWithServer
                                             }
@@ -1637,13 +1637,11 @@ fun CheckInOutScreen(
                         // (isLoading ← isButtonLoading), so there is no second loader here.
 
                         Text(
-                            text = "Tap here to  ${
-                                when (attendanceStatus) {
-                                    "checked_in" -> stringResource(R.string.check_out)
-                                    "checked_out" -> stringResource(R.string.check_in)
-                                    else -> "..."
-                                }
-                            }",
+                            text = when (attendanceStatus) {
+                                "checked_in" -> stringResource(R.string.tap_here_to_check_out)
+                                "checked_out" -> stringResource(R.string.tap_here_to_check_in)
+                                else -> "..."
+                            },
                             color = colors.onBackgroundColor.copy(alpha = 0.7f),
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Normal,
@@ -1698,6 +1696,9 @@ fun CheckInOutScreen(
 
         if (showInternetRequiredDialog) {
             MyDialog(
+                icon = Icons.Default.AccessTime,
+                iconColor = colors.error,
+                backgroundIconColor =  colors.error.copy(alpha = 0.12f),
                 title = stringResource(R.string.check_not_allowed),
                 subtitle = stringResource(R.string.you_have_changed_the_time_while_offline_you_cannot_perform_a_check_operation_until_you_are_back_online),
                 confirmButtonText = stringResource(R.string.ok),
@@ -1932,6 +1933,9 @@ fun CheckInOutScreen(
 
     if (showErrorDialog) {
         MyDialog(
+            icon = Icons.AutoMirrored.Filled.Logout,
+            iconColor = colors.tertiaryColor,
+            backgroundIconColor = colors.tertiaryColor.copy(alpha = 0.14f),
             title = stringResource(R.string.attention),
             subtitle = if (!isOffline) {
                 val hoursInt = (workedHours ?: 0.0).toInt()

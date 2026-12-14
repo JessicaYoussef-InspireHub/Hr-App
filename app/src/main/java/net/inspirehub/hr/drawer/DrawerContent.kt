@@ -31,14 +31,19 @@ fun DrawerContent(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        HeaderDrawer(
-            onClose = onClose
-        )
+        // One continuous brand gradient behind the header and the profile card, as in the design.
+        Column(
+            modifier = Modifier.drawerHeaderGradient()
+        ) {
+            HeaderDrawer(
+                onClose = onClose
+            )
 
-        ProfileDrawer(
-            navController = navController,
-            onClose = onClose
-        )
+            ProfileDrawer(
+                navController = navController,
+                onClose = onClose
+            )
+        }
 
         Column(
             modifier = Modifier

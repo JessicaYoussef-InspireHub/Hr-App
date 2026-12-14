@@ -10,7 +10,9 @@
   const EXTRA = {
     en: {
       proto_exit: 'The app would close here (system Back on a root screen).',
-      check_out_confirmation_q: 'Total worked time: %1$s hours\n\nAre you sure you want to check out?',
+      // plurals "check_out_confirmation" in the app (quantity = whole worked hours, value = %1$.2f)
+      check_out_confirmation_one: 'Total worked time: %1$.2f hour\n\nAre you sure you want to check out?',
+      check_out_confirmation_other: 'Total worked time: %1$.2f hours\n\nAre you sure you want to check out?',
       view_cart_action: 'View Cart', user_fallback: 'User', all_label: 'All',
       scan_title: 'Connect to your workspace', scan_sub: 'Scan the QR code provided by your HR team to link this device.',
       camera_hint: 'Camera access is needed to scan', or_enter_manually: 'OR ENTER MANUALLY', company_info_ph: 'Paste your company code',
@@ -40,7 +42,10 @@
     },
     ar: {
       proto_exit: 'هنا سيتم إغلاق التطبيق (زر الرجوع في الشاشة الرئيسية).',
-      check_out_confirmation_q: 'إجمالي وقت العمل: %1$s ساعة\n\nهل أنت متأكد أنك تريد تسجيل الانصراف؟',
+      // plurals "check_out_confirmation" in the app: one / two / other (same text)
+      check_out_confirmation_one: 'إجمالي وقت العمل: %1$.2f ساعة\n\nهل أنت متأكد من تسجيل الانصراف؟',
+      check_out_confirmation_two: 'إجمالي وقت العمل: %1$.2f ساعة\n\nهل أنت متأكد من تسجيل الانصراف؟',
+      check_out_confirmation_other: 'إجمالي وقت العمل: %1$.2f ساعة\n\nهل أنت متأكد من تسجيل الانصراف؟',
       view_cart_action: 'عرض السلة', user_fallback: 'مستخدم', all_label: 'الكل',
       scan_title: 'اتصل بمساحة عملك', scan_sub: 'امسح رمز QR الذي قدّمه فريق الموارد البشرية لربط هذا الجهاز.',
       camera_hint: 'يلزم الوصول إلى الكاميرا للمسح', or_enter_manually: 'أو أدخله يدويًا', company_info_ph: 'الصق رمز شركتك',
@@ -70,7 +75,9 @@
       new_badge: 'جديد', step_done: 'تم', camera_sim: 'كاميرا محاكاة', scan_success: 'تم التعرف على رمز QR',
     },
     sa: {
-      check_out_confirmation_q: 'إجمالي وقت الشغل: %1$s ساعة\n\nمتأكد إنك تبي تسجّل انصراف؟',
+      check_out_confirmation_one: 'إجمالي ساعات الدوام: %1$.2f ساعة\n\nمتأكد تبغى تسجّل انصراف؟',
+      check_out_confirmation_two: 'إجمالي ساعات الدوام: %1$.2f ساعة\n\nمتأكد تبغى تسجّل انصراف؟',
+      check_out_confirmation_other: 'إجمالي ساعات الدوام: %1$.2f ساعة\n\nمتأكد تبغى تسجّل انصراف؟',
       welcome_back: 'هلا فيك من جديد', try_again: 'جرّب مرة ثانية', scan_title: 'اربط جوالك بشركتك',
       no_code_help: 'ما عندك رمز؟ كلّم مسؤول الموارد البشرية.',
     },

@@ -1,7 +1,6 @@
 package net.inspirehub.hr.drawer
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,22 +29,22 @@ import androidx.compose.ui.unit.dp
 import net.inspirehub.hr.CloseIcon
 import net.inspirehub.hr.R
 import net.inspirehub.hr.SharedPrefManager
-import net.inspirehub.hr.appColors
 
 @Composable
 fun HeaderDrawer(
     onClose: () -> Unit
 ) {
-    val colors = appColors()
     val context = LocalContext.current
     val sharedPref = remember { SharedPrefManager(context) }
     val employeeFullName = sharedPref.getEmployeeName() ?: "User"
     val employeeFirstName = employeeFullName.split(" ").firstOrNull() ?: employeeFullName
 
+    // Sits on the drawer's top-section gradient (drawn in DrawerContent, shared with ProfileDrawer).
+    val contentColor = DrawerHeaderContentColor
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.tertiaryColor)
             .statusBarsPadding()
             .padding(top = 8.dp, bottom = 24.dp, end = 8.dp, start = 24.dp)
     ) {
@@ -55,7 +54,7 @@ fun HeaderDrawer(
                 contentAlignment = Alignment.TopEnd,
             ) {
                 CloseIcon(
-                    tint = colors.onSecondaryColor,
+                    tint = contentColor,
                     onClick = onClose
                 )
             }
@@ -78,21 +77,21 @@ fun HeaderDrawer(
                 VerticalDivider(
                     modifier = Modifier.height(50.dp) ,
                     thickness = 2.dp ,
-                    color = colors.onSecondaryColor )
+                    color = contentColor.copy(alpha = 0.25f) )
 
                 Spacer(Modifier.width(20.dp))
 
                 Column {
                     Text(
                         text = stringResource(R.string.app_name),
-                        color = colors.onSecondaryColor,
+                        color = contentColor,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
                         text = "${stringResource(R.string.welcome)} $employeeFirstName",
-                        color = colors.onSecondaryColor,
+                        color = contentColor.copy(alpha = 0.75f),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
