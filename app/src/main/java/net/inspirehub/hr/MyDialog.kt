@@ -48,9 +48,7 @@ fun MyDialog(
     AlertDialog(
         containerColor = colors.outlineVariant,
         onDismissRequest = {
-            if (!isLoading) {
-                onDismiss?.invoke()
-            }
+            onDismiss?.invoke()
         },
         title = {
             Column(

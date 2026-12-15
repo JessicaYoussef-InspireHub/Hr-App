@@ -6,28 +6,31 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import net.inspirehub.hr.GeneralIcon
-import net.inspirehub.hr.KeyboardArrowRightIcon
-import net.inspirehub.hr.MyDivider
+import androidx.navigation.compose.currentBackStackEntryAsState
 import net.inspirehub.hr.R
 import net.inspirehub.hr.SharedPrefManager
 import net.inspirehub.hr.appColors
+import net.inspirehub.hr.bottom_app_bar.employeeInitials
 import net.inspirehub.hr.profile.components.EmployeeImage
 import net.inspirehub.hr.profile.data.rememberEmployeeImage
 
@@ -44,92 +47,92 @@ fun ProfileDrawer(
     val employeeFullName = sharedPref.getEmployeeName() ?: "User"
     val employeeFirstName = employeeFullName.split(" ").firstOrNull() ?: employeeFullName
     val employeeImage = rememberEmployeeImage()
-
-    // Colors of the design's profile card (.dr-prof), which sits on the drawer's top gradient:
-    // a light white veil, white text, and an avatar that is white (light) or lime (dark).
-    val isDark = colors.onSecondaryColor.luminance() < 0.5f
-    val contentColor = DrawerHeaderContentColor
-    val avatarBackground = if (isDark) colors.tertiaryColor else Color.White
-    val avatarContent = if (isDark) AvatarOnLime else AvatarOnWhite
+    val employeeInitials = remember { employeeInitials(SharedPrefManager(context).getEmployeeName()) }
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .background(contentColor.copy(alpha = 0.12f))
-            .padding(end = 8.dp, start = 28.dp)
-            .padding(vertical = 24.dp)
-            .clickable {
-                navController.navigate("ProfileScreen") {
+            .padding(top = 20.dp).fillMaxWidth()
+            .background(colors.onTertiaryContainer.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
+            .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(20.dp))
+            .clickable { navController.navigate("ProfileScreen") {
                     launchSingleTop = true
                 }
                 onClose()
-            },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+            }
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(
+                    color = if (currentRoute == "ProfileScreen") {
+                    colors.tertiaryColor
+                } else {
+                    colors.onBackgroundColor
+                }),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
+            // Photo from the Employee Profile API; keeps the person icon when there is none.
+            EmployeeImage(
+                imageBytes = employeeImage,
+                contentDescription = stringResource(R.string.employee),
                 modifier = Modifier
-                    .size(55.dp)
+                    .padding(3.dp)
                     .clip(CircleShape)
-                    .background(avatarBackground)
-                    .border(
-                        width = 3.dp,
-                        color = avatarBackground,
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
             ) {
-                // Photo from the Employee Profile API; keeps the person icon when there is none.
-                EmployeeImage(
-                    imageBytes = employeeImage,
-                    contentDescription = stringResource(R.string.employee),
-                    modifier = Modifier
-                        .padding(3.dp)
-                        .clip(CircleShape)
-                ) {
-                    GeneralIcon(
+                if (employeeInitials != null) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = employeeInitials,
+                            color = colors.onSecondaryColor,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                } else {
+                    // No usable name: neutral placeholder instead of guessed letters.
+                    Icon(
                         imageVector = Icons.Default.Person,
-                        contentDescription = stringResource(R.string.employee),
-                        tint = avatarContent,
-                        modifier = Modifier.fillMaxSize()
+                        contentDescription = stringResource(R.string.profile),
+                        tint = colors.onSecondaryColor,
+                        modifier = Modifier.size(29.dp)
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.width(20.dp))
-
-
-            Column {
-                Text(
-                    text = employeeFirstName,
-                    color = contentColor,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-
-                Text(
-                    text = employeeEmail,
-                    color = contentColor.copy(alpha = 0.75f),
-                    fontSize = 12.sp
-                )
-            }
         }
 
-
-        KeyboardArrowRightIcon( onClick = { }, tint = contentColor )
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(
+                text = employeeFirstName,
+                color = colors.onTertiaryContainer,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = employeeEmail,
+                color = colors.onTertiaryContainer.copy(alpha = 0.75f),
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.Normal,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = colors.onTertiaryContainer,
+            modifier = Modifier.size(18.dp)
+        )
     }
-    // The design has no line under the card: the gradient ends at the menu list.
-    MyDivider(
-        thickness = 1,
-        horizontalPadding = 15,
-        color = Color.Transparent
-    )
 }
-
-// Avatar icon colors from the design: dark green on the white avatar (light), near-black on the lime avatar (dark).
-private val AvatarOnWhite = Color(0xFF3B5039)
-private val AvatarOnLime = Color(0xFF0E1A0D)

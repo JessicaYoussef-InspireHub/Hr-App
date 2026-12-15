@@ -1,13 +1,15 @@
 package net.inspirehub.hr.drawer
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -29,25 +31,18 @@ fun DrawerContent(
     var showLogoutDialog by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.Start
     ) {
-        // One continuous brand gradient behind the header and the profile card, as in the design.
-        Column(
-            modifier = Modifier.drawerHeaderGradient()
-        ) {
-            HeaderDrawer(
-                onClose = onClose
-            )
 
-            ProfileDrawer(
-                navController = navController,
-                onClose = onClose
-            )
-        }
+        HeaderDrawer(
+            navController = navController,
+            onClose = onClose
+        )
 
         Column(
-            modifier = Modifier
-                .weight(1f)
+            modifier = Modifier.weight(1f)
         ) {
             MenuItemsDrawer(
                 currentRoute = currentRoute,

@@ -1,102 +1,116 @@
 package net.inspirehub.hr.drawer
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import net.inspirehub.hr.CloseIcon
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import net.inspirehub.hr.R
 import net.inspirehub.hr.SharedPrefManager
+import net.inspirehub.hr.appColors
 
 @Composable
 fun HeaderDrawer(
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    navController: NavController
 ) {
     val context = LocalContext.current
     val sharedPref = remember { SharedPrefManager(context) }
     val employeeFullName = sharedPref.getEmployeeName() ?: "User"
     val employeeFirstName = employeeFullName.split(" ").firstOrNull() ?: employeeFullName
+    val color = appColors()
 
-    // Sits on the drawer's top-section gradient (drawn in DrawerContent, shared with ProfileDrawer).
-    val contentColor = DrawerHeaderContentColor
-
-    Box(
+    Column(
         modifier = Modifier
+            .drawerHeaderGradient()
             .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(top = 8.dp, bottom = 24.dp, end = 8.dp, start = 24.dp)
+            .padding(start = 15.dp, top = 40.dp, end = 15.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        Column {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.TopEnd,
-            ) {
-                CloseIcon(
-                    tint = contentColor,
-                    onClick = onClose
-                )
-            }
-
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.inspire_hub_logo_drawer),
-                    contentDescription = stringResource(R.string.app_name),
-                    contentScale = ContentScale.Crop,
+                Box(
                     modifier = Modifier
-                        .size(70.dp)
-                        .clip(CircleShape)
-                )
-
-                Spacer(Modifier.width(20.dp))
-
-                VerticalDivider(
-                    modifier = Modifier.height(50.dp) ,
-                    thickness = 2.dp ,
-                    color = contentColor.copy(alpha = 0.25f) )
-
-                Spacer(Modifier.width(20.dp))
-
+                        .size(46.dp)
+                        .background(Color(0x29FFFFFF), RoundedCornerShape(16.dp))
+                        .border(1.dp, Color(0x40FFFFFF), RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.AutoAwesome,
+                        contentDescription = null,
+                        tint =  color.onTertiaryContainer,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
                 Column {
                     Text(
                         text = stringResource(R.string.app_name),
-                        color = contentColor,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        color =  color.onTertiaryContainer
                     )
 
                     Text(
                         text = "${stringResource(R.string.welcome)} $employeeFirstName",
-                        color = contentColor.copy(alpha = 0.75f),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Normal,
+                        color =  color.onTertiaryContainer.copy(alpha = 0.75f)
                     )
                 }
+
+            }
+
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .background(Color(0x24FFFFFF), RoundedCornerShape(14.dp))
+                    .border(1.dp, Color(0x38FFFFFF), RoundedCornerShape(14.dp))
+                    .clickable {  onClose() },
+                contentAlignment = Alignment.Center,
+            ) {
+
+                Icon(
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = null,
+                    tint = color.onBackgroundColor,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
+
+        ProfileDrawer(
+            navController = navController,
+            onClose = onClose
+        )
     }
 }

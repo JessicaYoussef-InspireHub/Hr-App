@@ -13,14 +13,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.annotation.SuppressLint
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.runtime.CompositionLocalProvider
 
 
 @Composable
@@ -35,20 +37,16 @@ fun SmallButtons(
 ) {
     val colors = appColors()
 
-    if (isLoading) {
-        Box(
-            modifier = Modifier
-                .clickable(enabled = false) {}
-        ) {
-            SmallLoading()
-        }
-    } else {
+    // No ripple on either button; clicks still work.
+    CompositionLocalProvider(LocalRippleConfiguration provides null) {
         Row(
             modifier = modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center
         ) {
             Button(
-                onClick = { onConfirm() },
+                // Stays enabled while loading so its colors don't switch to the disabled
+                // palette; the click is ignored instead.
+                onClick = { if (!isLoading) onConfirm() },
                 modifier = if ( differentSizeButton )
                     Modifier.height(48.dp).weight(1.5f)
                             else
@@ -61,11 +59,22 @@ fun SmallButtons(
 
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Text(
-                    confirmButtonText,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                if (isLoading) {
+                    // In place of the label. SmallLoading() can't be used here: its 40dp
+                    // padding leaves no room inside a 48dp button, and its tertiary color
+                    // matches this button's background.
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        color = colors.onSecondaryColor,
+                        strokeWidth = 2.5.dp
+                    )
+                } else {
+                    Text(
+                        confirmButtonText,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
             if (dismissButtonText != null) {
