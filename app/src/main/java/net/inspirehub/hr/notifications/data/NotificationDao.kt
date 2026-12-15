@@ -18,4 +18,8 @@ interface NotificationDao {
     @Query("SELECT * FROM notifications ORDER BY timestamp DESC")
     suspend fun getAllNotificationsList(): List<NotificationEntity>
 
+    // Re-emits whenever the table changes, so added or removed notifications update the count.
+    @Query("SELECT COUNT(*) FROM notifications WHERE timestamp > :since")
+    fun observeCountNewerThan(since: Long): Flow<Int>
+
 }

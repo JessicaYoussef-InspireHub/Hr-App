@@ -15,10 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.inspirehub.hr.appColors
+import net.inspirehub.hr.utils.convertToArabicDigits
 
 
 @Composable
@@ -26,7 +28,8 @@ fun DrawerItem(
     label: String,
     icon: ImageVector,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    badgeCount: Int = 0
 ) {
     val colors = appColors()
 
@@ -53,6 +56,10 @@ fun DrawerItem(
                 )
             }
         },
+        // Shown at the end of the row, after the label, only while there is something to count.
+        badge = if (badgeCount > 0) {
+            { DrawerItemBadge(count = badgeCount) }
+        } else null,
         selected = selected,
         onClick = onClick,
         modifier = Modifier
@@ -68,4 +75,28 @@ fun DrawerItem(
             unselectedTextColor = colors.onBackgroundColor
         )
     )
+}
+
+/** The design's `.badge.pri`: brand-tinted pill with the count in the brand color. */
+@Composable
+private fun DrawerItemBadge(count: Int) {
+    val colors = appColors()
+    val isArabic = LocalConfiguration.current.locales[0].language == "ar"
+    val text = if (isArabic) convertToArabicDigits(count.toString()) else count.toString()
+
+    Box(
+        modifier = Modifier
+            .heightIn(min = 24.dp)
+            .background(colors.onTertiary, RoundedCornerShape(8.dp))
+            .padding(horizontal = 9.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = colors.tertiaryColor,
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
+        )
+    }
 }

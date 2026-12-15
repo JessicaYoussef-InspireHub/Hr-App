@@ -45,6 +45,11 @@ import net.inspirehub.hr.appColors
 import net.inspirehub.hr.notifications.components.NoNotifications
 import net.inspirehub.hr.notifications.components.NotificationItem
 import net.inspirehub.hr.notifications.data.NotificationDatabase
+import net.inspirehub.hr.notifications.data.PrefsNotificationSeenStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -78,8 +83,13 @@ fun NotificationsScreen(
 
     DisposableEffect(Unit) {
         onDispose {
-            val prefs = context.getSharedPreferences("notif_prefs", Context.MODE_PRIVATE)
-            prefs.edit { putLong("last_open_time", System.currentTimeMillis()) }
+            // Through the shared store, so the drawer's unread badge hears about it. A scope of
+            // its own, because the screen's scope is already cancelled once it is disposed.
+            val seenStore = PrefsNotificationSeenStore.getInstance(context)
+            CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+                runCatching { seenStore.setLastOpenTime(System.currentTimeMillis()) }
+                    .onFailure { Log.e("NotificationsScreen", "Could not save last open time", it) }
+            }
         }
     }
 

@@ -26,7 +26,8 @@ import net.inspirehub.hr.R
 @Composable
 fun MenuItemsDrawer(
     currentRoute: String?,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    unreadNotifications: Int = 0
 ) {
     Column(
         modifier = Modifier
@@ -83,7 +84,8 @@ fun MenuItemsDrawer(
             label = stringResource(R.string.notification),
             icon = Icons.Outlined.Notifications,
             selected = currentRoute == "NotificationsScreen",
-            onClick = { onNavigate("NotificationsScreen") }
+            onClick = { onNavigate("NotificationsScreen") },
+            badgeCount = unreadNotifications
         )
 
         DrawerItem(
