@@ -46,7 +46,10 @@ private val LightColorScheme = lightColorScheme(
     outlineVariant = White,
     onTertiaryFixed = workHoursColor,
     onTertiary = Light_Main_color_Transparency,
-    secondaryFixed = light_error_Transparency_background
+    secondaryFixed = light_error_Transparency_background,
+    primaryFixed = Light_button_background,
+    primaryFixedDim = Light_line,
+    onPrimaryFixedVariant = Light_sheet_scrim
 
 
 )
@@ -81,7 +84,10 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = darkWeekendAndPublicColor,
     onTertiaryFixed = workHoursColor,
     onTertiary = Dark_Main_color_Transparency,
-    secondaryFixed = Dark_error_Transparency_background
+    secondaryFixed = Dark_error_Transparency_background,
+    primaryFixed = Dark_button_background,
+    primaryFixedDim = Dark_line,
+    onPrimaryFixedVariant = Dark_sheet_scrim
 
 )
 

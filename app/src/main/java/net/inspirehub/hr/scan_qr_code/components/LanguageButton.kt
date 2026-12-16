@@ -18,28 +18,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import net.inspirehub.hr.R
+import net.inspirehub.hr.appColors
 
 @Composable
 fun LanguageButton(){
 
-    val headerColors = scanQrHeaderColors()
+    val colors = appColors()
     var showLanguagePicker by remember { mutableStateOf(false) }
 
     Button(
         onClick = { showLanguagePicker = true },
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = headerColors.buttonBackground,
-            contentColor = headerColors.buttonIcon
+            containerColor = colors.primaryFixed,
+            contentColor = colors.onBackgroundColor.copy(alpha = 0.92f)
         ),
-        border = BorderStroke(1.dp, headerColors.line),
+        border = BorderStroke(1.dp, colors.primaryFixedDim),
         contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
         modifier = Modifier.size(42.dp)
     ) {
         Icon(
             imageVector = Icons.Outlined.Public,
             contentDescription = stringResource(R.string.language),
-            tint = headerColors.buttonIcon,
+            tint = colors.onBackgroundColor.copy(alpha = 0.92f),
             modifier = Modifier.size(20.dp)
         )
     }

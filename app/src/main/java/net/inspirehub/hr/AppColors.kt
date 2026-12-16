@@ -35,7 +35,10 @@ data class AppColors(
     val onTertiary: Color,
     val onError: Color,
     val outlineVariant: Color,
-    val secondaryFixed: Color
+    val secondaryFixed: Color,
+    val primaryFixed: Color, // small button background
+    val primaryFixedDim: Color, // thin lines and borders
+    val onPrimaryFixedVariant: Color // dim behind bottom sheets
 
 )
 
@@ -72,7 +75,10 @@ fun appColors(): AppColors {
         onTertiary = MaterialTheme.colorScheme.onTertiary,
         onError = MaterialTheme.colorScheme.onError,
         outlineVariant  = MaterialTheme.colorScheme.outlineVariant,
-        secondaryFixed  = MaterialTheme.colorScheme.secondaryFixed
+        secondaryFixed  = MaterialTheme.colorScheme.secondaryFixed,
+        primaryFixed = MaterialTheme.colorScheme.primaryFixed,
+        primaryFixedDim = MaterialTheme.colorScheme.primaryFixedDim,
+        onPrimaryFixedVariant = MaterialTheme.colorScheme.onPrimaryFixedVariant
 
     )
 }
