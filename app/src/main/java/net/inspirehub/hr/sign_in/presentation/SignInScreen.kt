@@ -131,7 +131,7 @@ fun SignInScreen(
         )
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            stringResource(R.string.sign_in_screen),
+            stringResource(R.string.sign_in),
             fontSize = 30.sp,
             color = colors.tertiaryColor,
             fontWeight = FontWeight.ExtraBold

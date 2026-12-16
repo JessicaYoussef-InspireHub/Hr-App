@@ -1,14 +1,15 @@
 package net.inspirehub.hr.scan_qr_code.presentation
 
+import android.annotation.SuppressLint
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +45,9 @@ import net.inspirehub.hr.FullButton
 import net.inspirehub.hr.MyDialog
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
+import net.inspirehub.hr.scan_qr_code.components.LanguageButton
+import net.inspirehub.hr.scan_qr_code.components.scanQrBackground
+import net.inspirehub.hr.scan_qr_code.components.Steps
 import net.inspirehub.hr.scan_qr_code.data.AppConfig
 import net.inspirehub.hr.scan_qr_code.data.Middleware
 import net.inspirehub.hr.scan_qr_code.data.PortraitCaptureActivity
@@ -50,13 +55,14 @@ import net.inspirehub.hr.scan_qr_code.data.ScanQrCodeViewModel
 import net.inspirehub.hr.sign_in.components.InputFields
 import kotlin.system.exitProcess
 
+@SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun ScanQrCodeScreen(
     viewModel: ScanQrCodeViewModel,
     navController: NavController
 ) {
 
-    var str by remember { mutableStateOf("") }
+    var str by rememberSaveable { mutableStateOf("") }
     var middleware by remember { mutableStateOf<Middleware?>(null) }
     var showErrorDialog by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
@@ -83,9 +89,7 @@ fun ScanQrCodeScreen(
         }
     }
 
-    BackHandler(enabled = true) {
-        exitProcess(0)
-    }
+    BackHandler(enabled = true) { exitProcess(0) }
     val colors = appColors()
 
     fun handleCompanyInput() {
@@ -137,14 +141,28 @@ fun ScanQrCodeScreen(
     Column (
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.onSecondaryColor)
-            .padding(horizontal = 16.dp , vertical = 10.dp)
+            .scanQrBackground()
+            .padding(start = 20.dp, end = 20.dp, bottom = 40.dp)
             .verticalScroll(rememberScrollState())
             .padding(WindowInsets.navigationBars.asPaddingValues())
             .padding(WindowInsets.statusBars.asPaddingValues()),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.Start
     ){
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(58.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Steps( modifier = Modifier.weight(1f) )
+
+            LanguageButton()
+
+        }
+
+        Spacer(modifier = Modifier.height(50.dp))
 
         Image(
             painter = painterResource(R.drawable.scan_qr_code),

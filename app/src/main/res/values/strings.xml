@@ -44,7 +44,6 @@ Protection Method</string>
     <string name="email_or_password_is_incorrect">Email or password is incorrect</string>
     <string name="company_id_or_api_key_is_incorrect">Company id or api key is incorrect</string>
     <string name="device_limit_reached">You have reached your device limit. Please contact your HR if you want to use this device as your main device.</string>
-    <string name="sign_in_screen">Sign In</string>
     <string name="email">Email</string>
     <string name="password">Password</string>
     <string name="error">Error:</string>
@@ -515,5 +514,6 @@ You have</string>
     <string name="tap_here_to_check_in">Tap here to Check In</string>
     <string name="tap_here_to_check_out">Tap here to Check Out</string>
     <string name="sync_offline_queue">Back online — queued action sent</string>
-
+    <string name="scan_qr">Scan QR</string>
+    <string name="protection">Protection</string>
 </resources>
