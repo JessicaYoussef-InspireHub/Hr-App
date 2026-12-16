@@ -524,5 +524,9 @@
     <string name="sync_offline_queue">عاد الاتصال — تم إرسال الإجراء المحفوظ</string>
     <string name="scan_qr">مسح QR</string>
     <string name="protection">الحماية</string>
+    <string name="link_your_company">اربط جوالك بشركتك</string>
+    <string name="scan_qr_or_enter_company_code_to_link_device">امسح رمز QR من الموارد البشرية، أو اكتب رمز شركتك، عشان تربط جوالك.</string>
+    <string name="scan_qr_code">مسح رمز QR</string>
+    <string name="enter_code">إدخال الرمز</string>
 
 </resources>

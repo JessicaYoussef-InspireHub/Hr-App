@@ -516,4 +516,8 @@ You have</string>
     <string name="sync_offline_queue">Back online — queued action sent</string>
     <string name="scan_qr">Scan QR</string>
     <string name="protection">Protection</string>
+    <string name="link_your_company">Link your company</string>
+    <string name="scan_qr_or_enter_company_code_to_link_device">Scan the QR code from your HR team, or enter your company code, to link this device.</string>
+    <string name="scan_qr_code">Scan QR Code</string>
+    <string name="enter_code">Enter Code</string>
 </resources>

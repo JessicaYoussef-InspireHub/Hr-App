@@ -49,7 +49,9 @@ import net.inspirehub.hr.MyDialog
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
 import net.inspirehub.hr.scan_qr_code.components.LanguageButton
+import net.inspirehub.hr.scan_qr_code.components.ScanOrEnterCode
 import net.inspirehub.hr.scan_qr_code.components.Steps
+import net.inspirehub.hr.scan_qr_code.components.TittleScanQrCode
 import net.inspirehub.hr.scan_qr_code.components.scanQrBackground
 import net.inspirehub.hr.scan_qr_code.data.AppConfig
 import net.inspirehub.hr.scan_qr_code.data.Middleware
@@ -179,57 +181,55 @@ fun ScanQrCodeScreen(
 
         }
 
-        Spacer(modifier = Modifier.height(50.dp))
+        TittleScanQrCode()
 
-        Image(
-            painter = painterResource(R.drawable.scan_qr_code),
-            contentDescription = stringResource(R.string.scan_a_qr_code),
-            modifier = Modifier
-                .fillMaxWidth(0.7f)
-                .border(
-                    width = 1.dp,
-                    color = colors.tertiaryColor,
-                    shape = RoundedCornerShape(8.dp)
+        ScanOrEnterCode(
+            scanContent = {
+                Image(
+                    painter = painterResource(R.drawable.scan_qr_code),
+                    contentDescription = stringResource(R.string.scan_a_qr_code),
+                    modifier = Modifier
+                        .fillMaxWidth(0.7f)
+                        .border(
+                            width = 1.dp,
+                            color = colors.tertiaryColor,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .clickable {
+                            scanLauncher.launch(ScanOptions().apply {
+                                setPrompt(context.getString(R.string.scan_a_qr_code))
+                                setBeepEnabled(true)
+                                setOrientationLocked(true)
+                                setCaptureActivity(PortraitCaptureActivity::class.java)
+                            })
+                        }
                 )
-                .clickable {
-                    scanLauncher.launch(ScanOptions().apply {
-                        setPrompt(context.getString(R.string.scan_a_qr_code))
-                        setBeepEnabled(true)
-                        setOrientationLocked(true)
-                        setCaptureActivity(PortraitCaptureActivity::class.java)
-                    })
-                }
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        Text(
-            stringResource(R.string.or) ,
-            color = colors.tertiaryColor,
-            fontWeight = FontWeight.SemiBold ,
-            fontSize = 40.sp)
-        Spacer(modifier = Modifier.height(20.dp))
+            },
+            enterCodeContent = {
+                Text(stringResource(R.string.enter_your_company_information),
+                    color = colors.onBackgroundColor,
+                    fontWeight = FontWeight.Medium ,
+                    fontSize = 15.sp)
+                Spacer(modifier = Modifier.height(10.dp))
 
-        Text(stringResource(R.string.enter_your_company_information),
-            color = colors.onBackgroundColor,
-            fontWeight = FontWeight.Medium ,
-            fontSize = 15.sp)
-        Spacer(modifier = Modifier.height(10.dp))
+                InputFields(
+                    value = str,
+                    onValueChange = { str = it },
+                    label = stringResource(R.string.enter_your_company_information),
+                    imeAction = ImeAction.Done,
+                    onImeAction = { handleCompanyInput() }
+                )
+                Spacer(modifier = Modifier.height(10.dp))
 
-        InputFields(
-            value = str,
-            onValueChange = { str = it },
-            label = stringResource(R.string.enter_your_company_information),
-            imeAction = ImeAction.Done,
-            onImeAction = { handleCompanyInput() }
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-
-        FullButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            enabled = str.isNotBlank(),
-            onClick = { handleCompanyInput() },
-            label = stringResource(R.string.next)
+                FullButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    enabled = str.isNotBlank(),
+                    onClick = { handleCompanyInput() },
+                    label = stringResource(R.string.next)
+                )
+            }
         )
 
         if (showErrorDialog) {
