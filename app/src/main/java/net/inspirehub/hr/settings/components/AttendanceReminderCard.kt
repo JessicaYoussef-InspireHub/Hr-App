@@ -64,6 +64,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import net.inspirehub.hr.MyDivider
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color.Companion.LightGray
 import net.inspirehub.hr.settings.data.AttendanceLocationNotification
 
 @Composable
@@ -380,7 +381,7 @@ fun AttendanceReminderCard() {
                 .border(
                     BorderStroke(
                         2.dp,
-                        colors.inverseOnSurface
+                        LightGray
                     ),
                     shape = RoundedCornerShape(8.dp)
                 ),
@@ -800,7 +801,7 @@ fun AttendanceReminderCard() {
                             .border(
                                 BorderStroke(
                                     1.dp,
-                                    colors.inverseOnSurface
+                                    LightGray
                                 ),
                                 RoundedCornerShape(12.dp)
                             ),

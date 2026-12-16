@@ -47,7 +47,7 @@ fun CircularMinutesProgress(
             modifier = Modifier.fillMaxSize()
         ) {
             drawArc(
-                color = colors.onTertiaryContainer,
+                color = Color.White,
                 startAngle = -90f,
                 sweepAngle = 360f,
                 useCenter = false,

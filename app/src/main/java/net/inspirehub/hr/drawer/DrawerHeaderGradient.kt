@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import net.inspirehub.hr.appColors
 import net.inspirehub.hr.ui.theme.Dark_page_background
+import net.inspirehub.hr.ui.theme.DrawerHeaderLightEnd
+import net.inspirehub.hr.ui.theme.DrawerHeaderLightStart
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -43,8 +45,6 @@ fun Modifier.drawerHeaderGradient(): Modifier {
 val DrawerHeaderContentColor = Color.White
 
 // Fixed stops of the design's light gradient.
-private val DrawerHeaderLightStart = Color(0xFF5A7A59)
-private val DrawerHeaderLightEnd = Color(0xFF3B5039)
 
 /** A CSS `linear-gradient(<angle>deg, …)` over [size]: 0° points up, angles turn clockwise. */
 private fun cssLinearGradient(

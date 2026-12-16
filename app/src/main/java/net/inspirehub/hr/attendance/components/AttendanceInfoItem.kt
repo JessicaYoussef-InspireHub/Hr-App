@@ -22,6 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import net.inspirehub.hr.SharedPrefManager
 import net.inspirehub.hr.attendance.presentation.DayStatus
+import net.inspirehub.hr.ui.theme.AbsentColor
+import net.inspirehub.hr.ui.theme.LateColor
+import net.inspirehub.hr.ui.theme.PresentColor
 
 @Composable
 fun AttendanceInfoItem(
@@ -36,9 +39,9 @@ fun AttendanceInfoItem(
     val language = sharedPref.getLanguage()
 
     val statusColor = when (status) {
-        DayStatus.PRESENT -> colors.surfaceContainer
-        DayStatus.LATE -> colors.surfaceContainerLow
-        DayStatus.ABSENT -> colors.surfaceContainerHighest
+        DayStatus.PRESENT -> PresentColor
+        DayStatus.LATE -> LateColor
+        DayStatus.ABSENT -> AbsentColor
         else -> colors.onBackgroundColor
     }
 

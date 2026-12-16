@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
+import net.inspirehub.hr.ui.theme.Dark_green
+import net.inspirehub.hr.ui.theme.Light_green
 
 @Composable
 fun CasualLeave(
@@ -27,7 +29,7 @@ fun CasualLeave(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                color = colors.inversePrimary,
+                color = Light_green,
                 shape = RoundedCornerShape(12.dp)
             )
             .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -50,7 +52,7 @@ fun CasualLeave(
                 append(stringResource(R.string.remaining_for_this_year))
 
             },
-            color = colors.scrim,
+            color = Dark_green,
             fontSize = 15.sp,
         )
     }

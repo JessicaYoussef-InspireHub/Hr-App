@@ -42,6 +42,7 @@ import net.inspirehub.hr.MyDialog
 import net.inspirehub.hr.appColors
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color.Companion.LightGray
 import androidx.core.os.LocaleListCompat
 
 
@@ -83,7 +84,7 @@ fun GeneralSettingsCard(
                 .border(
                     BorderStroke(
                         2.dp,
-                        colors.inverseOnSurface
+                        LightGray
                     ),
                     shape = RoundedCornerShape(8.dp)
                 ),

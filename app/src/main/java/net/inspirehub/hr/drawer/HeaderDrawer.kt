@@ -68,7 +68,7 @@ fun HeaderDrawer(
                     Icon(
                         imageVector = Icons.Outlined.AutoAwesome,
                         contentDescription = null,
-                        tint =  color.onTertiaryContainer,
+                        tint =  Color.White,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -77,14 +77,14 @@ fun HeaderDrawer(
                         text = stringResource(R.string.app_name),
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
-                        color =  color.onTertiaryContainer
+                        color =  Color.White
                     )
 
                     Text(
                         text = "${stringResource(R.string.welcome)} $employeeFirstName",
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Normal,
-                        color =  color.onTertiaryContainer.copy(alpha = 0.75f)
+                        color =  Color.White.copy(alpha = 0.75f)
                     )
                 }
 

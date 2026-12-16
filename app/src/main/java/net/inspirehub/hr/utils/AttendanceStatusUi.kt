@@ -14,6 +14,10 @@ import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
 import net.inspirehub.hr.attendance.presentation.DayStatus
 import androidx.core.graphics.toColorInt
+import net.inspirehub.hr.ui.theme.AbsentColor
+import net.inspirehub.hr.ui.theme.LateColor
+import net.inspirehub.hr.ui.theme.PresentColor
+import net.inspirehub.hr.ui.theme.workHoursColor
 
 data class AttendanceStatusUi(
     val color: Color,
@@ -38,25 +42,25 @@ fun DayStatus.toUi(): AttendanceStatusUi {
     return when (this) {
 
         DayStatus.PRESENT -> AttendanceStatusUi(
-            color = colors.surfaceContainer,
+            color = PresentColor,
             text = stringResource(R.string.present),
             icon = Icons.Default.Person
         )
 
         DayStatus.LATE -> AttendanceStatusUi(
-            color = colors.surfaceContainerLow,
+            color = LateColor,
             text = stringResource(R.string.late),
             icon = Icons.Default.AccessTime
         )
 
         DayStatus.ABSENT -> AttendanceStatusUi(
-            color = colors.surfaceContainerHighest,
+            color = AbsentColor,
             text = stringResource(R.string.absent),
             icon = Icons.Default.PersonOff
         )
 
         DayStatus.IN_PROGRESS -> AttendanceStatusUi(
-            color = colors.onTertiaryFixed,
+            color = workHoursColor,
             text = stringResource(R.string.in_progress),
             icon = Icons.Default.WorkHistory
         )

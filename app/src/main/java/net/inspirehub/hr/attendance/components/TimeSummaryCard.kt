@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.dp
 import net.inspirehub.hr.R
 import net.inspirehub.hr.ScheduleIcon
 import net.inspirehub.hr.appColors
+import net.inspirehub.hr.ui.theme.AbsentColor
+import net.inspirehub.hr.ui.theme.PresentColor
+import net.inspirehub.hr.ui.theme.workHoursColor
 
 
 @Composable
@@ -48,19 +51,19 @@ fun TimeSummaryCard(
             stringResource(R.string.check_in),
             checkIn,
             Icons.Default.HowToReg,
-            colors.surfaceContainer
+            PresentColor
         ),
         TimeSummaryUi(
             stringResource(R.string.check_out),
             checkOut,
             Icons.AutoMirrored.Filled.Logout,
-            colors.surfaceContainerHighest
+            AbsentColor
         ),
         TimeSummaryUi(
             stringResource(R.string.work_hours),
             workedHours,
             Icons.Outlined.BusinessCenter,
-            colors.onTertiaryFixed
+            workHoursColor
         )
     )
 

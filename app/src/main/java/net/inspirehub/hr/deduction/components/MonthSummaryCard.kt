@@ -22,6 +22,10 @@ import net.inspirehub.hr.R
 import androidx.compose.material3.Text
 import androidx.compose.ui.unit.sp
 import net.inspirehub.hr.appColors
+import net.inspirehub.hr.ui.theme.AlertPermission
+import net.inspirehub.hr.ui.theme.LateColor
+import net.inspirehub.hr.ui.theme.PresentColor
+import net.inspirehub.hr.ui.theme.workHoursColor
 
 @Composable
 fun MonthSummaryCard(
@@ -63,7 +67,7 @@ fun MonthSummaryCard(
                     title = stringResource(R.string.allowed),
                     value = allowedMinutes.toString(),
                     icon = Icons.Outlined.Schedule,
-                    iconColor = color.surfaceContainer,
+                    iconColor = PresentColor,
                 )
 
                 SummaryItem(
@@ -71,7 +75,7 @@ fun MonthSummaryCard(
                     title = stringResource(R.string.used),
                     value = usedMinutes.toString(),
                     icon = Icons.Outlined.Timer,
-                    iconColor = color.surfaceContainerLow,
+                    iconColor = LateColor,
                 )
 
                 SummaryItem(
@@ -79,7 +83,7 @@ fun MonthSummaryCard(
                     title = stringResource(R.string.remaining),
                     value = remainingMinutes.toString(),
                     icon = Icons.Outlined.Update,
-                    iconColor =color.outline,
+                    iconColor = AlertPermission,
                 )
 
                 SummaryItem(
@@ -87,7 +91,7 @@ fun MonthSummaryCard(
                     title = stringResource(R.string.excess),
                     value = excessMinutes.toString(),
                     icon = Icons.Outlined.Timer,
-                    iconColor = color.onTertiaryFixed,
+                    iconColor = workHoursColor
                 )
             }
         }

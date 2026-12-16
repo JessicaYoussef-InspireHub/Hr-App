@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color.Companion.Gray
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -268,7 +269,7 @@ fun MyCalendarPicker(
                                                     color = when {
                                                         isDialogMode && inSelectedRange -> colors.tertiaryColor
 
-                                                        isWeekendHoliday || publicHolidayDates.contains(date) -> colors.onSurface
+                                                        isWeekendHoliday || publicHolidayDates.contains(date) -> Gray
 
                                                         else -> Color.Transparent
                                                     },

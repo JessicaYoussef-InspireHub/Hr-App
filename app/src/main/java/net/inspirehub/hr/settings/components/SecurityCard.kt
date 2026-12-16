@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color.Companion.LightGray
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,7 +58,7 @@ fun SecurityCard(
                 .border(
                     BorderStroke(
                         2.dp,
-                        colors.inverseOnSurface
+                        LightGray
                     ),
                     shape = RoundedCornerShape(8.dp)
                 ),

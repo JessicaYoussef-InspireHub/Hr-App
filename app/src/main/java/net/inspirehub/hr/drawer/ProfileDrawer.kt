@@ -54,7 +54,7 @@ fun ProfileDrawer(
     Row(
         modifier = Modifier
             .padding(top = 20.dp).fillMaxWidth()
-            .background(colors.onTertiaryContainer.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
+            .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
             .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(20.dp))
             .clickable { navController.navigate("ProfileScreen") {
                     launchSingleTop = true
@@ -116,13 +116,13 @@ fun ProfileDrawer(
         ) {
             Text(
                 text = employeeFirstName,
-                color = colors.onTertiaryContainer,
+                color = Color.White,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
             )
             Text(
                 text = employeeEmail,
-                color = colors.onTertiaryContainer.copy(alpha = 0.75f),
+                color = Color.White.copy(alpha = 0.75f),
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.Normal,
                 modifier = Modifier.fillMaxWidth()
@@ -131,7 +131,7 @@ fun ProfileDrawer(
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = colors.onTertiaryContainer,
+            tint = Color.White,
             modifier = Modifier.size(18.dp)
         )
     }
