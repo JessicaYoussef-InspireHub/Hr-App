@@ -8,7 +8,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -97,37 +96,5 @@ fun SmallButtons(
                 }
             }
         }
-    }
-}
-
-@Composable
-fun FullButton(
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-    label: String,
-    isLoading: Boolean = false,
-    enabled: Boolean = true,
-    containerColor: Color = appColors().tertiaryColor,
-    contentColor: Color = appColors().onSecondaryColor,
-    border: BorderStroke? = null
-) {
-
-    Button(
-        onClick = onClick,
-        enabled = enabled && !isLoading,
-        modifier = modifier.fillMaxWidth(),
-        border = border,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = containerColor,
-            contentColor = contentColor
-        ),
-        shape = RoundedCornerShape(8.dp)
-
-    ) {
-        Text(
-            text = label,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold
-        )
     }
 }

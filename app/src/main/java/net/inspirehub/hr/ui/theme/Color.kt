@@ -39,6 +39,9 @@ val Dark_button_background = Color(0xFF1E231E)
 val Light_sheet_scrim = Color(0x7A0C120C)
 val Dark_sheet_scrim = Color(0x99000000)
 val Dark_page_background = Color(0xFF0E110E)
+val Dark_scan_frame = Color(0xFF161A16)
+val Dark_on_main_color = Color(0xFF0E1A0D)
+val Light_shadow = Color(0x0D141E14)
 
 val DrawerHeaderLightStart = Color(0xFF5A7A59)
 

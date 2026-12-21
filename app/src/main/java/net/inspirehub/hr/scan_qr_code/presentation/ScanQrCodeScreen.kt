@@ -4,9 +4,6 @@ import android.annotation.SuppressLint
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -50,6 +45,7 @@ import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
 import net.inspirehub.hr.scan_qr_code.components.LanguageButton
 import net.inspirehub.hr.scan_qr_code.components.ScanOrEnterCode
+import net.inspirehub.hr.scan_qr_code.components.ScanQrCard
 import net.inspirehub.hr.scan_qr_code.components.Steps
 import net.inspirehub.hr.scan_qr_code.components.TittleScanQrCode
 import net.inspirehub.hr.scan_qr_code.components.scanQrBackground
@@ -185,24 +181,15 @@ fun ScanQrCodeScreen(
 
         ScanOrEnterCode(
             scanContent = {
-                Image(
-                    painter = painterResource(R.drawable.scan_qr_code),
-                    contentDescription = stringResource(R.string.scan_a_qr_code),
-                    modifier = Modifier
-                        .fillMaxWidth(0.7f)
-                        .border(
-                            width = 1.dp,
-                            color = colors.tertiaryColor,
-                            shape = RoundedCornerShape(8.dp)
-                        )
-                        .clickable {
-                            scanLauncher.launch(ScanOptions().apply {
-                                setPrompt(context.getString(R.string.scan_a_qr_code))
-                                setBeepEnabled(true)
-                                setOrientationLocked(true)
-                                setCaptureActivity(PortraitCaptureActivity::class.java)
-                            })
-                        }
+                ScanQrCard(
+                    onOpenCamera = {
+                        scanLauncher.launch(ScanOptions().apply {
+                            setPrompt(context.getString(R.string.scan_a_qr_code))
+                            setBeepEnabled(true)
+                            setOrientationLocked(true)
+                            setCaptureActivity(PortraitCaptureActivity::class.java)
+                        })
+                    }
                 )
             },
             enterCodeContent = {

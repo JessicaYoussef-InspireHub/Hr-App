@@ -526,5 +526,8 @@
     <string name="scan_qr_or_enter_company_code_to_link_device">امسح رمز QR من فريق الموارد البشرية، أو أدخل رمز شركتك، لربط هذا الجهاز.</string>
     <string name="scan_qr_code">مسح رمز QR</string>
     <string name="enter_code">إدخال الرمز</string>
+    <string name="point_your_camera_at_the_qr_code">وجّه الكاميرا نحو رمز QR</string>
+    <string name="camera_access_is_needed_to_scan">يلزم الوصول إلى الكاميرا للمسح</string>
+    <string name="open_camera">فتح الكاميرا</string>
 
 </resources>
