@@ -43,6 +43,8 @@ import net.inspirehub.hr.FullButton
 import net.inspirehub.hr.MyDialog
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
+import net.inspirehub.hr.scan_qr_code.components.DoNotHaveACode
+import net.inspirehub.hr.scan_qr_code.components.HowItWorks
 import net.inspirehub.hr.scan_qr_code.components.LanguageButton
 import net.inspirehub.hr.scan_qr_code.components.ScanOrEnterCode
 import net.inspirehub.hr.scan_qr_code.components.ScanQrCard
@@ -191,7 +193,14 @@ fun ScanQrCodeScreen(
                         })
                     }
                 )
+
+                // Same width as the scan card above, which is inset by 16dp.
+                HowItWorks(
+                    isEnterCode = false,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
             },
+
             enterCodeContent = {
                 Text(stringResource(R.string.enter_your_company_information),
                     color = colors.onBackgroundColor,
@@ -216,8 +225,15 @@ fun ScanQrCodeScreen(
                     onClick = { handleCompanyInput() },
                     label = stringResource(R.string.next)
                 )
+
+                HowItWorks(
+                    isEnterCode = true,
+                    modifier = Modifier.padding(top = 14.dp)
+                )
             }
         )
+
+        DoNotHaveACode( )
 
         if (showErrorDialog) {
             MyDialog(

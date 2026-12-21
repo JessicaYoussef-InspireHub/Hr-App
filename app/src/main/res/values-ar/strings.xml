@@ -529,5 +529,12 @@
     <string name="point_your_camera_at_the_qr_code">وجّه الكاميرا نحو رمز QR</string>
     <string name="camera_access_is_needed_to_scan">يلزم الوصول إلى الكاميرا للمسح</string>
     <string name="open_camera">فتح الكاميرا</string>
+    <string name="how_it_works">كيف يعمل</string>
+    <string name="get_the_qr_code_from_hr">احصل على رمز QR من الموارد البشرية</string>
+    <string name="scan_it_with_your_camera">امسحه بالكاميرا</string>
+    <string name="sign_in_to_your_account">سجّل الدخول إلى حسابك</string>
+    <string name="get_the_code_from_hr">احصل على الرمز من الموارد البشرية</string>
+    <string name="paste_or_type_it_here">الصقه أو اكتبه هنا</string>
+    <string name="Donot_have_a_code_ask_your_hr_administrator">ليس لديك رمز؟ تواصل مع مسؤول الموارد البشرية.</string>
 
 </resources>

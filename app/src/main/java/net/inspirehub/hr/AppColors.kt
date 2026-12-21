@@ -4,6 +4,7 @@ package net.inspirehub.hr
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+
 data class AppColors(
     val tertiaryColor: Color,
     val onBackgroundColor: Color,
@@ -28,7 +29,10 @@ data class AppColors(
     val secondaryFixed: Color,
     val primaryFixed: Color, // small button background
     val primaryFixedDim: Color, // thin lines and borders
-    val onPrimaryFixedVariant: Color // dim behind bottom sheets
+    val onPrimaryFixedVariant: Color, // dim behind bottom sheets
+    val scrim: Color,
+    val surfaceContainer: Color,
+    val background: Color
 
 )
 
@@ -58,7 +62,10 @@ fun appColors(): AppColors {
         secondaryFixed  = MaterialTheme.colorScheme.secondaryFixed,
         primaryFixed = MaterialTheme.colorScheme.primaryFixed,
         primaryFixedDim = MaterialTheme.colorScheme.primaryFixedDim,
-        onPrimaryFixedVariant = MaterialTheme.colorScheme.onPrimaryFixedVariant
+        onPrimaryFixedVariant = MaterialTheme.colorScheme.onPrimaryFixedVariant,
+        scrim = MaterialTheme.colorScheme.scrim,
+        surfaceContainer = MaterialTheme.colorScheme.surfaceContainer,
+        background = MaterialTheme.colorScheme.background
 
     )
 }

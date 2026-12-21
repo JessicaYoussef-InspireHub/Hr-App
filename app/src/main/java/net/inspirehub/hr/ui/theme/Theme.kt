@@ -38,8 +38,12 @@ private val LightColorScheme = lightColorScheme(
     secondaryFixed = light_error_Transparency_background,
     primaryFixed = Light_button_background,
     primaryFixedDim = Light_line,
-    onPrimaryFixedVariant = Light_sheet_scrim
-)
+    onPrimaryFixedVariant = Light_sheet_scrim,
+    scrim = Light_muted_text,
+    surfaceContainer = Light_sunken ,
+    background = Light_secondary_text
+
+    )
 
 private val DarkColorScheme = darkColorScheme(
     tertiary = Dark_Main_color,
@@ -64,7 +68,10 @@ private val DarkColorScheme = darkColorScheme(
     secondaryFixed = Dark_error_Transparency_background,
     primaryFixed = Dark_button_background,
     primaryFixedDim = Dark_line,
-    onPrimaryFixedVariant = Dark_sheet_scrim
+    onPrimaryFixedVariant = Dark_sheet_scrim,
+    scrim = Dark_muted_text,
+    surfaceContainer = Dark_sunken,
+    background = Dark_secondary_text
 )
 
 @Composable

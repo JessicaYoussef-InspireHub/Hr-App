@@ -42,6 +42,12 @@ val Dark_page_background = Color(0xFF0E110E)
 val Dark_scan_frame = Color(0xFF161A16)
 val Dark_on_main_color = Color(0xFF0E1A0D)
 val Light_shadow = Color(0x0D141E14)
+val Light_sunken = Color(0xFFEEF1EC)
+val Dark_sunken = Color(0xFF121512)
+val Light_secondary_text = Color(0xFF5F655C)
+val Dark_secondary_text = Color(0xFFA6AEA3)
+val Light_muted_text = Color(0xFF8E938A)
+val Dark_muted_text = Color(0xFF737B70)
 
 val DrawerHeaderLightStart = Color(0xFF5A7A59)
 

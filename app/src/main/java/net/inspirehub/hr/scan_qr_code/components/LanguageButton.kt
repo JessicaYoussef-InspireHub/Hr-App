@@ -4,8 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -17,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import net.inspirehub.hr.GlobeIcon
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
 
@@ -38,7 +37,7 @@ fun LanguageButton(){
         modifier = Modifier.size(42.dp)
     ) {
         Icon(
-            imageVector = Icons.Outlined.Public,
+            imageVector = GlobeIcon,
             contentDescription = stringResource(R.string.language),
             tint = colors.onBackgroundColor.copy(alpha = 0.92f),
             modifier = Modifier.size(20.dp)
