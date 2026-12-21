@@ -17,14 +17,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.inspirehub.hr.appColors
-import net.inspirehub.hr.ui.theme.Dark_on_main_color
 
 
 @Composable
@@ -35,7 +33,6 @@ fun HowItWorksStep(
     modifier: Modifier = Modifier
 ) {
     val colors = appColors()
-    val isDark = colors.onSecondaryColor.luminance() < 0.5f
 
     Column(
         modifier = modifier,
@@ -72,7 +69,7 @@ fun HowItWorksStep(
                 imageVector = icon,
                 contentDescription = label,
                 tint = when {
-                    isCurrent -> if (isDark) Dark_on_main_color else colors.onSecondaryColor
+                    isCurrent -> colors.primaryContainer
                     else -> colors.scrim
                 },
                 modifier = Modifier.size(15.dp)

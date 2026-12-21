@@ -15,7 +15,8 @@ import androidx.compose.ui.unit.dp
 fun Modifier.cardDecoration(
     surface: Color,
     mainColor: Color,
-    lineColor: Color
+    lineColor: Color,
+    showThirdSpark: Boolean = true
 ): Modifier = drawBehind {
     fun fromStart(x: Float) = if (layoutDirection == LayoutDirection.Ltr) x else size.width - x
     fun fromEnd(x: Float) = fromStart(size.width - x)
@@ -51,6 +52,8 @@ fun Modifier.cardDecoration(
 
     drawCircle(mainColor.copy(alpha = 0.35f), 4.dp.toPx(), Offset(fromStart(border + 42.dp.toPx()), border + 62.dp.toPx()))
     drawCircle(mainColor.copy(alpha = 0.35f), 3.dp.toPx(), Offset(fromEnd(border + 47.dp.toPx()), border + 153.dp.toPx()))
-    drawCircle(mainColor.copy(alpha = 0.25f), 2.5.dp.toPx(), Offset(fromStart(border + 66.5.dp.toPx()), border + 198.5.dp.toPx()))
+    if (showThirdSpark) {
+        drawCircle(mainColor.copy(alpha = 0.25f), 2.5.dp.toPx(), Offset(fromStart(border + 66.5.dp.toPx()), border + 198.5.dp.toPx()))
+    }
 }
 

@@ -18,8 +18,6 @@ import androidx.compose.ui.unit.dp
 import net.inspirehub.hr.QrIcon
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
-import net.inspirehub.hr.ui.theme.Dark_on_main_color
-import net.inspirehub.hr.ui.theme.Dark_scan_frame
 
 /**
  * The QR scanning square, as in the design's `.qr-stage`: two rings around a framed box with
@@ -47,7 +45,7 @@ fun QrScanFrame(
                 .size(132.dp)
                 .surfaceShadow(RoundedCornerShape(24.dp))
                 .background(
-                    if (isDark) Dark_scan_frame else colors.onSecondaryColor,
+                    colors.outline,
                     RoundedCornerShape(24.dp)
                 )
                 .border(
@@ -72,7 +70,7 @@ fun QrScanFrame(
                 Icon(
                     imageVector = QrIcon,
                     contentDescription = stringResource(R.string.scan_a_qr_code),
-                    tint = if (isDark) Dark_on_main_color else colors.onSecondaryColor,
+                    tint = colors.primaryContainer,
                     modifier = Modifier.size(52.dp)
                 )
             }

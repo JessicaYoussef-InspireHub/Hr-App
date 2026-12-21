@@ -41,9 +41,6 @@ fun Modifier.drawerHeaderGradient(): Modifier {
     return this.drawBehind { drawRect(brush = cssLinearGradient(150f, size, stops)) }
 }
 
-/** Text and icons on the drawer gradient stay white in both modes, as in the design. */
-val DrawerHeaderContentColor = Color.White
-
 // Fixed stops of the design's light gradient.
 
 /** A CSS `linear-gradient(<angle>deg, …)` over [size]: 0° points up, angles turn clockwise. */

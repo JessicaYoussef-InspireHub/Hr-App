@@ -24,7 +24,6 @@ import net.inspirehub.hr.R
 import net.inspirehub.hr.ScanStepIcon
 import net.inspirehub.hr.UsersIcon
 import net.inspirehub.hr.appColors
-import net.inspirehub.hr.ui.theme.Dark_scan_frame
 
 
 @Composable
@@ -53,7 +52,7 @@ fun HowItWorks(
         modifier = modifier
             .fillMaxWidth()
             .background(
-                if (isDark) Dark_scan_frame else colors.onSecondaryColor,
+                colors.outline,
                 RoundedCornerShape(24.dp)
             )
             .border(1.dp, colors.primaryFixedDim,  RoundedCornerShape(24.dp))

@@ -31,7 +31,10 @@ fun FullButton(
     containerColor: Color = appColors().tertiaryColor,
     contentColor: Color = appColors().onSecondaryColor,
     border: BorderStroke? = null,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
+    disabledContainerColor: Color = Color.Unspecified,
+    disabledContentColor: Color = Color.Unspecified
 ) {
 
     Button(
@@ -41,7 +44,10 @@ fun FullButton(
         border = border,
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
-            contentColor = contentColor
+            contentColor = contentColor,
+            // Unspecified keeps Material's default disabled colors.
+            disabledContainerColor = disabledContainerColor,
+            disabledContentColor = disabledContentColor
         ),
         contentPadding = PaddingValues(horizontal = 20.dp),
         shape = RoundedCornerShape(16.dp)
@@ -63,6 +69,13 @@ fun FullButton(
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
+            if (trailingIcon != null) {
+                Icon(
+                    imageVector = trailingIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }

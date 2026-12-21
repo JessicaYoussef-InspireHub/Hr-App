@@ -86,7 +86,20 @@ val GlobeIcon = outlineIcon(
         "M3 12h18M12 3c2.6 2.8 3.8 6 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-6-3.8-9S9.4 5.8 12 3z"
 )
 
-val KeyIcon = outlineIcon(
-    name = "Key",
-    path = "M4 15a4 4 0 1 0 8 0a4 4 0 1 0-8 0M11 12l9-9M17 6l3 3M15 8l2 2"
+private const val KEY_PATH = "M4 15a4 4 0 1 0 8 0a4 4 0 1 0-8 0M11 12l9-9M17 6l3 3M15 8l2 2"
+
+val KeyIcon = outlineIcon(name = "Key", path = KEY_PATH)
+
+// The key inside the Enter Code card's emblem, drawn with a 2px stroke as in the design.
+val KeyEmblemIcon = outlineIcon(name = "KeyEmblem", path = KEY_PATH, strokeWidth = 2f)
+
+val BuildingIcon = outlineIcon(
+    name = "Building",
+    path = "M3 21h18M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M15 9h2a2 2 0 0 1 2 2v10M9 7h2M9 11h2M9 15h2"
+)
+
+val ForwardIcon = outlineIcon(
+    name = "Forward",
+    path = "M5 12h14M13 6l6 6-6 6",
+    autoMirror = true
 )

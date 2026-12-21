@@ -529,5 +529,11 @@ You have</string>
     <string name="sign_in_to_your_account">Sign in to your account</string>
     <string name="get_the_code_from_hr">Get the code from HR</string>
     <string name="paste_or_type_it_here">Paste or type it here</string>
-    <string name="Donot_have_a_code_ask_your_hr_administrator">Don\'t have a code? Ask your HR administrator.</string>
+    <string name="Do_not_have_a_code_ask_your_hr_administrator">Don\'t have a code? Ask your HR administrator.</string>
+    <string name="your_hr_team_shares_this_code">Your HR team shares this code with the QR code.</string>
+    <string name="company_code">Company code</string>
+    <string name="paste_your_company_code">Paste your company code</string>
+    <string name="company_code_example">Example: IHR-7F3K-92QX-RIYADH</string>
+    <string name="paste">Paste</string>
+    <string name="continue_button">Continue</string>
 </resources>

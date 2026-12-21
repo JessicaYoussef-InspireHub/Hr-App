@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +19,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,18 +32,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import androidx.navigation.NavController
-import net.inspirehub.hr.FullButton
 import net.inspirehub.hr.MyDialog
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
 import net.inspirehub.hr.scan_qr_code.components.DoNotHaveACode
+import net.inspirehub.hr.scan_qr_code.components.EnterCodeCard
 import net.inspirehub.hr.scan_qr_code.components.HowItWorks
 import net.inspirehub.hr.scan_qr_code.components.LanguageButton
 import net.inspirehub.hr.scan_qr_code.components.ScanOrEnterCode
@@ -55,7 +52,6 @@ import net.inspirehub.hr.scan_qr_code.data.AppConfig
 import net.inspirehub.hr.scan_qr_code.data.Middleware
 import net.inspirehub.hr.scan_qr_code.data.PortraitCaptureActivity
 import net.inspirehub.hr.scan_qr_code.data.ScanQrCodeViewModel
-import net.inspirehub.hr.sign_in.components.InputFields
 import net.inspirehub.hr.utils.formatNumber
 import kotlin.system.exitProcess
 
@@ -72,6 +68,7 @@ fun ScanQrCodeScreen(
     var errorMessage by remember { mutableStateOf("") }
     val language = LocalConfiguration.current.locales[0].language
     val context = LocalContext.current
+    val colors = appColors()
 
     val scanLauncher = rememberLauncherForActivityResult(
         contract = ScanContract()
@@ -95,7 +92,7 @@ fun ScanQrCodeScreen(
     }
 
     BackHandler(enabled = true) { exitProcess(0) }
-    val colors = appColors()
+
 
     fun handleCompanyInput() {
         if (str.isBlank()) {
@@ -147,9 +144,14 @@ fun ScanQrCodeScreen(
         modifier = Modifier
             .fillMaxSize()
             .scanQrBackground()
-            .padding(start = 20.dp, end = 20.dp, bottom = 40.dp)
-            .verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp)
             .padding(WindowInsets.navigationBars.asPaddingValues())
+    ) {
+    Column (
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
             .padding(WindowInsets.statusBars.asPaddingValues()),
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start
@@ -202,38 +204,22 @@ fun ScanQrCodeScreen(
             },
 
             enterCodeContent = {
-                Text(stringResource(R.string.enter_your_company_information),
-                    color = colors.onBackgroundColor,
-                    fontWeight = FontWeight.Medium ,
-                    fontSize = 15.sp)
-                Spacer(modifier = Modifier.height(10.dp))
-
-                InputFields(
+                EnterCodeCard(
                     value = str,
                     onValueChange = { str = it },
-                    label = stringResource(R.string.enter_your_company_information),
-                    imeAction = ImeAction.Done,
-                    onImeAction = { handleCompanyInput() }
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-
-                FullButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    enabled = str.isNotBlank(),
-                    onClick = { handleCompanyInput() },
-                    label = stringResource(R.string.next)
+                    onSubmit = { handleCompanyInput() }
                 )
 
+                // Same width as the card above, which is inset by 16dp (as on the Scan tab).
                 HowItWorks(
                     isEnterCode = true,
-                    modifier = Modifier.padding(top = 14.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
         )
+    }
 
-        DoNotHaveACode( )
+        DoNotHaveACode()
 
         if (showErrorDialog) {
             MyDialog(
@@ -241,7 +227,10 @@ fun ScanQrCodeScreen(
                 onDismiss = { showErrorDialog = false },
                 title =  stringResource(R.string.invalid_request) ,
                 subtitle = errorMessage,
-                confirmButtonText = stringResource(R.string.ok)
+                confirmButtonText = stringResource(R.string.ok),
+                icon = Icons.Default.ErrorOutline,
+                iconColor = colors.error,
+                backgroundIconColor =  colors.onError
             )
         }
     }

@@ -28,8 +28,6 @@ import net.inspirehub.hr.FullButton
 import net.inspirehub.hr.R
 import net.inspirehub.hr.ScanIcon
 import net.inspirehub.hr.appColors
-import net.inspirehub.hr.ui.theme.Dark_on_main_color
-import net.inspirehub.hr.ui.theme.Dark_scan_frame
 
 @Composable
 fun ScanQrCard(
@@ -42,14 +40,10 @@ fun ScanQrCard(
         modifier = Modifier
             .padding(16.dp)
             .fillMaxWidth()
-            .surfaceShadow(
-                RoundedCornerShape(28.dp)
-            )
-            .clip(
-                RoundedCornerShape(28.dp)
-            )
+            .surfaceShadow(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(28.dp))
             .cardDecoration(
-                surface = if (isDark) Dark_scan_frame else colors.onSecondaryColor,
+                surface = colors.outline,
                 mainColor = colors.tertiaryColor,
                 lineColor = colors.tertiaryColor.copy(alpha = if (isDark) 0.30f else 0.28f)
             )
@@ -121,7 +115,7 @@ fun ScanQrCard(
         FullButton(
             onClick = onOpenCamera,
             containerColor = colors.tertiaryColor,
-            contentColor = if (isDark) Dark_on_main_color else colors.onSecondaryColor,
+            contentColor = colors.primaryContainer,
             modifier = Modifier
                 .padding(top = 16.dp)
                 .fillMaxWidth()

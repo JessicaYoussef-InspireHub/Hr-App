@@ -32,7 +32,9 @@ data class AppColors(
     val onPrimaryFixedVariant: Color, // dim behind bottom sheets
     val scrim: Color,
     val surfaceContainer: Color,
-    val background: Color
+    val background: Color,
+    val primaryContainer: Color,
+    val outline: Color,
 
 )
 
@@ -65,7 +67,10 @@ fun appColors(): AppColors {
         onPrimaryFixedVariant = MaterialTheme.colorScheme.onPrimaryFixedVariant,
         scrim = MaterialTheme.colorScheme.scrim,
         surfaceContainer = MaterialTheme.colorScheme.surfaceContainer,
-        background = MaterialTheme.colorScheme.background
+        background = MaterialTheme.colorScheme.background,
+        primaryContainer = MaterialTheme.colorScheme.primaryContainer,
+        outline = MaterialTheme.colorScheme.outline
+
 
     )
 }
