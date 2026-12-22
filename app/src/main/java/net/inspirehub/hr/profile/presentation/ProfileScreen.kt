@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import net.inspirehub.hr.FullButton
-import net.inspirehub.hr.FullLoading
+import net.inspirehub.hr.MyLoading
 import net.inspirehub.hr.MyAppBar
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
@@ -81,7 +81,7 @@ fun ProfileScreen(
                 .padding(innerPadding)
         ) {
             when (val state = uiState) {
-                ProfileUiState.Loading -> FullLoading()
+                ProfileUiState.Loading -> MyLoading(dimBackground = false)
 
                 is ProfileUiState.Error -> ProfileMessageState(
                     icon = Icons.Default.ErrorOutline,

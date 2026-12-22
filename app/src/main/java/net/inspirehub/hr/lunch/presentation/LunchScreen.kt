@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import net.inspirehub.hr.bottom_app_bar.BottomBar
-import net.inspirehub.hr.FullLoading
+import net.inspirehub.hr.MyLoading
 import net.inspirehub.hr.MyAppBar
 import net.inspirehub.hr.R
 import net.inspirehub.hr.SharedPrefManager
@@ -187,7 +187,7 @@ fun LunchScreen(
         ) {
 
             if (isLoading) {
-                FullLoading()
+                MyLoading(dimBackground = false)
             } else {
                 LunchSearchBox(
                     searchText = searchText,

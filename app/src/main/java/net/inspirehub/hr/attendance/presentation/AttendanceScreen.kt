@@ -45,7 +45,7 @@ import java.time.LocalDate
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
-import net.inspirehub.hr.FullLoading
+import net.inspirehub.hr.MyLoading
 import net.inspirehub.hr.GridViewIcon
 import net.inspirehub.hr.SharedPrefManager
 import net.inspirehub.hr.ViewAgendaIcon
@@ -466,7 +466,7 @@ fun AttendanceScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        FullLoading()
+                        MyLoading(dimBackground = false)
                     }
                 }
 

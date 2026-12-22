@@ -41,7 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.inspirehub.hr.ForwardIcon
 import net.inspirehub.hr.FullButton
-import net.inspirehub.hr.sign_in.components.SignInLoading
+import net.inspirehub.hr.MyLoading
 import net.inspirehub.hr.MyDialog
 import net.inspirehub.hr.R
 import net.inspirehub.hr.WarningIcon
@@ -293,6 +293,6 @@ fun SignInScreen(
 
 
     if (uiState is SignInUiState.Loading) {
-        SignInLoading()
+        MyLoading()
     }
 }

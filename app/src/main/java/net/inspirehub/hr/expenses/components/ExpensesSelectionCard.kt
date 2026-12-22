@@ -24,7 +24,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import net.inspirehub.hr.FullLoading
+import net.inspirehub.hr.MyLoading
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
 import net.inspirehub.hr.expenses.data.Expense
@@ -64,7 +64,7 @@ fun ExpensesSelectionCard(
 
     when {
         isLoading -> {
-            FullLoading()
+            MyLoading(dimBackground = false)
         }
 
         expenseList.isEmpty() -> {

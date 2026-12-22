@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import net.inspirehub.hr.bottom_app_bar.BottomBar
 import net.inspirehub.hr.FullButton
-import net.inspirehub.hr.FullLoading
+import net.inspirehub.hr.MyLoading
 import net.inspirehub.hr.MyAppBar
 import net.inspirehub.hr.R
 import net.inspirehub.hr.SharedPrefManager
@@ -279,7 +279,7 @@ fun TimeOffScreen(
                     }
                 }
             } else if (isLoading.value) {
-                FullLoading()
+                MyLoading(dimBackground = false)
             } else {
             Column(
                 modifier = Modifier

@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import net.inspirehub.hr.CloseIcon
-import net.inspirehub.hr.FullLoading
+import net.inspirehub.hr.MyLoading
 import net.inspirehub.hr.R
 import net.inspirehub.hr.SmallButtons
 import net.inspirehub.hr.appColors
@@ -92,7 +92,7 @@ fun EditReportBottomSheet(
             Spacer(modifier = Modifier.height(20.dp))
 
             if (isBottomSheetLoading) {
-                FullLoading()
+                MyLoading(dimBackground = false)
             } else {
                 val maxHeightDp = 600.dp
 

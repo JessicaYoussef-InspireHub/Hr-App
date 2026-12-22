@@ -53,8 +53,7 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import androidx.core.content.edit
-import net.inspirehub.hr.FullLoading
+import net.inspirehub.hr.MyLoading
 import net.inspirehub.hr.MyDialog
 import net.inspirehub.hr.SharedPrefManager
 import net.inspirehub.hr.utils.convertToArabicDigits
@@ -191,7 +190,7 @@ fun NotificationsScreen(
 
             when {
                 isLoading.value -> {
-                    FullLoading()
+                    MyLoading(dimBackground = false)
                 }
 
                 sortedNotifications.isEmpty() -> {

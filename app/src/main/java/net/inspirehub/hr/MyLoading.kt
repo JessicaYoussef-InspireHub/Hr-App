@@ -1,4 +1,6 @@
-package net.inspirehub.hr.sign_in.components
+@file:JvmName("MyLoadingKt")
+
+package net.inspirehub.hr
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -26,7 +28,6 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
-import net.inspirehub.hr.appColors
 import net.inspirehub.hr.ui.theme.Dark_page_background
 
 // CSS `ease`, used by the design's fadeIn.
@@ -36,9 +37,13 @@ private val CssEase = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
  * The Sign In loading state from the design (`.loading-full` + `.loader`): the page color at 75%
  * over the whole screen, fading in over 0.2s, with a 44dp ring (4dp, soft main color) whose top
  * quarter is the main color, turning once every 0.8s. It is removed at once when loading ends.
+ *
+ * This is the app's loader. Over content (Sign In, a form being saved) keep [dimBackground] so
+ * the content shows through faintly; where the loader takes the content's place, pass false so
+ * the same spinner sits on the screen's or sheet's own background.
  */
 @Composable
-fun SignInLoading() {
+fun MyLoading(dimBackground: Boolean = true) {
     val colors = appColors()
     val isDark = colors.onSecondaryColor.luminance() < 0.5f
     val pageColor = if (isDark) Dark_page_background else colors.onSecondaryColor
@@ -59,7 +64,7 @@ fun SignInLoading() {
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer { alpha = fade.value }
-            .background(pageColor.copy(alpha = 0.75f)),
+            .then(if (dimBackground) Modifier.background(pageColor.copy(alpha = 0.75f)) else Modifier),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.size(44.dp)) {

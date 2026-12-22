@@ -27,7 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import net.inspirehub.hr.FullLoading
+import net.inspirehub.hr.MyLoading
 import net.inspirehub.hr.SharedPrefManager
 import net.inspirehub.hr.deduction.components.DeductionStatusCard
 import net.inspirehub.hr.deduction.data.EmployeesDeductionData
@@ -103,7 +103,7 @@ fun DeductionScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    FullLoading()
+                    MyLoading(dimBackground = false)
                 }
             } else {
                 Column(
