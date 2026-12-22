@@ -81,7 +81,7 @@ fun EnterPinScreen(
 
     BackHandler(enabled = true) {
         if (isChangingMethod) {
-            navController.navigate("ProtectionScreen/1") {
+            navController.navigate("ChooseProtectionScreen/1") {
                 popUpTo("EnterPinScreen") { inclusive = true }
             }
         } else {
@@ -233,7 +233,7 @@ fun EnterPinScreen(
                             if (isChangingMethod) {
                                 sharedPrefManager.savePin("")
                                 sharedPrefManager.setProtectionSkipped(false)
-                                navController.navigate("ProtectionScreen/1") {
+                                navController.navigate("ChooseProtectionScreen/1") {
                                     popUpTo("EnterPinScreen") { inclusive = true }
                                 }
                             } else {

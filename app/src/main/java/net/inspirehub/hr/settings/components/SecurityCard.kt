@@ -82,8 +82,8 @@ fun SecurityCard(
                             when (protectionMethod) {
                                 1 -> navController.navigate("FingerPrintScreen?changeMethod=true")
                                 2 -> navController.navigate("EnterPinScreen?changeMethod=true")
-                                3 -> navController.navigate("ProtectionScreen/1")
-                                else -> navController.navigate("ProtectionScreen/1")
+                                3 -> navController.navigate("ChooseProtectionScreen/1")
+                                else -> navController.navigate("ChooseProtectionScreen/1")
                             }
                         },
                         onDismiss = { showDialog = false },

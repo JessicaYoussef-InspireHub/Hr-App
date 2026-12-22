@@ -82,7 +82,7 @@ fun FingerPrintScreen(
             val destination = if (isChangingMethod) {
                 prefManager.setProtectionSkipped(false)
                 prefManager.setFingerprintAuthSuccess(false)
-                "ProtectionScreen/0"
+                "ChooseProtectionScreen/0"
             } else {
                 "CheckInOutScreen"
             }
@@ -129,7 +129,7 @@ fun FingerPrintScreen(
 
     BackHandler(enabled = true) {
         if (isChangingMethod) {
-            navController.navigate("ProtectionScreen/0") {
+            navController.navigate("ChooseProtectionScreen/0") {
                 popUpTo("FingerPrintScreen") { inclusive = true }
             }
         } else {

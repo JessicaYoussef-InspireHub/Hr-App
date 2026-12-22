@@ -276,7 +276,7 @@ fun SignInScreen(
                                     if (protectionSkipped) {
                                         navController.navigate("CheckInOutScreen")
                                     } else {
-                                        navController.navigate("ProtectionScreen/0") {
+                                        navController.navigate("ChooseProtectionScreen/0") {
                                             popUpTo("ScanQrCodeScreen") { inclusive = true }
                                         }
                                     }

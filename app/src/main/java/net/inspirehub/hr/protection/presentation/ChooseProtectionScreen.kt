@@ -38,7 +38,7 @@ import net.inspirehub.hr.appColors
 
 
 @Composable
-fun ProtectionScreen(
+fun ChooseProtectionScreen(
     navController: NavController,
     viewModel: ProtectionViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
     numberToBack: Int = 0

@@ -81,7 +81,7 @@ fun PinCodeScreen(
 
 
     BackHandler(enabled = true) {
-        navController.navigate("ProtectionScreen/0") {
+        navController.navigate("ChooseProtectionScreen/0") {
             popUpTo("PinCodeScreen") { inclusive = true }
         }
     }

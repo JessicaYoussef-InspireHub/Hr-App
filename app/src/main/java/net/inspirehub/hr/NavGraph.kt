@@ -25,7 +25,7 @@ import net.inspirehub.hr.protection.presentation.ConfirmPinScreen
 import net.inspirehub.hr.protection.presentation.EnterPinScreen
 import net.inspirehub.hr.protection.presentation.FingerPrintScreen
 import net.inspirehub.hr.protection.presentation.PinCodeScreen
-import net.inspirehub.hr.protection.presentation.ProtectionScreen
+import net.inspirehub.hr.protection.presentation.ChooseProtectionScreen
 import net.inspirehub.hr.scan_qr_code.data.ScanQrCodeViewModel
 import net.inspirehub.hr.scan_qr_code.presentation.ScanQrCodeScreen
 import net.inspirehub.hr.settings.presentation.SettingsScreen
@@ -67,7 +67,7 @@ fun MyAppNavHost(
 
         openedFromNotification && !token.isNullOrEmpty() &&
                 (fingerprintSuccess || !savedPin.isNullOrEmpty()) ->
-            "ProtectionScreen/0"
+            "ChooseProtectionScreen/0"
 
         openedFromNotification && !token.isNullOrEmpty() ->
             "NotificationsScreen"
@@ -85,7 +85,7 @@ fun MyAppNavHost(
         token.isNullOrEmpty() && !companyId.isNullOrEmpty() && !apiKey.isNullOrEmpty() -> "SignInScreen/$companyId/$apiKey"
 
         // ✅ Has companyId and apiKey and token (needs to protection)
-        !token.isNullOrEmpty() && !companyId.isNullOrEmpty() && !apiKey.isNullOrEmpty() -> "ProtectionScreen/0"
+        !token.isNullOrEmpty() && !companyId.isNullOrEmpty() && !apiKey.isNullOrEmpty() -> "ChooseProtectionScreen/0"
 
         // ✅ First time opening the app (everything is empty)
         token.isNullOrEmpty() && companyId.isNullOrEmpty() && apiKey.isNullOrEmpty() -> "ScanQrCodeScreen"
@@ -341,12 +341,12 @@ fun MyAppNavHost(
 
 
             composable(
-                route = "ProtectionScreen/{numberToBack}",
+                route = "ChooseProtectionScreen/{numberToBack}",
             ) { backStackEntry ->
                 val numberToBack =
                     backStackEntry.arguments?.getString("numberToBack")?.toIntOrNull() ?: 0
 
-                ProtectionScreen(
+                ChooseProtectionScreen(
                     navController = navController,
                     numberToBack = numberToBack
                 )
