@@ -116,12 +116,8 @@ fun ScanQrCard(
             onClick = onOpenCamera,
             containerColor = colors.tertiaryColor,
             contentColor = colors.primaryContainer,
-            modifier = Modifier
-                .padding(top = 16.dp)
-                .fillMaxWidth()
-                .mainColorShadow(RoundedCornerShape(16.dp))
-                .heightIn(min = 52.dp),
-                icon = ScanIcon,
+            modifier = Modifier.padding(top = 16.dp),
+            icon = ScanIcon,
             label = stringResource(R.string.open_camera)
         )
     }

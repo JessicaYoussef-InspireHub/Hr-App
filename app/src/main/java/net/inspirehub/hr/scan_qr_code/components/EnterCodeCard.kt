@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -20,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.inspirehub.hr.ForwardIcon
 import net.inspirehub.hr.FullButton
+import net.inspirehub.hr.KeyEmblemIcon
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
 
@@ -56,7 +56,7 @@ fun EnterCodeCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            CodeEmblem()
+            CodeEmblem( icon = KeyEmblemIcon )
 
             Column(
                 modifier = Modifier.weight(1f)
@@ -110,11 +110,7 @@ fun EnterCodeCard(
             contentColor = colors.primaryContainer,
             disabledContainerColor = colors.surfaceContainer,
             disabledContentColor = colors.scrim,
-            modifier = Modifier
-                .padding(top = 16.dp)
-                .fillMaxWidth()
-                .then(if (enabled) Modifier.mainColorShadow(RoundedCornerShape(16.dp)) else Modifier)
-                .heightIn(min = 52.dp)
+            modifier = Modifier.padding(top = 16.dp)
         )
     }
 }

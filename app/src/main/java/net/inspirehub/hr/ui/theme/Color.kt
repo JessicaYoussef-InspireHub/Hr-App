@@ -48,7 +48,7 @@ val Light_secondary_text = Color(0xFF5F655C)
 val Dark_secondary_text = Color(0xFFA6AEA3)
 val Light_muted_text = Color(0xFF8E938A)
 val Dark_muted_text = Color(0xFF737B70)
-
 val DrawerHeaderLightStart = Color(0xFF5A7A59)
-
 val DrawerHeaderLightEnd = Color(0xFF3B5039)
+val Light_muted_background = Color(0xFFF3F5F2)
+val Dark_muted_background = Color(0xFF1A1F1A)

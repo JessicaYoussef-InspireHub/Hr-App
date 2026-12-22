@@ -35,6 +35,7 @@ data class AppColors(
     val background: Color,
     val primaryContainer: Color,
     val outline: Color,
+    val onSecondaryFixed: Color
 
 )
 
@@ -69,7 +70,8 @@ fun appColors(): AppColors {
         surfaceContainer = MaterialTheme.colorScheme.surfaceContainer,
         background = MaterialTheme.colorScheme.background,
         primaryContainer = MaterialTheme.colorScheme.primaryContainer,
-        outline = MaterialTheme.colorScheme.outline
+        outline = MaterialTheme.colorScheme.outline,
+        onSecondaryFixed = MaterialTheme.colorScheme.onSecondaryFixed
 
 
     )

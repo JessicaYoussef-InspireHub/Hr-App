@@ -544,5 +544,11 @@
     <string name="company_code_example">مثال: IHR-7F3K-92QX-RIYADH</string>
     <string name="paste">لصق</string>
     <string name="continue_button">متابعة</string>
+    <string name="sign_in_with_your_work_account_to_continue">سجّل الدخول بحساب العمل للمتابعة.</string>
+    <string name="workspace_connected">تم ربط مساحة العمل</string>
+    <string name="name_company_com">name@company.com</string>
+    <string name="enter_your_password">أدخل كلمة المرور</string>
+    <string name="use_the_email_and_password_provided_by_your_hr_team">استخدم البريد الإلكتروني وكلمة المرور المقدّمين من فريق الموارد البشرية.</string>
+    <string name="wrong_workspace">مساحة عمل خاطئة؟</string>
 
 </resources>

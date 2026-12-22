@@ -31,7 +31,7 @@ fun DoNotHaveACode() {
             .padding(16.dp)
             .fillMaxWidth()
             .background(
-                colors.outline,
+                colors.onSecondaryFixed,
                 RoundedCornerShape(16.dp)
             )
             .border(1.dp, colors.primaryFixedDim, RoundedCornerShape(16.dp))

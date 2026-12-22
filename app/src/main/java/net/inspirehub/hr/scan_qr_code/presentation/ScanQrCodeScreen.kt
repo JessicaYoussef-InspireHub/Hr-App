@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import androidx.navigation.NavController
+import net.inspirehub.hr.ErrorIcon
 import net.inspirehub.hr.MyDialog
 import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
@@ -228,7 +227,7 @@ fun ScanQrCodeScreen(
                 title =  stringResource(R.string.invalid_request) ,
                 subtitle = errorMessage,
                 confirmButtonText = stringResource(R.string.ok),
-                icon = Icons.Default.ErrorOutline,
+                icon = ErrorIcon,
                 iconColor = colors.error,
                 backgroundIconColor =  colors.onError
             )

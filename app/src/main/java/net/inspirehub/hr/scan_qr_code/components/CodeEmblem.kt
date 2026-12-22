@@ -14,15 +14,14 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import net.inspirehub.hr.KeyEmblemIcon
-import net.inspirehub.hr.R
 import net.inspirehub.hr.appColors
 
-/** The key emblem of the Enter Code card: two rings around a tilted key tile. */
 @Composable
-fun CodeEmblem() {
+fun CodeEmblem(
+    icon: ImageVector
+) {
     val colors = appColors()
     val isDark = colors.onSecondaryColor.luminance() < 0.5f
 
@@ -62,8 +61,8 @@ fun CodeEmblem() {
                 .background(colors.tertiaryColor, RoundedCornerShape(13.dp))
         ) {
             Icon(
-                imageVector = KeyEmblemIcon,
-                contentDescription = stringResource(R.string.enter_your_company_information),
+                imageVector = icon,
+                contentDescription = null,
                 tint = colors.primaryContainer,
                 modifier = Modifier.size(22.dp)
             )
