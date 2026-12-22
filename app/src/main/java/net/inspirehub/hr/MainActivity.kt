@@ -1,5 +1,8 @@
 package net.inspirehub.hr
 
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -130,10 +133,15 @@ class MainActivity : AppCompatActivity() {
                     val openedFromNotification =
                         intent.getStringExtra("navigateTo") == "NotificationsScreen"
 
-                    MyAppNavHost(
-                        viewModel = anotherViewModel,
-                        navController = navController,
-                        openedFromNotification = openedFromNotification)
+                    // The app-wide snackbar is drawn above navigation so it outlives screen changes.
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        MyAppNavHost(
+                            viewModel = anotherViewModel,
+                            navController = navController,
+                            openedFromNotification = openedFromNotification)
+
+                        AppSnackHost()
+                    }
 
 
 

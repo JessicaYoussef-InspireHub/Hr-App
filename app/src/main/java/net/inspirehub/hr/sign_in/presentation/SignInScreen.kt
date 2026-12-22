@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,6 +42,7 @@ import net.inspirehub.hr.ForwardIcon
 import net.inspirehub.hr.FullButton
 import net.inspirehub.hr.MyLoading
 import net.inspirehub.hr.MyDialog
+import net.inspirehub.hr.AppSnack
 import net.inspirehub.hr.R
 import net.inspirehub.hr.WarningIcon
 import net.inspirehub.hr.appColors
@@ -265,13 +265,14 @@ fun SignInScreen(
 
                         when (uiState) {
                             is SignInUiState.Success -> {
-                                Text(stringResource(R.string.login_successful))
+                                val loginSuccessful = stringResource(R.string.login_successful)
 
                                 LaunchedEffect(Unit) {
-                                    // Save login credentials only after successful sign-in
                                     sharedPref.saveLoginEmail(emailState.value.trim())
 
                                     sharedPref.saveLoginPassword(passwordState.value.trim())
+
+                                    AppSnack.show(loginSuccessful)
                                     if (protectionSkipped) {
                                         navController.navigate("CheckInOutScreen")
                                     } else {
