@@ -29,14 +29,12 @@
     <string name="choose_a_pin">اختر رمزًا سريًا</string>
     <string name="use_4_digits_to_secure_your_account">استخدم ٤ أرقام لحماية حسابك</string>
     <string name="next">التالي</string>
-    <string name="choose_your_protection_method">اختر طريقة
-الحماية</string>
+    <string name="choose_your_protection_method">اختر طريقة الحماية</string>
     <string name="use_fingerprint">استخدم البصمة</string>
     <string name="use_pin_code">استخدم الرمز السري</string>
     <string name="no_protection">بدون حماية</string>
     <string name="do_not_show_this_again">لا تعرض هذا مرة ثانية</string>
     <string name="scan_a_qr_code">امسح رمز QR</string>
-    <string name="or">أو</string>
     <string name="enter_your_company_information">أدخل بيانات المنشأة</string>
     <string name="settings_screen">الإعدادات</string>
     <string name="change_company">تغيير المنشأة</string>
@@ -550,5 +548,19 @@
     <string name="enter_your_password">أدخل كلمة المرور</string>
     <string name="use_the_email_and_password_provided_by_your_hr_team">استخدم البريد الإلكتروني وكلمة المرور المقدّمين من فريق الموارد البشرية.</string>
     <string name="wrong_workspace">مساحة عمل خاطئة؟</string>
+    <string name="add_a_lock_to_keep_your_attendance_and_personal_data_safe_on_this_device">أضف قفلًا لحماية بيانات الحضور والبيانات الشخصية على هذا الجهاز.</string>
+    <string name="unlock_instantly_with_your_fingerprint">افتح التطبيق فورًا ببصمتك</string>
+    <string name="create_a_4_digit_ode_to_unlock_the_app">أنشئ رمزًا من 4 أرقام لفتح التطبيق</string>
+    <string name="open_the_app_without_a_lock">افتح التطبيق بدون قفل</string>
+    <string name="fast">سريع</string>
+    <string name="or">أو</string>
+    <string name="anyone_holding_this_phone_could_open_your_hr_account">أي شخص يحمل هذا الهاتف يمكنه فتح حسابك.</string>
+    <string name="continue_with_fingerprint">المتابعة باستخدام البصمة</string>
+    <string name="continue_with_pin_code">المتابعة باستخدام الرقم السري</string>
+    <string name="continue_without_protection">المتابعة بدون حماية</string>
+    <string name="fingerprint_selected">تم اختيار البصمة</string>
+    <string name="pin_code_selected">تم اختيار الرقم السري</string>
+    <string name="not_protected">غير محمي</string>
+    <string name="app_security">أمان التطبيق</string>
 
 </resources>

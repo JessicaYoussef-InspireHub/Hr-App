@@ -16,21 +16,25 @@ fun Modifier.cardDecoration(
     surface: Color,
     mainColor: Color,
     lineColor: Color,
-    showThirdSpark: Boolean = true
+    showThirdSpark: Boolean = true,
+    // The glow: tint strength, ellipse height (share of the card) and where it fades out.
+    glowAlpha: Float = 0.14f,
+    glowHeight: Float = 0.7f,
+    glowFadeStop: Float = 0.62f
 ): Modifier = drawBehind {
     fun fromStart(x: Float) = if (layoutDirection == LayoutDirection.Ltr) x else size.width - x
     fun fromEnd(x: Float) = fromStart(size.width - x)
     // Positions in the design are measured from inside the 1dp border.
     val border = 1.dp.toPx()
 
-    // An ellipse of 120% of the width by 70% of the height, fading out at 62%.
+    // An ellipse of 120% of the width by [glowHeight] of the height, fading out at [glowFadeStop].
     val radiusX = size.width * 1.2f
-    val radiusY = size.height * 0.7f
+    val radiusY = size.height * glowHeight
     scale(scaleX = 1f, scaleY = radiusY / radiusX, pivot = Offset.Zero) {
         drawRect(
             brush = Brush.radialGradient(
-                0f to mainColor.copy(alpha = 0.14f).compositeOver(surface),
-                0.62f to surface,
+                0f to mainColor.copy(alpha = glowAlpha).compositeOver(surface),
+                glowFadeStop to surface,
                 center = Offset(size.width / 2, 0f),
                 radius = radiusX
             ),

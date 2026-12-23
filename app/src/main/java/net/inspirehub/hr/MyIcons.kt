@@ -231,3 +231,38 @@ val WarningIcon = outlineIcon(
     name = "Warning",
     path = "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"
 )
+
+// Protection screen icons, as in the design.
+private const val FINGERPRINT_PATH =
+    "M6.5 6.8A7.5 7.5 0 0 1 19.5 12v1.5M4.6 10a7.6 7.6 0 0 0-.1 1.5c0 2 .4 3.7 1.1 5.2" +
+        "M8.3 19.5c-.9-2-1.3-4.3-1.3-7.5a5 5 0 0 1 10 0c0 2.6-.2 4.6-.6 6.3" +
+        "M12 12c0 3.4.5 6 1.4 8M9.5 12a2.5 2.5 0 0 1 5 0c0 1.2 0 2.4-.1 3.5M19.3 16.5c-.2 1-.5 2-.8 2.8"
+
+// In the fingerprint option's tile (1.7 stroke) and in the protection emblem (1.8 stroke).
+val FingerprintOptionIcon = outlineIcon(name = "FingerprintOption", path = FINGERPRINT_PATH, strokeWidth = 1.7f)
+val FingerprintIcon = outlineIcon(name = "Fingerprint", path = FINGERPRINT_PATH)
+
+val PinLockIcon = outlineIcon(
+    name = "PinLock",
+    path = "M7 10h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z" +
+        "M8 10V7a4 4 0 0 1 8 0v3M9 15.5h.01M12 15.5h.01M15 15.5h.01"
+)
+
+val UnlockIcon = outlineIcon(
+    name = "Unlock",
+    path = "M7 10h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3zM8 10V7a4 4 0 0 1 7.7-1.5"
+)
+
+// The shield in the "App security" chip, drawn with a 2.2px stroke as in the design.
+val ShieldIcon = outlineIcon(name = "Shield", path = "M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z", strokeWidth = 2.2f)
+
+// The small check and warning in the protection emblem's badge and the option's radio (3.2 stroke).
+val BadgeCheckIcon = outlineIcon(name = "BadgeCheck", path = "M5 12.5l4.5 4.5L19 7.5", strokeWidth = 3.2f)
+val BadgeWarningIcon = outlineIcon(
+    name = "BadgeWarning",
+    path = "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01",
+    strokeWidth = 3.2f
+)
+
+// The arrow on the protection screen's Continue button (2.2 stroke); mirrored for Arabic.
+val ForwardBoldIcon = outlineIcon(name = "ForwardBold", path = "M5 12h14M13 6l6 6-6 6", strokeWidth = 2.2f, autoMirror = true)

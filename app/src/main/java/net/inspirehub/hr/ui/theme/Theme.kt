@@ -44,7 +44,10 @@ private val LightColorScheme = lightColorScheme(
     scrim = Light_muted_text,
     surfaceContainer = Light_sunken ,
     background = Light_secondary_text,
-    onSecondaryFixed = Light_muted_background
+    onSecondaryFixed = Light_muted_background,
+    secondaryFixedDim = White,
+    onSecondaryFixedVariant = Light_soft_line,
+    tertiaryFixedDim = Light_main_line
 
     )
 
@@ -77,7 +80,10 @@ private val DarkColorScheme = darkColorScheme(
     scrim = Dark_muted_text,
     surfaceContainer = Dark_sunken,
     background = Dark_secondary_text,
-    onSecondaryFixed = Dark_muted_background
+    onSecondaryFixed = Dark_muted_background,
+    secondaryFixedDim = Dark_page_background,
+    onSecondaryFixedVariant = Dark_soft_line,
+    tertiaryFixedDim = Dark_main_line
 )
 
 @Composable

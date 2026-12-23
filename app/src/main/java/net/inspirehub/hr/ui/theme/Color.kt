@@ -57,3 +57,11 @@ val Light_snackBar_text = Color(0xFFF1F5EF)
 val Dark_snackBar_background = Color(0xFFE6ECE4)
 val Dark_snackBar_text = Color(0xFF111611)
 val SnackShadowColor = Color(0x1F141E14)
+
+// The design's --line-2: the soft divider above the protection screen's footer.
+val Light_soft_line = Color(0xFFEEF0EC)
+val Dark_soft_line = Color(0xFF222822)
+
+// The design's --pri-line: the main color at 28% (light) / 30% (dark), for faint rings and outlines.
+val Light_main_line = Color(0x474B644A)
+val Dark_main_line = Color(0x4DB7F73E)

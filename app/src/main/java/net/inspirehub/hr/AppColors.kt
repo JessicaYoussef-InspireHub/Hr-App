@@ -35,7 +35,10 @@ data class AppColors(
     val background: Color,
     val primaryContainer: Color,
     val outline: Color,
-    val onSecondaryFixed: Color
+    val onSecondaryFixed: Color,
+    val secondaryFixedDim: Color, // page background
+    val onSecondaryFixedVariant: Color, // soft dividers
+    val tertiaryFixedDim: Color // faint main-color lines and rings
 
 )
 
@@ -71,7 +74,10 @@ fun appColors(): AppColors {
         background = MaterialTheme.colorScheme.background,
         primaryContainer = MaterialTheme.colorScheme.primaryContainer,
         outline = MaterialTheme.colorScheme.outline,
-        onSecondaryFixed = MaterialTheme.colorScheme.onSecondaryFixed
+        onSecondaryFixed = MaterialTheme.colorScheme.onSecondaryFixed,
+        secondaryFixedDim = MaterialTheme.colorScheme.secondaryFixedDim,
+        onSecondaryFixedVariant = MaterialTheme.colorScheme.onSecondaryFixedVariant,
+        tertiaryFixedDim = MaterialTheme.colorScheme.tertiaryFixedDim
 
 
     )

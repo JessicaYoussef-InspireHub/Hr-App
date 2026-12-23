@@ -27,14 +27,12 @@ fingerprint</string>
     <string name="choose_a_pin">Choose a PIN</string>
     <string name="use_4_digits_to_secure_your_account">Use 4 digits to secure your account</string>
     <string name="next">Next</string>
-    <string name="choose_your_protection_method">Choose Your
-Protection Method</string>
+    <string name="choose_your_protection_method">Choose your protection\nmethod</string>
     <string name="use_fingerprint">Use Fingerprint</string>
     <string name="use_pin_code">Use PIN Code</string>
     <string name="no_protection">No Protection</string>
     <string name="do_not_show_this_again">Don\'t show this again</string>
     <string name="scan_a_qr_code">Scan a QR Code</string>
-    <string name="or">OR</string>
     <string name="enter_your_company_information">Enter your Company Information</string>
     <string name="settings_screen">Settings</string>
     <string name="change_company">Change company</string>
@@ -542,4 +540,18 @@ You have</string>
     <string name="enter_your_password">Enter your password</string>
     <string name="use_the_email_and_password_provided_by_your_hr_team">Use the email and password provided by your HR team.</string>
     <string name="wrong_workspace">Wrong workspace?</string>
+    <string name="add_a_lock_to_keep_your_attendance_and_personal_data_safe_on_this_device">Add a lock to keep your attendance and personal data safe on this device.</string>
+    <string name="unlock_instantly_with_your_fingerprint">Unlock instantly with your fingerprint</string>
+    <string name="create_a_4_digit_ode_to_unlock_the_app">Create a 4-digit code to unlock the app</string>
+    <string name="open_the_app_without_a_lock">Open the app without a lock</string>
+    <string name="fast">FAST</string>
+    <string name="or">or</string>
+    <string name="anyone_holding_this_phone_could_open_your_hr_account">Anyone holding this phone could open your HR account.</string>
+    <string name="continue_with_fingerprint">Continue with fingerprint</string>
+    <string name="continue_with_pin_code">Continue with PIN code</string>
+    <string name="continue_without_protection">Continue without protection</string>
+    <string name="fingerprint_selected">Fingerprint selected</string>
+    <string name="pin_code_selected">PIN code selected</string>
+    <string name="not_protected">Not protected</string>
+    <string name="app_security">App security</string>
 </resources>
